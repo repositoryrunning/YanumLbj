@@ -1307,4 +1307,86 @@ button.yanum-info-item {
     padding: 10px 12px;
     font-size: 0.78rem;
   }
+/* ==========================================================
+   MOBILE HEADER & SEGMENTED TABS FIX (YanumLbj)
+   ========================================================== */
+@media (max-width: 576px) {
+  .yanum-pub-navbar {
+    padding: 0.55rem 0.75rem !important;
+  }
+
+  .yanum-pub-navbar .container-fluid {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 0.5rem !important;
+  }
+
+  .yanum-pub-navbar svg {
+    width: 32px !important;
+    height: 42px !important;
+    flex-shrink: 0;
+  }
+
+  .yanum-pub-navbar .fw-bold.text-white {
+    font-size: 0.84rem !important;
+    line-height: 1.2 !important;
+  }
+
+  .yanum-pub-navbar .text-white-50 {
+    font-size: 0.72rem !important;
+  }
+
+  .yanum-pub-navbar .d-flex.align-items-center.gap-2.flex-wrap {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 0.4rem !important;
+    width: 100%;
+  }
+
+  .yanum-nav-btn {
+    width: 100%;
+    padding: 6px 8px !important;
+    font-size: 0.74rem !important;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Tab KTP-el & Akte Kematian pas di layar HP */
+  .yanum-tabs-wrapper {
+    padding: 8px 10px !important;
+  }
+
+  .yanum-segmented-tabs {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    gap: 4px !important;
+    padding: 4px !important;
+  }
+
+  .yanum-segmented-tabs.nav-pills .nav-link {
+    min-width: 0 !important;
+    padding: 8px 6px !important;
+    font-size: 0.73rem !important;
+    gap: 4px !important;
+    line-height: 1.15 !important;
+    white-space: normal !important;
+    text-align: center;
+  }
+
+  .yanum-segmented-tabs.nav-pills .nav-link i {
+    font-size: 0.95rem !important;
+    flex-shrink: 0;
+  }
+
+  /* Cegah tombol Tanya Petugas menutupi strip info di bawah */
+  #liveChatWidget.yanum-chat-widget {
+    right: 14px !important;
+    bottom: 14px !important;
+  }
+
+  .yanum-chat-fab {
+    padding: 9px 14px !important;
+    font-size: 0.8rem !important;
+  }
 }

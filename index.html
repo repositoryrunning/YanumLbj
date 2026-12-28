@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
- <!-- Bootstrap 5 CSS & Icons (Cloudflare CDN + Cadangan Otomatis) -->
+  <!-- Bootstrap 5 CSS & Icons (Cloudflare CDN + Cadangan Otomatis unpkg) -->
   <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css"
         rel="stylesheet"
         onerror="this.onerror=null;this.href='https://unpkg.com/bootstrap@5.3.3/dist/css/bootstrap.min.css';">
@@ -19,7 +19,7 @@
         onerror="this.onerror=null;this.href='https://unpkg.com/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css';">
 
   <!-- Custom CSS Aplikasi (Wajib di bawah Bootstrap) -->
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2.2">
 </head>
 <body>
   <!-- ========================================== -->
@@ -289,8 +289,7 @@
     </script>
 
     <!-- ================= FLOATING TWO-WAY LIVE CHAT PUBLIK ================= -->
-    <div id="liveChatWidget" class="yanum-chat-widget"
-         style="position: fixed; right: 24px; bottom: 86px; left: auto; top: auto; width: fit-content; z-index: 1050;">
+    <div id="liveChatWidget" class="yanum-chat-widget">
       <!-- Jendela Kotak Chat Warga -->
       <div id="chatBoxContainer" class="card shadow-lg border-0 d-none yanum-chat-box">
         <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center py-2 px-3">
@@ -425,27 +424,13 @@
             </button>
 
             <!-- 3. Icon Notifikasi Live Chat di Header Admin -->
-            <div class="dropdown">
-              <button type="button" class="yanum-topbar-icon-btn position-relative"
-                      onclick="openOperatorChatModal()" title="Buka Live Chat Operator">
-                <i class="bi bi-chat"></i>
-                <span id="notifPengaduanBadge"
-                      class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none"
-                      style="font-size: 0.65rem;">0</span>
-              </button>
-              <ul class="dropdown-menu dropdown-menu-end shadow border-0 p-2" aria-labelledby="notifDropdownBtn" style="width: 320px; max-height: 400px; overflow-y: auto;">
-                <li class="dropdown-header fw-bold text-dark d-flex justify-content-between align-items-center">
-                  <span>Pengaduan Masuk</span>
-                  <span class="badge bg-danger rounded-pill" id="badgeTotalUnread">0 Baru</span>
-                </li>
-                <li><hr class="dropdown-divider"></li>
-                <li class="p-0">
-                  <ul id="listNotifPengaduan" class="list-unstyled mb-0">
-                    <li class="text-center text-muted small py-2">Tidak ada pengaduan baru</li>
-                  </ul>
-                </li>
-              </ul>
-            </div>
+            <button type="button" class="yanum-topbar-icon-btn position-relative"
+                    onclick="openOperatorChatModal()" title="Buka Live Chat Operator">
+              <i class="bi bi-chat"></i>
+              <span id="notifPengaduanBadge"
+                    class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none"
+                    style="font-size: 0.65rem;">0</span>
+            </button>
 
             <span class="badge bg-secondary" id="adminRoleBadge">ADMINISTRATOR</span>
             <span class="fw-semibold small" id="adminNavName">Administrator</span>
@@ -962,6 +947,7 @@
               </div>
             </div>
           </div>
+
           <!-- ========== SECTION 3D: PENGAJUAN KTP ========== -->
           <div id="adminSectionDataPengajuan" class="d-none">
             <!-- CARD 1: FORM TAMBAH DATA KTP -->
@@ -2241,6 +2227,7 @@
       </div><!-- Akhir #content -->
     </div><!-- Akhir #wrapper -->
   </div><!-- Akhir #viewAdmin -->
+
   <!-- ========================================== -->
   <!-- 4. KUMPULAN MODAL DIALOG (TUNGGAL & BERSIH)-->
   <!-- ========================================== -->
@@ -2600,22 +2587,7 @@
           <div class="row g-2 mb-3">
             <div class="col-md-4">
               <label class="form-label small fw-bold" for="editPndKecamatanTujuan">Kecamatan Tujuan *</label>
-              <select id="editPndKecamatanTujuan" class="form-select form-select-sm" required>
-                <option value="">-- Pilih Kecamatan Tujuan --</option>
-                <option value="BATAM KOTA">BATAM KOTA</option>
-                <option value="BATU AJI">BATU AJI</option>
-                <option value="BATU AMPAR">BATU AMPAR</option>
-                <option value="BELAKANG PADANG">BELAKANG PADANG</option>
-                <option value="BENGKONG">BENGKONG</option>
-                <option value="BULANG">BULANG</option>
-                <option value="GALANG">GALANG</option>
-                <option value="LUBUK BAJA">LUBUK BAJA</option>
-                <option value="NONGSA">NONGSA</option>
-                <option value="SAGULUNG">SAGULUNG</option>
-                <option value="SEI BEDUK">SEI BEDUK</option>
-                <option value="SEKUPANG">SEKUPANG</option>
-                <option value="LUAR KOTA BATAM">LUAR KOTA BATAM</option>
-              </select>
+              <input type="text" id="editPndKecamatanTujuan" list="listKecamatanBatam" class="form-control form-control-sm text-uppercase" required>
             </div>
             <div class="col-md-4">
               <label class="form-label small fw-bold" for="editPndKelurahanTujuan">Kelurahan Tujuan *</label>
@@ -3292,7 +3264,7 @@
     </div>
   </div>
 
-<!-- ========================================== -->
+  <!-- ========================================== -->
   <!-- 5. LIBRARY & SCRIPT APLIKASI (URUTAN WAJIB)-->
   <!-- ========================================== -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
@@ -3302,7 +3274,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 
-  <script src="api.js"></script>
-  <script src="app.js"></script>
+  <script src="api.js?v=2.2"></script>
+  <script src="app.js?v=2.2"></script>
 </body>
 </html>

@@ -1310,76 +1310,157 @@ button.yanum-info-item {
 /* ==========================================================
    MOBILE HEADER & SEGMENTED TABS FIX (YanumLbj)
    ========================================================== */
+}
+
+/* ==========================================================
+   8. MOBILE HEADER, TAB & INFO LAYANAN FIX (YanumLbj)
+   ========================================================== */
 @media (max-width: 576px) {
-  .yanum-pub-navbar {
-    padding: 0.55rem 0.75rem !important;
+  /* 1. Header: Logo & Teks berdampingan di tengah, 2 tombol di bawah */
+  #viewPublic .yanum-pub-navbar {
+    padding: 0.65rem 0.85rem !important;
   }
 
-  .yanum-pub-navbar .container-fluid {
+  #viewPublic .yanum-pub-navbar > .container-fluid {
+    display: flex !important;
     flex-direction: column !important;
-    align-items: stretch !important;
-    gap: 0.5rem !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0.6rem !important;
   }
 
-  .yanum-pub-navbar svg {
-    width: 32px !important;
-    height: 42px !important;
+  /* Baris Atas: Logo + Teks berdampingan di tengah */
+  #viewPublic .yanum-pub-navbar > .container-fluid > div:first-child {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0.6rem !important;
+    width: 100% !important;
+  }
+
+  #viewPublic .yanum-pub-navbar svg {
+    width: 34px !important;
+    height: 44px !important;
     flex-shrink: 0;
   }
 
-  .yanum-pub-navbar .fw-bold.text-white {
+  #viewPublic .yanum-pub-navbar .lh-sm {
+    text-align: left !important;
+    min-width: 0;
+  }
+
+  #viewPublic .yanum-pub-navbar .lh-sm > div:first-child {
+    display: block !important;
+  }
+
+  #viewPublic .yanum-pub-navbar .fw-bold.text-white {
     font-size: 0.84rem !important;
-    line-height: 1.2 !important;
+    line-height: 1.25 !important;
+    display: block;
   }
 
-  .yanum-pub-navbar .text-white-50 {
+  #viewPublic .yanum-pub-navbar .text-white-50 {
     font-size: 0.72rem !important;
+    margin-top: 2px;
   }
 
-  .yanum-pub-navbar .d-flex.align-items-center.gap-2.flex-wrap {
+  /* Baris Bawah: 2 Tombol sejajar penuh tanpa terpotong */
+  #viewPublic .yanum-pub-navbar > .container-fluid > div:last-child {
     display: grid !important;
-    grid-template-columns: 1fr 1fr !important;
-    gap: 0.4rem !important;
-    width: 100%;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    gap: 0.45rem !important;
+    width: 100% !important;
   }
 
-  .yanum-nav-btn {
-    width: 100%;
-    padding: 6px 8px !important;
-    font-size: 0.74rem !important;
-    text-align: center;
-    white-space: nowrap;
+  #viewPublic .yanum-pub-navbar .yanum-nav-btn {
+    width: 100% !important;
+    padding: 6px 6px !important;
+    font-size: 0.72rem !important;
+    text-align: center !important;
+    white-space: nowrap !important;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
-  /* Tab KTP-el & Akte Kematian pas di layar HP */
-  .yanum-tabs-wrapper {
+  /* 2. Tab KTP-el & Akte Kematian (memakai #viewPublic agar menang dari aturan lama) */
+  #viewPublic .yanum-tabs-wrapper {
     padding: 8px 10px !important;
   }
 
-  .yanum-segmented-tabs {
+  #viewPublic .yanum-segmented-tabs.nav-pills {
+    display: grid !important;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
     gap: 4px !important;
     padding: 4px !important;
   }
 
-  .yanum-segmented-tabs.nav-pills .nav-link {
+  #viewPublic .yanum-segmented-tabs.nav-pills .nav-item {
     min-width: 0 !important;
-    padding: 8px 6px !important;
-    font-size: 0.73rem !important;
-    gap: 4px !important;
-    line-height: 1.15 !important;
-    white-space: normal !important;
-    text-align: center;
+    flex: initial !important;
+    width: 100% !important;
   }
 
-  .yanum-segmented-tabs.nav-pills .nav-link i {
-    font-size: 0.95rem !important;
+  #viewPublic .yanum-segmented-tabs.nav-pills .nav-link {
+    min-width: 0 !important;
+    width: 100% !important;
+    padding: 8px 4px !important;
+    font-size: 0.71rem !important;
+    gap: 5px !important;
+    line-height: 1.2 !important;
+    white-space: nowrap !important;
+  }
+
+  #viewPublic .yanum-segmented-tabs.nav-pills .nav-link i {
+    font-size: 0.9rem !important;
     flex-shrink: 0;
   }
 
-  /* Cegah tombol Tanya Petugas menutupi strip info di bawah */
+  /* Input pencarian agar placeholder terbaca utuh */
+  #viewPublic .yanum-input-wrap .form-control {
+    height: 46px !important;
+    font-size: 0.84rem !important;
+    padding-left: 38px !important;
+    padding-right: 36px !important;
+  }
+
+  #viewPublic .yanum-input-icon {
+    left: 12px !important;
+    font-size: 0.95rem !important;
+  }
+
+  /* 3. Strip Info Layanan (Jam Layanan, Biaya, Persyaratan) agar rapi dan tidak mepet tepi */
+  #viewPublic .yanum-info-strip {
+    padding: 12px 14px !important;
+    font-size: 0.77rem !important;
+    line-height: 1.35 !important;
+    min-height: auto !important;
+  }
+
+  #viewPublic .yanum-info-row {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+  }
+
+  #viewPublic .yanum-info-item,
+  #viewPublic button.yanum-info-item {
+    justify-content: flex-start !important;
+    align-items: flex-start !important;
+    white-space: normal !important;
+    text-align: left !important;
+    gap: 8px !important;
+    width: 100%;
+    line-height: 1.35 !important;
+  }
+
+  #viewPublic .yanum-info-item .bi {
+    flex-shrink: 0;
+    margin-top: 2px;
+    font-size: 0.92rem !important;
+  }
+
+  /* 4. Tombol Floating Live Chat */
   #liveChatWidget.yanum-chat-widget {
     right: 14px !important;
     bottom: 14px !important;
@@ -1388,5 +1469,18 @@ button.yanum-info-item {
   .yanum-chat-fab {
     padding: 9px 14px !important;
     font-size: 0.8rem !important;
+  }
+}
+
+/* Layar ponsel sangat sempit (<= 360px) */
+@media (max-width: 360px) {
+  #viewPublic .yanum-pub-navbar .yanum-nav-btn,
+  #viewPublic .yanum-segmented-tabs.nav-pills .nav-link {
+    font-size: 0.65rem !important;
+    gap: 3px !important;
+  }
+
+  #viewPublic .yanum-info-strip {
+    font-size: 0.73rem !important;
   }
 }

@@ -8060,7 +8060,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
 
 // ==========================================================
-// MODUL LAPORAN PDF PENGAJUAN KTP (KHUSUS STATUS SELESAI + TOTAL BLANGKO)
+// MODUL LAPORAN PDF PENGAJUAN KTP (FILTER TANGGAL + TOTAL BLANGKO)
 // ==========================================================
 function getTodayYmdLocal_() {
   var d = new Date();
@@ -8068,6 +8068,50 @@ function getTodayYmdLocal_() {
   var mm = ('0' + (d.getMonth() + 1)).slice(-2);
   var dd = ('0' + d.getDate()).slice(-2);
   return yyyy + '-' + mm + '-' + dd;
+}
+
+function isStatusLaporanKtpPdfValid_(statusVal) {
+  var st = (statusVal || '').toString().toUpperCase().replace(/\s+/g, ' ').trim();
+  return (st === 'SELESAI' || st === 'SUDAH DIAMBIL' || st === 'SUDAH DI AMBIL');
+}
+
+function filterLaporanKtpPdfRows_(res) {
+  var statusById = {};
+  if (typeof allDataList !== 'undefined' && Array.isArray(allDataList)) {
+    allDataList.forEach(function(item) {
+      if (item && item.idData) {
+        statusById[String(item.idData).trim()] = item.status || '';
+      }
+    });
+  }
+
+  var rawRows = Array.isArray(res.rows) ? res.rows : [];
+  var filteredRows = rawRows.filter(function(row) {
+    if (!row) return false;
+    var idKey = String(row.idData || '').trim();
+    var st = (row.status !== undefined && row.status !== null && String(row.status).trim() !== '')
+      ? row.status
+      : (Object.prototype.hasOwnProperty.call(statusById, idKey) ? statusById[idKey] : '');
+
+    if (st !== '') {
+      return isStatusLaporanKtpPdfValid_(st);
+    }
+
+    // Fallback jika server belum mengirim field status dan baris belum ada di cache tabel
+    var jml = parseInt(row.jumlahBlangko, 10) || 0;
+    var hasTglCetak = row.tglCetak && String(row.tglCetak).trim() !== '' && String(row.tglCetak).trim() !== '-';
+    return jml > 0 || hasTglCetak;
+  });
+
+  var totalBlangko = filteredRows.reduce(function(sum, r) {
+    return sum + (parseInt(r.jumlahBlangko, 10) || 0);
+  }, 0);
+
+  return Object.assign({}, res, {
+    rows: filteredRows,
+    totalData: filteredRows.length,
+    totalBlangko: totalBlangko
+  });
 }
 
 function openModalLaporanKtpPdf() {
@@ -8079,7 +8123,7 @@ function openModalLaporanKtpPdf() {
     html: `
       <div class="text-start small">
         <p class="text-muted mb-3">
-          Pilih rentang <strong>Tanggal Pengajuan</strong>. Laporan ini <strong>hanya menampilkan data berstatus SELESAI</strong>, diurutkan otomatis dari tanggal awal ke tanggal akhir beserta <strong>Jumlah Keseluruhan Blangko</strong>.
+          Pilih rentang <strong>Tanggal Pengajuan</strong>. Laporan ini hanya menampilkan data berstatus <strong>SELESAI</strong> dan <strong>SUDAH DIAMBIL</strong>, diurutkan dari tanggal awal ke tanggal akhir beserta <strong>Jumlah Keseluruhan Blangko</strong>.
         </p>
         <div class="row g-2">
           <div class="col-6">
@@ -8117,82 +8161,6 @@ function openModalLaporanKtpPdf() {
   });
 }
 
-function buildLaporanKtpPdfPayloadFromList_(sourceList, tglAwal, tglAkhir) {
-  var filtered = (sourceList || []).filter(function(r) {
-    if (!r) return false;
-    var st = (r.status || '').toString().toUpperCase().trim();
-    if (st !== 'SELESAI') return false;
-
-    var iso = extractIsoDateForExport(r.tglPengajuan, r.idData, /KTP-(\d{4})(\d{2})(\d{2})/);
-    if (!iso) return false;
-    if (tglAwal && iso < tglAwal) return false;
-    if (tglAkhir && iso > tglAkhir) return false;
-    return true;
-  });
-
-  filtered.sort(function(a, b) {
-    var isoA = extractIsoDateForExport(a.tglPengajuan, a.idData, /KTP-(\d{4})(\d{2})(\d{2})/) || '';
-    var isoB = extractIsoDateForExport(b.tglPengajuan, b.idData, /KTP-(\d{4})(\d{2})(\d{2})/) || '';
-    if (isoA !== isoB) return isoA.localeCompare(isoB);
-    return String(a.idData || '').localeCompare(String(b.idData || ''), undefined, { numeric: true });
-  });
-
-  var totalBlangko = 0;
-  var rows = filtered.map(function(r) {
-    var rawJml =
-      (r.jumlahBlangko !== undefined && r.jumlahBlangko !== null && r.jumlahBlangko !== '') ? r.jumlahBlangko :
-      (r.jmlBlangko !== undefined && r.jmlBlangko !== null && r.jmlBlangko !== '') ? r.jmlBlangko :
-      (r.jumlahCetak !== undefined && r.jumlahCetak !== null && r.jumlahCetak !== '') ? r.jumlahCetak :
-      (r.JUMLAH_BLANGKO !== undefined && r.JUMLAH_BLANGKO !== null && r.JUMLAH_BLANGKO !== '') ? r.JUMLAH_BLANGKO :
-      0;
-    var jmlNum = parseInt(rawJml, 10);
-    if (isNaN(jmlNum) || jmlNum < 0) jmlNum = 0;
-    totalBlangko += jmlNum;
-
-    return {
-      idData: String(r.idData || '-'),
-      nama: String(r.nama || '-'),
-      noKk: String(r.noKk || '-').replace(/^'/, ''),
-      nik: String(r.nik || '-').replace(/^'/, ''),
-      kelurahan: String(r.kelurahan || '-'),
-      jnsPengajuan: String(r.jnsPengajuan || '-'),
-      tglPengajuan: formatDisplayDate(r.tglPengajuan),
-      jumlahBlangko: jmlNum,
-      tglCetak: formatDisplayDate(r.tglCetak),
-      catatan: String(r.catatan || '-')
-    };
-  });
-
-  return {
-    success: true,
-    tglAwal: formatDisplayDate(tglAwal),
-    tglAkhir: formatDisplayDate(tglAkhir),
-    tglAwalYmd: tglAwal,
-    tglAkhirYmd: tglAkhir,
-    statusLabel: 'SELESAI',
-    totalData: rows.length,
-    totalBlangko: totalBlangko,
-    rows: rows
-  };
-}
-
-function outputLaporanKtpPdf_(res) {
-  if (!res || !res.rows || res.rows.length === 0) {
-    Swal.fire(
-      'Data Kosong',
-      'Tidak ada pengajuan KTP berstatus SELESAI pada periode ' + (res ? res.tglAwal : '-') + ' s.d. ' + (res ? res.tglAkhir : '-') + '.',
-      'info'
-    );
-    return;
-  }
-
-  if (window.jspdf && window.jspdf.jsPDF) {
-    buildLaporanKtpJsPdf_(res);
-  } else {
-    printLaporanKtpFallback_(res);
-  }
-}
-
 function fetchAndGenerateLaporanKtpPdf_(tglAwal, tglAkhir) {
   var token = (typeof currentToken !== 'undefined' && currentToken) ? currentToken : '';
   if (!token) {
@@ -8200,16 +8168,9 @@ function fetchAndGenerateLaporanKtpPdf_(tglAwal, tglAkhir) {
     return;
   }
 
-  // Jika data KTP sudah dimuat di tabel, langsung proses & filter khusus status SELESAI
-  if (Array.isArray(allDataList) && allDataList.length > 0) {
-    var localRes = buildLaporanKtpPdfPayloadFromList_(allDataList, tglAwal, tglAkhir);
-    outputLaporanKtpPdf_(localRes);
-    return;
-  }
-
   Swal.fire({
     title: 'Menyiapkan Laporan PDF...',
-    text: 'Mengambil data pengajuan KTP berstatus SELESAI',
+    text: 'Mengambil & menyaring data berstatus SELESAI / SUDAH DIAMBIL',
     allowOutsideClick: false,
     didOpen: function() { Swal.showLoading(); }
   });
@@ -8222,15 +8183,24 @@ function fetchAndGenerateLaporanKtpPdf_(tglAwal, tglAkhir) {
         Swal.fire('Gagal', (res && res.message) ? res.message : 'Gagal mengambil data laporan.', 'error');
         return;
       }
-      allDataList = res.data || [];
-      var pdfPayload = buildLaporanKtpPdfPayloadFromList_(allDataList, tglAwal, tglAkhir);
-      outputLaporanKtpPdf_(pdfPayload);
+
+      var filteredRes = filterLaporanKtpPdfRows_(res);
+      if (!filteredRes.rows || filteredRes.rows.length === 0) {
+        Swal.fire('Data Kosong', 'Tidak ada pengajuan KTP berstatus SELESAI atau SUDAH DIAMBIL pada periode ' + filteredRes.tglAwal + ' s.d. ' + filteredRes.tglAkhir + '.', 'info');
+        return;
+      }
+
+      if (window.jspdf && window.jspdf.jsPDF) {
+        buildLaporanKtpJsPdf_(filteredRes);
+      } else {
+        printLaporanKtpFallback_(filteredRes);
+      }
     })
     .withFailureHandler(function(err) {
       Swal.close();
       Swal.fire('Error', err ? err.toString() : 'Terjadi kesalahan koneksi server.', 'error');
     })
-    .getAllPengajuanData(token);
+    .getLaporanKtpPdfData(token, tglAwal, tglAkhir);
 }
 
 function buildLaporanKtpJsPdf_(res) {
@@ -8267,7 +8237,7 @@ function buildLaporanKtpJsPdf_(res) {
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(8.5);
   doc.setTextColor(15, 23, 42);
-  doc.text('Periode Tanggal Pengajuan : ' + res.tglAwal + ' s.d. ' + res.tglAkhir + '  |  Status: SELESAI', 10, 30.5);
+  doc.text('Periode Tanggal Pengajuan : ' + res.tglAwal + ' s.d. ' + res.tglAkhir + '   |   Status: SELESAI & SUDAH DIAMBIL', 10, 30.5);
 
   doc.setFont('helvetica', 'normal');
   doc.text('Total Data: ' + res.totalData + ' pengajuan  |  Dicetak: ' + nowStr, pageW - 10, 30.5, { align: 'right' });
@@ -8374,11 +8344,11 @@ function buildLaporanKtpJsPdf_(res) {
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(7.5);
     doc.setTextColor(100, 116, 139);
-    doc.text('Laporan Pengajuan KTP (Status SELESAI) - Kecamatan Lubuk Baja', 10, pageH - 6);
+    doc.text('Laporan Pengajuan KTP - Kecamatan Lubuk Baja', 10, pageH - 6);
     doc.text('Halaman ' + p + ' dari ' + totalPages, pageW - 10, pageH - 6, { align: 'right' });
   }
 
-  var fileName = 'Laporan_KTP_Selesai_' + res.tglAwalYmd + '_sd_' + res.tglAkhirYmd + '.pdf';
+  var fileName = 'Laporan_Pengajuan_KTP_' + res.tglAwalYmd + '_sd_' + res.tglAkhirYmd + '.pdf';
   doc.save(fileName);
 }
 
@@ -8406,7 +8376,7 @@ function printLaporanKtpFallback_(res) {
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <title>Laporan Pengajuan KTP (Status SELESAI) ${escapeHtml(res.tglAwal)} - ${escapeHtml(res.tglAkhir)}</title>
+  <title>Laporan Pengajuan KTP ${escapeHtml(res.tglAwal)} - ${escapeHtml(res.tglAkhir)}</title>
   <style>
     @page { size: A4 landscape; margin: 10mm; }
     * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
@@ -8437,7 +8407,7 @@ function printLaporanKtpFallback_(res) {
     <p>Loket Pelayanan Umum - Jl. Bunga Raya No. 03, Baloi Indah, Lubuk Baja, Kota Batam</p>
   </div>
   <div class="meta">
-    <div>Periode Tanggal Pengajuan: ${escapeHtml(res.tglAwal)} s.d. ${escapeHtml(res.tglAkhir)} &nbsp;|&nbsp; Status: SELESAI</div>
+    <div>Periode Tanggal Pengajuan: ${escapeHtml(res.tglAwal)} s.d. ${escapeHtml(res.tglAkhir)} | Status: SELESAI &amp; SUDAH DIAMBIL</div>
     <div>Total Data: ${res.totalData} Pengajuan</div>
   </div>
   <table>

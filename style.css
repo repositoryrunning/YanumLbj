@@ -1,5 +1,5 @@
 /* ==========================================================
-   1. GLOBAL & BASE ADMIN LAYOUT
+1. GLOBAL & BASE ADMIN LAYOUT
    ========================================================== */
 :root {
   --primary-color: #0b2545;
@@ -105,140 +105,7 @@ body {
 }
 
 /* ==========================================================
-   2. OPTIMASI TAMPILAN PONSEL (LAYAR <= 576px) — HALAMAN PUBLIK
-   ========================================================== */
-@media (max-width: 576px) {
-  html, body {
-    overflow-x: hidden;
-  }
-
-  #viewPublic .navbar {
-    padding-top: 0.75rem !important;
-    padding-bottom: 0.85rem !important;
-  }
-
-  #viewPublic .navbar > .container,
-  #viewPublic .navbar > .container-fluid {
-    flex-direction: column !important;
-    align-items: stretch !important;
-    gap: 0.65rem !important;
-  }
-
-  #viewPublic .navbar img {
-    width: 38px !important;
-    height: auto !important;
-    flex-shrink: 0;
-  }
-
-  #viewPublic .navbar h1,
-  #viewPublic .navbar h2,
-  #viewPublic .navbar h3,
-  #viewPublic .navbar h4,
-  #viewPublic .navbar h5,
-  #viewPublic .navbar .navbar-brand {
-    font-size: 0.92rem !important;
-    line-height: 1.25 !important;
-    margin-right: 0 !important;
-  }
-
-  #viewPublic .navbar .ms-auto,
-  #viewPublic .navbar div:has(> .btn) {
-    margin-left: 0 !important;
-    width: 100% !important;
-    display: flex !important;
-    justify-content: space-between !important;
-    gap: 0.5rem !important;
-  }
-
-  #viewPublic .navbar .btn {
-    flex: 1 1 0;
-    font-size: 0.76rem !important;
-    padding: 0.42rem 0.5rem !important;
-    white-space: nowrap;
-    text-align: center;
-  }
-
-  #viewPublic .nav-pills,
-  #viewPublic .nav-tabs {
-    display: flex !important;
-    flex-wrap: nowrap !important;
-    gap: 0.35rem;
-  }
-
-  #viewPublic .nav-pills .nav-item,
-  #viewPublic .nav-tabs .nav-item {
-    flex: 1 1 50%;
-  }
-
-  #viewPublic .nav-pills .nav-link,
-  #viewPublic .nav-tabs .nav-link {
-    width: 100%;
-    font-size: 0.8rem !important;
-    padding: 0.55rem 0.4rem !important;
-    text-align: center;
-    white-space: nowrap;
-  }
-
-  #viewPublic .card .input-group {
-    flex-wrap: wrap !important;
-    gap: 0.5rem !important;
-    border: none !important;
-    box-shadow: none !important;
-    background: transparent !important;
-    border-radius: 0 !important;
-    overflow: visible !important;
-  }
-
-  #viewPublic .card .input-group .input-group-text {
-    display: none !important;
-  }
-
-  #viewPublic .card .input-group .form-control {
-    flex: 1 1 100% !important;
-    width: 100% !important;
-    border: 1px solid #ced4da !important;
-    border-radius: 10px !important;
-    padding: 0.65rem 0.9rem !important;
-    font-size: 0.92rem !important;
-    background-color: #ffffff !important;
-  }
-
-  #viewPublic .card .input-group .btn {
-    margin-left: 0 !important;
-    border-radius: 10px !important;
-    padding-top: 0.55rem !important;
-    padding-bottom: 0.55rem !important;
-    font-size: 0.9rem !important;
-  }
-
-  #viewPublic .card .input-group .btn-primary {
-    flex: 1 1 auto !important;
-  }
-
-  #viewPublic .card .input-group .btn:not(.btn-primary) {
-    flex: 0 0 48px !important;
-    border: 1px solid #ced4da !important;
-    background-color: #f8f9fa !important;
-  }
-
-  #viewPublic .card-body,
-  #viewPublic .card.p-4 {
-    padding: 1rem !important;
-  }
-
-  #viewPublic .card h4,
-  #viewPublic .card h5 {
-    font-size: 1.02rem !important;
-  }
-
-  #viewPublic .card .btn-outline-primary.rounded-pill {
-    width: 100%;
-    margin-top: 0.4rem;
-  }
-}
-
-/* ==========================================================
-   3. HEADER & SIDEBAR PANEL ADMIN (STICKY + MOBILE <= 768px)
+2. HEADER & SIDEBAR PANEL ADMIN (STICKY + MOBILE <= 768px)
    ========================================================== */
 html,
 body,
@@ -281,7 +148,7 @@ body,
     padding: 0.25rem 0.5rem !important;
   }
 
-  #viewAdmin header.navbar > .ms-auto {
+  #viewAdmin header.navbar > div:last-child {
     flex-wrap: nowrap !important;
     gap: 0.4rem !important;
     min-width: 0 !important;
@@ -300,9 +167,10 @@ body,
     font-size: 0.72rem !important;
   }
 
-  #btnToggleChatSound,
-  #notifDropdownBtn {
-    padding: 0.25rem 0.55rem !important;
+  #viewAdmin header.navbar .yanum-topbar-icon-btn {
+    width: 34px !important;
+    height: 34px !important;
+    padding: 0 !important;
     flex-shrink: 0 !important;
   }
 
@@ -344,7 +212,7 @@ body,
 }
 
 /* ==========================================================
-   4. BACKGROUND FOTO KECAMATAN LUBUK BAJA (BLUR) PUBLIK & LOGIN
+3. BACKGROUND FOTO KECAMATAN LUBUK BAJA (BLUR) PUBLIK & LOGIN
    ========================================================== */
 #viewPublic,
 #viewLogin {
@@ -359,7 +227,7 @@ body,
   position: fixed;
   inset: -20px;
   z-index: 0;
-  background-image: url('https://lh3.googleusercontent.com/d/1-hVOykx-idRsygqA5bBqvdxv1Ri3Vh-Z');
+  background-image: url('bg-kantor.jpg'), url('https://lh3.googleusercontent.com/d/1-hVOykx-idRsygqA5bBqvdxv1Ri3Vh-Z');
   background-size: cover;
   background-position: center center;
   background-repeat: no-repeat;
@@ -401,7 +269,7 @@ body,
 }
 
 /* ==========================================================
-   5. HALAMAN INDEX PUBLIK v2.0 (DIPINDAHKAN DARI Index.html)
+4. HALAMAN INDEX PUBLIK v2.0 (DIPINDAHKAN DARI Index.html)
    ========================================================== */
 #viewPublic {
   font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -779,7 +647,7 @@ button.yanum-info-item {
 }
 
 /* ==========================================================
-   6. GAYA TOPBAR ADMIN V2: TOGGLE CHAT, SOUND & CHAT ICON
+5. GAYA TOPBAR ADMIN V2: TOGGLE CHAT, SOUND & CHAT ICON
    ========================================================== */
 .yanum-chat-pill {
   height: 38px;
@@ -909,7 +777,7 @@ button.yanum-info-item {
 }
 
 /* ==========================================================
-   7. KARTU HASIL PENCARIAN PUBLIK (KTP & AKTE KEMATIAN) — V2 CLEAN
+6. KARTU HASIL PENCARIAN PUBLIK (KTP & AKTE KEMATIAN) — V2 CLEAN
    ========================================================== */
 .yanum-track-list {
   display: flex;
@@ -1307,13 +1175,10 @@ button.yanum-info-item {
     padding: 10px 12px;
     font-size: 0.78rem;
   }
-/* ==========================================================
-   MOBILE HEADER & SEGMENTED TABS FIX (YanumLbj)
-   ========================================================== */
 }
 
 /* ==========================================================
-   8. MOBILE HEADER, TAB & INFO LAYANAN FIX (YanumLbj)
+   7. MOBILE HEADER, TAB & INFO LAYANAN FIX (YanumLbj)
    ========================================================== */
 @media (max-width: 576px) {
   /* 1. Header: Logo & Teks berdampingan di tengah, 2 tombol di bawah */

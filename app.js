@@ -6857,12 +6857,10 @@
   // CARA 1: Tempel ID File Google Drive dari gambar QR Code Bapak di sini
   // (Pastikan akses file di Drive: "Siapa saja yang memiliki link - Pelihat")
  // Link gambar QR Code dari GitHub Pages (sesuai nama file: qrcode (1).png)
-  var RESI_QR_GITHUB_URL = 'https://repositoryrunning.github.io/YanumLbj/qrcode%20(1).png';
-
-  // Link cadangan (fallback) jika gambar gagal dimuat
+var RESI_QR_GITHUB_URL = 'https://repositoryrunning.github.io/YanumLbj/qrcode%20(1).png';
   var RESI_PORTAL_URL = 'https://repositoryrunning.github.io/YanumLbj/';
 
- function getResiQrUrls_() {
+  function getResiQrUrls_() {
     return {
       primary: RESI_QR_GITHUB_URL,
       fallback: 'https://quickchart.io/qr?text=' + encodeURIComponent(RESI_PORTAL_URL) + '&size=300&margin=1&ecLevel=M'
@@ -8299,17 +8297,16 @@
     }
 
     // Jika dibuka dari Aplikasi Desktop (?mode=operator), langsung tampilkan Login
-   // Deteksi langsung ?mode=operator dari URL browser
-    var urlMode = '';
-    try {
-      urlMode = (new URLSearchParams(window.location.search).get('mode') || '').toLowerCase().trim();
-    } catch (e) {}
+   var urlMode = '';
+  try {
+    urlMode = (new URLSearchParams(window.location.search).get('mode') || '').toLowerCase().trim();
+  } catch (e) {}
 
-    if (urlMode === 'operator' || (typeof APP_MODE !== 'undefined' && APP_MODE === 'operator')) {
-      showLoginView();
-    } else {
-      showPublicView();
-    }
+  if (urlMode === 'operator' || (typeof APP_MODE !== 'undefined' && APP_MODE === 'operator')) {
+    showLoginView();
+  } else {
+    showPublicView();
+  }
   }
 
   if (document.readyState === 'loading') {
@@ -8642,7 +8639,7 @@
       .changeOwnPassword(token, oldPass, newPass);
   }
 
-  // Otomatis sembunyikan halaman Ganti Password saat menu sidebar lain diklik
+ // Otomatis sembunyikan halaman Ganti Password saat menu sidebar lain diklik
   (function() {
     document.addEventListener('click', function(e) {
       var link = e.target && e.target.closest ? e.target.closest('#adminSidebarMenu .nav-link') : null;

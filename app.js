@@ -1,5 +1,4 @@
-<script>
-  // ==========================================================
+// ==========================================================
   // 1. GLOBAL STATE & SESSION MANAGEMENT
   // ==========================================================
   var currentToken = null;
@@ -1029,6 +1028,7 @@
     }
     return null;
   }
+
   function handleSimpanPengajuan(e) {
     if (e) e.preventDefault();
     var form = {
@@ -1816,8 +1816,6 @@
     var waktuModified = (item.updatedAt && item.updatedAt !== '-' && item.updatedAt !== 'null')
       ? item.updatedAt
       : ((item.createdAt && item.createdAt !== '-') ? item.createdAt : (item.tglPengajuan || '-'));
-      var elTglCetak = document.getElementById('detKtpTglCetak');
-    if (elTglCetak) elTglCetak.innerText = item.tglCetak || '-';
 
     modalBody.innerHTML = `
       <div class="row g-3">
@@ -1922,9 +1920,7 @@
       }
     });
   }
-
-
-  // ==========================================================
+// ==========================================================
   // 8. MODUL KELOLA PENGGUNA (USER MANAGEMENT)
   // ==========================================================
   function loadUserList() {
@@ -2148,6 +2144,8 @@
       }
     });
   }
+
+
   // ==========================================================
   // 9. MODUL PENGAJUAN KARTU KELUARGA (KK)
   // ==========================================================
@@ -3318,6 +3316,8 @@
       }
     });
   }
+
+
   // ==========================================================
   // 11. MODUL PENGAJUAN SURAT PINDAH (ASAL, TUJUAN & JENIS KEPINDAHAN)
   // ==========================================================
@@ -3996,9 +3996,7 @@
       }
     });
   }
-
-
-  // ==========================================================
+// ==========================================================
   // 12. EXPORT EXCEL PENGAJUAN KTP & KK
   // ==========================================================
   function openExportModal() {
@@ -4121,6 +4119,8 @@
       }
     });
   }
+
+
   // ==========================================================
   // 13. TWO-WAY INTERACTIVE LIVE CHAT
   // ==========================================================
@@ -5493,6 +5493,8 @@
       }
     });
   }
+
+
   // ==========================================================
   // 14C. MODUL LAPORAN REKAP BULANAN, GRAFIK & CETAK PIMPINAN
   // ==========================================================
@@ -6624,9 +6626,7 @@
         .hapusRiwayatBlangko(currentToken, idStok);
     });
   }
-
-
-  // ==========================================================
+// ==========================================================
   // 14G. EXPORT EXCEL INSTAN DI BROWSER (SHEETJS)
   // ==========================================================
   function exportToXlsxInstant(fileName, sheetName, headers, rows) {
@@ -6849,7 +6849,8 @@
     return true;
   }
 
-// ==========================================================
+
+  // ==========================================================
   // 14H. MODUL CETAK RESI OTOMATIS (KTP & AKTE KEMATIAN — A4 PORTRAIT BAGI 2)
   // ==========================================================
 
@@ -6896,7 +6897,8 @@
     }
     return s;
   }
-function isUserOperatorOnly_() {
+
+  function isUserOperatorOnly_() {
     var role = ((currentUser && (currentUser.role || currentUser.level)) || '').toString().toUpperCase().trim();
     return role.indexOf('ADMIN') === -1;
   }
@@ -6912,6 +6914,7 @@ function isUserOperatorOnly_() {
     }
     return st.indexOf('MENUNGGU') > -1 || st.indexOf('PROSES') > -1;
   }
+
   function formatResiTgl_(val) {
     var key = normalizeResiDateKey_(val);
     var m = key.match(/^(\d{4})-(\d{2})-(\d{2})$/);
@@ -6978,7 +6981,7 @@ function isUserOperatorOnly_() {
 <head>
   <meta charset="UTF-8">
   <title>${escapeHtml(cfg.docTitle)}</title>
- <style>
+  <style>
     @page { size: A4 portrait; margin: 0; }
     * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
     html, body {
@@ -7794,6 +7797,8 @@ function isUserOperatorOnly_() {
 
     openResiPrintFrame_(html);
   }
+
+
   // ==========================================================
   // INFO DATA DIPERBARUI SESUAI HASIL PENCARIAN PUBLIK
   // ==========================================================
@@ -7923,6 +7928,7 @@ function isUserOperatorOnly_() {
       }
     });
   });
+
 
   // ==========================================================
   // MODUL LAPORAN PDF PENGAJUAN KTP (FILTER TANGGAL + TOTAL BLANGKO)
@@ -8101,7 +8107,7 @@ function isUserOperatorOnly_() {
     doc.autoTable({
       startY: 33,
       margin: { left: 10, right: 10, bottom: 14 },
-     head: [[
+      head: [[
         'NO', 'ID DATA', 'NAMA', 'NO KK', 'NIK', 'KELURAHAN',
         'JENIS PENGAJUAN', 'TGL PENGAJUAN', 'JUMLAH BLANGKO', 'TGL CETAK', 'CATATAN'
       ]],
@@ -8204,7 +8210,6 @@ function isUserOperatorOnly_() {
   <meta charset="UTF-8">
   <title>Laporan Pengajuan KTP ${escapeHtml(res.tglAwal)} - ${escapeHtml(res.tglAkhir)}</title>
   <style>
-    <style>
     @page { size: A4 landscape; margin: 10mm; }
     * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
     body { font-family: Arial, Helvetica, sans-serif; font-size: 8pt; color: #0f172a; margin: 0; }
@@ -8263,6 +8268,8 @@ function isUserOperatorOnly_() {
 
     openResiPrintFrame_(html);
   }
+
+
   // ==========================================================
   // 15. INISIALISASI SESI & EVENT LISTENER SAAT DOM READY
   // ==========================================================
@@ -8308,6 +8315,7 @@ function isUserOperatorOnly_() {
   } else {
     initAppSession();
   }
+
 
   // ==========================================================
   // MODUL SALIN KOLOM NIK (SALIN SEMUA & KETUK 1 NIK LANGSUNG)
@@ -8467,7 +8475,11 @@ function isUserOperatorOnly_() {
     });
   });
 
-   function openGantiPasswordPage(event) {
+
+  // ==========================================================
+  // 16. MODUL GANTI PASSWORD MANDIRI (ADMIN & OPERATOR)
+  // ==========================================================
+  function openGantiPasswordPage(event) {
     if (event) event.preventDefault();
 
     var section = document.getElementById('adminSectionGantiPassword');
@@ -8639,4 +8651,3 @@ function isUserOperatorOnly_() {
       if (gpNav) gpNav.classList.remove('active');
     }, true);
   })();
-</script>

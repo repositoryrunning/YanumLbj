@@ -8299,7 +8299,13 @@
     }
 
     // Jika dibuka dari Aplikasi Desktop (?mode=operator), langsung tampilkan Login
-    if (typeof APP_MODE !== 'undefined' && APP_MODE === 'operator') {
+   // Deteksi langsung ?mode=operator dari URL browser
+    var urlMode = '';
+    try {
+      urlMode = (new URLSearchParams(window.location.search).get('mode') || '').toLowerCase().trim();
+    } catch (e) {}
+
+    if (urlMode === 'operator' || (typeof APP_MODE !== 'undefined' && APP_MODE === 'operator')) {
       showLoginView();
     } else {
       showPublicView();

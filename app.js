@@ -1204,6 +1204,7 @@ function kirimSimpanPengajuanKTP(form, forceSave) {
           }
         });
       } else {
+        if (handleAuthFailureIfExpired_(res)) return;
         Swal.fire('Gagal', (res && res.message) || 'Gagal menyimpan', 'error');
       }
     })
@@ -1607,6 +1608,7 @@ function submitEdit1() {
             Swal.fire('Berhasil', response.message, 'success');
             loadAllPengajuanData();
           } else {
+            if (handleAuthFailureIfExpired_(response)) return;
             Swal.fire('Gagal', (response && response.message) || 'Gagal update status', 'error');
           }
         })
@@ -1689,6 +1691,7 @@ function openEdit2Modal(idData) {
             Swal.fire('Berhasil', res.message, 'success');
             loadAllPengajuanData();
           } else {
+            if (handleAuthFailureIfExpired_(res)) return;
             Swal.fire('Gagal', (res && res.message) || 'Gagal menyimpan.', 'error');
           }
         })
@@ -1767,7 +1770,7 @@ function openEditAllKTPModal(idData) {
   document.getElementById('editAllKtpKelurahan').value = item.kelurahan || 'BALOI INDAH';
   document.getElementById('editAllKtpRt').value = (item.rt || '').replace("'", "");
   document.getElementById('editAllKtpRw').value = (item.rw || '').replace("'", "");
-  document.getElementById('editAllKtpJnsPengajuan').value = item.jnsPengajuan || 'BARU';
+  document.getElementById('editAllKtpJnsPengajuan').value = item.jnsPengajuan || 'KTP PEMULA/SPTJM';
   document.getElementById('editAllKtpAlamat').value = item.alamat || '';
   document.getElementById('editAllKtpStatus').value = item.status || 'MENUNGGU';
   document.getElementById('editAllKtpTglAmbil').value = formatToInputDate(item.tglPengambilan);
@@ -1853,6 +1856,7 @@ function submitEditAllKTP() {
         Swal.fire('Berhasil', res.message, 'success');
         loadAllPengajuanData();
       } else {
+        if (handleAuthFailureIfExpired_(res)) return;
         Swal.fire('Gagal', (res && res.message) || 'Gagal menyimpan perubahan.', 'error');
       }
     })
@@ -1969,6 +1973,7 @@ function confirmDeleteData(idData) {
             Swal.fire('Terhapus', response.message, 'success');
             loadAllPengajuanData();
           } else {
+            if (handleAuthFailureIfExpired_(response)) return;
             Swal.fire('Gagal', (response && response.message) || 'Gagal hapus', 'error');
           }
         })
@@ -2087,6 +2092,7 @@ function handleTambahUser(e) {
         if (f) f.reset();
         loadUserList();
       } else {
+        if (handleAuthFailureIfExpired_(res)) return;
         Swal.fire('Gagal', (res && res.message) || 'Gagal menyimpan user baru.', 'error');
       }
     })
@@ -2134,6 +2140,7 @@ function submitEditUser() {
         Swal.fire('Berhasil', res.message, 'success');
         loadUserList();
       } else {
+        if (handleAuthFailureIfExpired_(res)) return;
         Swal.fire('Gagal', (res && res.message) || 'Gagal mengubah data user.', 'error');
       }
     })
@@ -2165,6 +2172,7 @@ function promptResetPassword(idUser, username) {
           if (response && response.success) {
             Swal.fire('Berhasil', response.message, 'success');
           } else {
+            if (handleAuthFailureIfExpired_(response)) return;
             Swal.fire('Gagal', (response && response.message) || 'Gagal mereset password.', 'error');
           }
         })
@@ -2196,6 +2204,7 @@ function confirmDeleteUser(idUser) {
             Swal.fire('Berhasil', response.message, 'success');
             loadUserList();
           } else {
+            if (handleAuthFailureIfExpired_(response)) return;
             Swal.fire('Gagal', (response && response.message) || 'Gagal menghapus user.', 'error');
           }
         })
@@ -2272,6 +2281,7 @@ function handleSimpanKK(e) {
         if (tgl) tgl.value = getTodayWIBString();
         loadDataPengajuanKK();
       } else {
+        if (handleAuthFailureIfExpired_(res)) return;
         Swal.fire('Gagal Menyimpan', (res && res.message) || 'Terjadi kesalahan sistem.', 'error');
       }
     })
@@ -2483,6 +2493,7 @@ function ubahStatusKKModal(idData, currentStatus) {
             Swal.fire('Berhasil', res.message, 'success');
             loadDataPengajuanKK();
           } else {
+            if (handleAuthFailureIfExpired_(res)) return;
             Swal.fire('Gagal', (res && res.message) || 'Gagal mengubah status', 'error');
           }
         })
@@ -2589,6 +2600,11 @@ function submitEditAllKK() {
     return;
   }
 
+  if (!/^\d{16}$/.test(form.noKk)) {
+    Swal.fire('Validasi', 'Nomor Kartu Keluarga (KK) harus terdiri dari 16 digit angka.', 'warning');
+    return;
+  }
+
   Swal.fire({
     title: 'Konfirmasi Perubahan',
     text: 'Simpan perubahan data pengajuan KK ini?',
@@ -2607,6 +2623,7 @@ function submitEditAllKK() {
             Swal.fire('Berhasil', res.message, 'success');
             loadDataPengajuanKK();
           } else {
+            if (handleAuthFailureIfExpired_(res)) return;
             Swal.fire('Gagal', (res && res.message) || 'Gagal mengubah data KK.', 'error');
           }
         })
@@ -2644,6 +2661,7 @@ function confirmDeleteKK(idData) {
             Swal.fire('Terhapus', response.message, 'success');
             loadDataPengajuanKK();
           } else {
+            if (handleAuthFailureIfExpired_(response)) return;
             Swal.fire('Gagal Menghapus', (response && response.message) || 'Terjadi kesalahan sistem.', 'error');
           }
         })
@@ -2668,9 +2686,30 @@ function resetFormKematian() {
 }
 
 function handleSimpanKematian() {
+  var noKkKm = (document.getElementById('kmNoKk').value || '').trim();
   var nikMeninggal = (document.getElementById('kmNikMeninggal').value || '').trim();
-  if (nikMeninggal.length !== 16) {
-    Swal.fire('Validasi', 'NIK Meninggal harus berjumlah 16 digit angka.', 'warning');
+  var nikPelapor = (document.getElementById('kmNikPelapor').value || '').trim();
+  var nikSaksi1 = (document.getElementById('kmNikSaksi1').value || '').trim();
+  var nikSaksi2 = (document.getElementById('kmNikSaksi2').value || '').trim();
+
+  if (!/^\d{16}$/.test(noKkKm)) {
+    Swal.fire('Validasi', 'Nomor Kartu Keluarga (KK) harus terdiri dari 16 digit angka.', 'warning');
+    return;
+  }
+  if (!/^\d{16}$/.test(nikMeninggal)) {
+    Swal.fire('Validasi', 'NIK Meninggal harus terdiri dari 16 digit angka.', 'warning');
+    return;
+  }
+  if (!/^\d{16}$/.test(nikPelapor)) {
+    Swal.fire('Validasi', 'NIK Pelapor harus terdiri dari 16 digit angka.', 'warning');
+    return;
+  }
+  if (!/^\d{16}$/.test(nikSaksi1)) {
+    Swal.fire('Validasi', 'NIK Saksi 1 harus terdiri dari 16 digit angka.', 'warning');
+    return;
+  }
+  if (!/^\d{16}$/.test(nikSaksi2)) {
+    Swal.fire('Validasi', 'NIK Saksi 2 harus terdiri dari 16 digit angka.', 'warning');
     return;
   }
 
@@ -2756,6 +2795,7 @@ function handleSimpanKematian() {
           }
         });
       } else {
+        if (handleAuthFailureIfExpired_(res)) return;
         Swal.fire('Gagal', (res && res.message) || 'Gagal menyimpan.', 'error');
       }
     })
@@ -3064,6 +3104,7 @@ function openEdit1KematianModal(idData) {
             Swal.fire('Berhasil', resp.message, 'success');
             loadDataKematian();
           } else {
+            if (handleAuthFailureIfExpired_(resp)) return;
             Swal.fire('Gagal', (resp && resp.message) || 'Gagal mengubah status.', 'error');
           }
         })
@@ -3128,6 +3169,7 @@ function openEdit2KematianModal(idData) {
             Swal.fire('Berhasil', resp.message, 'success');
             loadDataKematian();
           } else {
+            if (handleAuthFailureIfExpired_(resp)) return;
             Swal.fire('Gagal', (resp && resp.message) || 'Gagal menyimpan penyelesaian.', 'error');
           }
         })
@@ -3159,6 +3201,7 @@ function confirmDeleteKematian(idData) {
             Swal.fire('Terhapus', resp.message, 'success');
             loadDataKematian();
           } else {
+            if (handleAuthFailureIfExpired_(resp)) return;
             Swal.fire('Gagal', (resp && resp.message) || 'Gagal menghapus data.', 'error');
           }
         })
@@ -3234,10 +3277,30 @@ function openEditAllKematianModal(idData) {
 
 function submitEditAllKematian() {
   var idData = document.getElementById('editAllKmIdData').value;
+  var noKkKm = (document.getElementById('editAllKmNoKk').value || '').trim();
   var nikMeninggal = (document.getElementById('editAllKmNikMeninggal').value || '').trim();
+  var nikPelapor = (document.getElementById('editAllKmNikPelapor').value || '').trim();
+  var nikSaksi1 = (document.getElementById('editAllKmNikSaksi1').value || '').trim();
+  var nikSaksi2 = (document.getElementById('editAllKmNikSaksi2').value || '').trim();
 
-  if (nikMeninggal.length !== 16) {
-    Swal.fire('Validasi', 'NIK Meninggal harus 16 digit angka.', 'warning');
+  if (!/^\d{16}$/.test(noKkKm)) {
+    Swal.fire('Validasi', 'Nomor Kartu Keluarga (KK) harus terdiri dari 16 digit angka.', 'warning');
+    return;
+  }
+  if (!/^\d{16}$/.test(nikMeninggal)) {
+    Swal.fire('Validasi', 'NIK Meninggal harus terdiri dari 16 digit angka.', 'warning');
+    return;
+  }
+  if (!/^\d{16}$/.test(nikPelapor)) {
+    Swal.fire('Validasi', 'NIK Pelapor harus terdiri dari 16 digit angka.', 'warning');
+    return;
+  }
+  if (!/^\d{16}$/.test(nikSaksi1)) {
+    Swal.fire('Validasi', 'NIK Saksi 1 harus terdiri dari 16 digit angka.', 'warning');
+    return;
+  }
+  if (!/^\d{16}$/.test(nikSaksi2)) {
+    Swal.fire('Validasi', 'NIK Saksi 2 harus terdiri dari 16 digit angka.', 'warning');
     return;
   }
 
@@ -3290,6 +3353,7 @@ function submitEditAllKematian() {
         Swal.fire('Berhasil', res.message, 'success');
         loadDataKematian();
       } else {
+        if (handleAuthFailureIfExpired_(res)) return;
         Swal.fire('Gagal', (res && res.message) || 'Gagal menyimpan perubahan.', 'error');
       }
     })
@@ -3543,6 +3607,7 @@ function handleSimpanPindah(e) {
         if (tglEl) tglEl.value = getTodayWIBString();
         loadDataPengajuanPindah();
       } else {
+        if (handleAuthFailureIfExpired_(res)) return;
         Swal.fire('Gagal Menyimpan', (res && res.message) || 'Terjadi kesalahan sistem.', 'error');
       }
     })
@@ -3932,6 +3997,7 @@ function submitEditPindah() {
             Swal.fire('Berhasil', res.message, 'success');
             loadDataPengajuanPindah();
           } else {
+            if (handleAuthFailureIfExpired_(res)) return;
             Swal.fire('Gagal', (res && res.message) || 'Gagal mengubah data.', 'error');
           }
         })
@@ -3969,6 +4035,7 @@ function confirmDeletePindah(idData) {
             Swal.fire('Terhapus', response.message, 'success');
             loadDataPengajuanPindah();
           } else {
+            if (handleAuthFailureIfExpired_(response)) return;
             Swal.fire('Gagal Menghapus', (response && response.message) || 'Terjadi kesalahan sistem.', 'error');
           }
         })
@@ -6363,6 +6430,7 @@ function saveAnnouncementSettings() {
           showConfirmButton: false
         });
       } else {
+        if (handleAuthFailureIfExpired_(res)) return;
         Swal.fire('Gagal', (res && res.message) || 'Tidak dapat menyimpan pengumuman.', 'error');
       }
     })
@@ -6498,6 +6566,7 @@ function saveOperatorEditPermissionsUI() {
           showConfirmButton: false
         });
       } else {
+        if (handleAuthFailureIfExpired_(res)) return;
         Swal.fire('Gagal', (res && res.message) ? res.message : 'Gagal menyimpan hak akses.', 'error');
       }
     })
@@ -6648,6 +6717,7 @@ function submitBlangkoMasuk(e) {
         if (res.data) renderStokBlangkoUI(res.data);
         Swal.fire('Berhasil', res.message || 'Blangko masuk berhasil disimpan.', 'success');
       } else {
+        if (handleAuthFailureIfExpired_(res)) return;
         Swal.fire('Gagal', (res && res.message) || 'Gagal menyimpan stok blangko.', 'error');
       }
     })
@@ -6686,6 +6756,7 @@ function hapusRiwayatStokBlangko(idStok) {
           if (res.data) renderStokBlangkoUI(res.data);
           Swal.fire('Terhapus', res.message || 'Riwayat stok berhasil dihapus.', 'success');
         } else {
+          if (handleAuthFailureIfExpired_(res)) return;
           Swal.fire('Gagal', (res && res.message) || 'Gagal menghapus riwayat.', 'error');
         }
       })
@@ -6857,7 +6928,7 @@ function exportKematianInstant(rowsData, startStr, endStr) {
       r.status || 'PROSES',
       r.tglPengajuan || '',
       r.tglPengambilan || '',
-      r.operator || '',
+      r.createdBy || r.operator || r.updatedBy || '',
       r.namaPelapor || '',
       r.noHpPelapor || '',
       r.kelurahan || ''
@@ -8530,59 +8601,6 @@ document.addEventListener('click', function(e) {
 // ==========================================================
 // 16. MODUL GANTI PASSWORD MANDIRI (ADMIN & OPERATOR)
 // ==========================================================
-function openGantiPasswordPage(event) {
-  if (event) event.preventDefault();
-
-  var section = document.getElementById('adminSectionGantiPassword');
-  if (!section) return;
-
-  var parent = section.parentElement;
-  if (parent) {
-    var siblings = parent.children;
-    var usesDNone = false;
-    for (var i = 0; i < siblings.length; i++) {
-      if (siblings[i] !== section && siblings[i].classList.contains('d-none')) {
-        usesDNone = true;
-        break;
-      }
-    }
-    for (var j = 0; j < siblings.length; j++) {
-      var sib = siblings[j];
-      if (sib === section || sib.tagName === 'SCRIPT' || sib.tagName === 'STYLE' || sib.classList.contains('modal')) continue;
-      if (usesDNone) {
-        sib.classList.add('d-none');
-      } else {
-        sib.style.display = 'none';
-      }
-    }
-  }
-
-  section.classList.remove('d-none');
-  section.style.display = '';
-
-  var menu = document.getElementById('adminSidebarMenu');
-  if (menu) {
-    var links = menu.querySelectorAll('.nav-link');
-    for (var k = 0; k < links.length; k++) {
-      links[k].classList.remove('active');
-    }
-  }
-  var myNav = document.getElementById('navGantiPassword');
-  if (myNav) myNav.classList.add('active');
-
-  var sidebar = document.getElementById('sidebar');
-  if (sidebar) sidebar.classList.remove('show-mobile');
-
-  var navName = document.getElementById('adminNavName');
-  var navRole = document.getElementById('adminRoleBadge');
-  var gpName = document.getElementById('gpAccountName');
-  var gpRole = document.getElementById('gpAccountRole');
-  if (gpName && navName) gpName.innerText = navName.innerText || '-';
-  if (gpRole && navRole) gpRole.innerText = navRole.innerText || 'USER';
-
-  resetFormGantiPassword();
-}
-
 function resetFormGantiPassword() {
   var form = document.getElementById('formGantiPasswordMandiri');
   if (form) form.reset();
@@ -8677,6 +8695,7 @@ function submitGantiPassword(event) {
         resetFormGantiPassword();
         Swal.fire({ icon: 'success', title: 'Berhasil', text: res.message });
       } else {
+        if (handleAuthFailureIfExpired_(res)) return;
         Swal.fire({ icon: 'error', title: 'Gagal', text: (res && res.message) ? res.message : 'Gagal mengganti password.' });
       }
     })

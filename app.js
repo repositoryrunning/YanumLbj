@@ -6862,17 +6862,14 @@
   // Link cadangan (fallback) jika gambar gagal dimuat
   var RESI_PORTAL_URL = 'https://repositoryrunning.github.io/YanumLbj/';
 
-  function getResiQrUrls_() {
+ function getResiQrUrls_() {
     return {
       primary: RESI_QR_GITHUB_URL,
       fallback: 'https://quickchart.io/qr?text=' + encodeURIComponent(RESI_PORTAL_URL) + '&size=300&margin=1&ecLevel=M'
     };
   }
-    return {
-      primary: 'https://quickchart.io/qr?text=' + encodeURIComponent(RESI_PORTAL_URL) + '&size=300&margin=1&ecLevel=M',
-      fallback: 'https://api.qrserver.com/v1/create-qr-code/?size=300x300&ecc=M&qzone=1&data=' + encodeURIComponent(RESI_PORTAL_URL)
-    };
-  }
+  // Preload QR Code agar siap cetak seketika
+  (function() {
 
   // Preload QR Code agar siap cetak seketika
   (function() {

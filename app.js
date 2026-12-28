@@ -6856,19 +6856,18 @@
 
   // CARA 1: Tempel ID File Google Drive dari gambar QR Code Bapak di sini
   // (Pastikan akses file di Drive: "Siapa saja yang memiliki link - Pelihat")
-  var RESI_QR_DRIVE_FILE_ID = '1NH8qAu1NWBUXCo022TbBHJXWCmM85cmP';
+  // Link gambar QR Code dari GitHub Pages (sesuai nama file: qrcode (1).png)
+  var RESI_QR_GITHUB_URL = 'https://repositoryrunning.github.io/YanumLbj/qrcode%20(1).png';
 
-  // CARA 2: Jika tidak pakai Google Drive, isi dengan link pendek tujuan QR Code
-  var RESI_PORTAL_URL = 'https://script.google.com/macros/s/AKfycbwd1gf9L-eizGog3zvoHgxFGSJnIf6F7p9dfBb_fITdN5VleLNzetIq94-MeM5eRy2S4w/exec';
+  // Link cadangan (fallback) jika gambar gagal dimuat
+  var RESI_PORTAL_URL = 'https://repositoryrunning.github.io/YanumLbj/';
 
   function getResiQrUrls_() {
-    var driveId = (RESI_QR_DRIVE_FILE_ID || '').trim();
-    if (driveId && driveId !== 'TEMPEL_ID_FILE_GOOGLE_DRIVE_DI_SINI') {
-      return {
-        primary: 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(driveId) + '=w600',
-        fallback: 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(driveId) + '&sz=w600'
-      };
-    }
+    return {
+      primary: RESI_QR_GITHUB_URL,
+      fallback: 'https://quickchart.io/qr?text=' + encodeURIComponent(RESI_PORTAL_URL) + '&size=300&margin=1&ecLevel=M'
+    };
+  }
     return {
       primary: 'https://quickchart.io/qr?text=' + encodeURIComponent(RESI_PORTAL_URL) + '&size=300&margin=1&ecLevel=M',
       fallback: 'https://api.qrserver.com/v1/create-qr-code/?size=300x300&ecc=M&qzone=1&data=' + encodeURIComponent(RESI_PORTAL_URL)

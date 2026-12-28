@@ -1,0 +1,3624 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YANUM Kecamatan Lubuk Baja</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="api.js"></script>
+<script src="app.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <!-- Library Export PDF (jsPDF & AutoTable) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+</head>
+<body>
+  <!-- ========================================== -->
+  <!-- 1. VIEW PUBLIK: PORTAL PENCARIAN 2 LAYANAN -->
+  <!-- ========================================== -->
+  <div id="viewPublic" class="yanum-public-shell container-fluid px-0">
+    <!-- NAVBAR UTAMA -->
+    <nav class="navbar yanum-pub-navbar shadow-sm py-2 px-3 px-md-4 sticky-top">
+      <div class="container-fluid d-flex flex-wrap align-items-center justify-content-between gap-2 px-0">
+        <div class="d-flex align-items-center gap-2 gap-md-3">
+          <div class="d-flex align-items-center">
+            <svg xmlns="http://www.w3.org/2000/svg" width="42" height="54" viewBox="244 0 536 724" style="filter: drop-shadow(0 2px 4px rgba(0,0,0,0.35));">
+              <defs>
+                <linearGradient id="green" x2="0" y2="1"><stop stop-color="#00ad38"/><stop offset="1" stop-color="#009b31"/></linearGradient>
+                <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#ffb14e"/><stop offset="1" stop-color="#ed8b35"/></linearGradient>
+                <pattern id="waves" width="42" height="12" patternUnits="userSpaceOnUse"><path d="M-10 6 Q0 -2 10 6 T30 6 T50 6" fill="none" stroke="white" stroke-width="3"/></pattern>
+                <g id="chainH"><rect x="0" y="0" width="55" height="34" rx="17" fill="none" stroke="#202020" stroke-width="9"/><rect x="0" y="0" width="55" height="34" rx="17" fill="none" stroke="url(#gold)" stroke-width="7"/></g>
+                <g id="chainV"><rect x="0" y="0" width="34" height="55" rx="17" fill="none" stroke="#202020" stroke-width="9"/><rect x="0" y="0" width="34" height="55" rx="17" fill="none" stroke="url(#gold)" stroke-width="7"/></g>
+              </defs>
+              <path d="M249 0 H776 V469 C776 601 660 719 513 723 C366 719 249 601 249 469 Z" fill="#111" stroke="#555" stroke-width="2"/>
+              <path d="M254 6 H770 V469 C770 597 657 713 513 717 C369 713 255 597 255 469 Z" fill="url(#green)" stroke="#080808" stroke-width="3"/>
+              <g><use href="#chainH" x="276" y="27"/><use href="#chainH" x="322" y="27"/><use href="#chainH" x="366" y="27"/><use href="#chainH" x="411" y="27"/><use href="#chainH" x="454" y="27"/><use href="#chainH" x="497" y="27"/><use href="#chainH" x="539" y="27"/><use href="#chainH" x="582" y="27"/><use href="#chainH" x="625" y="27"/><use href="#chainH" x="668" y="27"/><use href="#chainH" x="711" y="27"/></g>
+              <g><use href="#chainV" x="274" y="48"/><use href="#chainV" x="274" y="103"/><use href="#chainV" x="274" y="158"/><use href="#chainV" x="274" y="213"/><use href="#chainV" x="274" y="268"/><use href="#chainV" x="274" y="323"/><use href="#chainV" x="274" y="378"/><use href="#chainV" x="274" y="433"/><use href="#chainV" x="718" y="48"/><use href="#chainV" x="718" y="103"/><use href="#chainV" x="718" y="158"/><use href="#chainV" x="718" y="213"/><use href="#chainV" x="718" y="268"/><use href="#chainV" x="718" y="323"/><use href="#chainV" x="718" y="378"/><use href="#chainV" x="718" y="433"/></g>
+              <g fill="none" stroke-linecap="round"><path d="M284 480 Q291 585 383 646 Q512 713 644 648 Q729 600 742 478" stroke="#222" stroke-width="12"/><path d="M284 480 Q291 585 383 646 Q512 713 644 648 Q729 600 742 478" stroke="#ee993c" stroke-width="7" stroke-dasharray="34 13"/></g>
+              <path d="M513 81 L525 110 L555 110 L530 128 L540 158 L513 140 L486 158 L496 128 L471 110 L501 110 Z" fill="#f6a143" stroke="#171717" stroke-width="2"/>
+              <g stroke="#ddd" stroke-width="4" fill="none"><path d="M352 173 L352 470 M366 173 L400 470"/><path d="M653 173 L620 470 M670 173 L677 470"/><path d="M355 184 L323 231 M355 184 L340 259 M355 184 L357 287 M355 184 L378 319 M355 184 L400 350 M355 184 L420 382 M355 184 L439 410"/><path d="M654 184 L699 231 M654 184 L682 259 M654 184 L661 287 M654 184 L641 319 M654 184 L620 350 M654 184 L600 382 M654 184 L580 410"/></g>
+              <g fill="#f7f7f7" stroke="#161616" stroke-width="2.5"><path d="M346 163 L355 158 L363 469 L340 469 Z"/><path d="M357 162 L366 169 L399 469 L382 469 Z"/><path d="M644 169 L653 158 L644 469 L625 469 Z"/><path d="M657 158 L668 164 L684 469 L665 469 Z"/><path d="M347 161 L357 165 L356 186 L347 180 Z"/><path d="M365 163 L376 170 L376 190 L365 184 Z"/><path d="M644 165 L653 160 L657 184 L646 189 Z"/><path d="M665 165 L676 171 L675 191 L665 185 Z"/></g>
+              <path d="M350 397 Q512 381 675 398 L678 410 Q510 393 351 410 Z" fill="#f5f5f5" stroke="#111" stroke-width="2"/>
+              <path d="M506 194 Q493 220 507 248 L398 428 L613 431 Q601 344 513 249 Q506 230 506 194 Z" fill="#fff000" stroke="#161616" stroke-width="2.5"/>
+              <path d="M515 255 Q590 328 612 430 L522 426 Z" fill="#ffec00" stroke="#111" stroke-width="1.5"/>
+              <path d="M505 190 Q496 211 507 230 Q516 246 508 267 Q501 288 512 308 Q520 329 510 351 Q501 374 514 398 L524 420 L534 399 Q529 382 530 362 Q536 342 525 320 Q514 297 520 274 Q526 254 513 234 Q505 214 505 190 Z" fill="#191919" stroke="#a64b17" stroke-width="2"/>
+              <path d="M514 251 Q502 280 514 306 Q522 332 515 356 Q513 377 520 395 Q525 367 531 352 Q530 329 521 307 Q514 284 514 251 Z" fill="#e87827"/>
+              <path d="M520 374 Q508 395 511 421 L522 445 L531 417 Q526 399 533 383 Z" fill="#101010"/>
+              <path d="M398 429 Q505 436 614 430 Q608 461 578 468 L435 468 Q405 463 398 429 Z" fill="#101010" stroke="#111" stroke-width="3"/>
+              <path d="M399 430 Q506 436 614 430 Q573 425 543 426 Q472 433 399 430 Z" fill="#e72b1d"/>
+              <path d="M404 439 Q458 450 507 439 Q560 428 609 437 Q579 456 551 459 L431 458 Z" fill="#00a83d" stroke="#111" stroke-width="1.5"/>
+              <path d="M324 454 Q390 477 512 475 Q640 476 700 452 L690 497 Q635 522 512 516 Q386 522 336 496 Z" fill="#078ac0" stroke="#111" stroke-width="2"/>
+              <path d="M330 460 Q390 486 512 481 Q635 485 695 458 L684 495 Q619 518 512 511 Q393 516 341 492 Z" fill="url(#waves)"/>
+              <path d="M324 452 Q349 490 378 510 L343 501 L326 516 L376 538 L434 516 L429 495 L380 485 Q347 467 324 452 Z" fill="#e32620" stroke="#111" stroke-width="2.5"/>
+              <path d="M700 452 Q675 490 646 510 L681 501 L698 516 L647 538 L591 516 L597 495 L645 485 Q677 467 700 452 Z" fill="#e32620" stroke="#111" stroke-width="2.5"/>
+              <path d="M378 512 Q512 550 646 512 L665 568 Q512 612 362 566 Z" fill="#e32620" stroke="#111" stroke-width="3"/>
+              <text x="514" y="575" font-family="Arial, Helvetica, sans-serif" font-size="48" font-weight="900" text-anchor="middle" fill="white" letter-spacing="0.5">BATAM</text>
+            </svg>
+          </div>
+          <div class="lh-sm">
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+              <span class="fw-bold text-white" style="font-size: 0.98rem; letter-spacing: 0.25px;">
+                LAYANAN INFORMASI PELAYANAN UMUM
+              </span>
+            </div>
+            <div class="text-white-50" style="font-size: 0.78rem;">
+              Kecamatan Lubuk Baja &bull; Kota Batam
+            </div>
+          </div>
+        </div>
+
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <button type="button" class="yanum-nav-btn yanum-nav-btn-primary" data-bs-toggle="modal" data-bs-target="#modalInfoLayanan">
+            <i class="bi bi-info-circle-fill me-1"></i>Syarat &amp; Jam Layanan
+          </button>
+          <button type="button" class="yanum-nav-btn" data-bs-toggle="modal" data-bs-target="#modalPanduanCek">
+            <i class="bi bi-journal-text me-1"></i>Panduan Cek Berkas
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- HERO & PENCARIAN UTAMA -->
+    <main class="yanum-pub-main flex-grow-1 d-flex align-items-center pt-4 pt-md-5 px-3">
+      <div class="container px-0 yanum-container">
+
+        <!-- JUDUL HERO -->
+        <div class="text-center mb-4">
+          <h1 class="yanum-hero-title mb-2">Cek Status Pengajuan Berkas Layanan</h1>
+          <p class="yanum-hero-subtitle mb-0">
+            Pantau real-time proses pengajuan KTP-el dan Akte Kematian Kecamatan Lubuk Baja
+          </p>
+        </div>
+
+        <!-- BANNER PENGUMUMAN DINAMIS PUBLIK -->
+        <div id="publicAnnouncementWrap" class="d-none mb-3">
+          <div id="publicAnnouncementBox" class="alert alert-warning border-0 shadow-sm rounded-4 mb-0 p-3 d-flex align-items-start gap-3" role="alert">
+            <div id="publicAnnouncementIcon" class="fs-4 lh-1 mt-1">
+              <i class="bi bi-megaphone-fill"></i>
+            </div>
+            <div class="flex-grow-1">
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-1 mb-1">
+                <strong id="publicAnnouncementTitle" class="text-uppercase" style="font-size: 0.9rem;">PENGUMUMAN LAYANAN</strong>
+                <span id="publicAnnouncementMeta" class="badge bg-dark bg-opacity-10 text-dark fw-normal" style="font-size: 0.72rem;"></span>
+              </div>
+              <div id="publicAnnouncementMessage" class="small mb-0" style="line-height: 1.45;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- KARTU PENCARIAN UTAMA (2 TAB) -->
+        <div class="yanum-search-card mb-3">
+          <!-- SEGMENTED TABS DI DALAM BINGKAI PUTIH -->
+          <div class="yanum-tabs-wrapper">
+            <ul class="nav nav-pills yanum-segmented-tabs mb-0" id="publicSearchTabs" role="tablist">
+              <li class="nav-item" role="presentation">
+                <button class="nav-link active w-100"
+                        id="tab-ktp" data-bs-toggle="pill" data-bs-target="#content-ktp"
+                        type="button" role="tab" aria-selected="true" onclick="switchPublicTab('KTP')">
+                  <i class="bi bi-card-heading fs-5"></i>
+                  <span>Cek Pengajuan KTP-el</span>
+                </button>
+              </li>
+              <li class="nav-item" role="presentation">
+                <button class="nav-link w-100"
+                        id="tab-kematian" data-bs-toggle="pill" data-bs-target="#content-kematian"
+                        type="button" role="tab" aria-selected="false" onclick="switchPublicTab('KEMATIAN')">
+                  <i class="bi bi-file-earmark-medical fs-5"></i>
+                  <span>Cek Akte Kematian</span>
+                </button>
+              </li>
+            </ul>
+          </div>
+
+          <!-- ISI FORM PENCARIAN -->
+          <div class="p-3 p-md-4 px-md-5">
+            <div class="tab-content" id="publicTabContent">
+              <!-- PENCARIAN KTP-EL -->
+              <div class="tab-pane fade show active" id="content-ktp" role="tabpanel">
+                <h5 class="fw-bold text-navy mb-1 d-flex align-items-center gap-2">
+                  <i class="bi bi-search text-primary"></i>Pencarian Status Pengajuan KTP-el
+                </h5>
+                <p class="text-muted small mb-3">
+                  Cari berdasarkan NIK (16 digit) atau sebagian Nama Pemohon (minimal 4 karakter) yang terdaftar.
+                </p>
+                <div class="row g-2 align-items-center">
+                  <div class="col-12 col-md">
+                    <div class="position-relative yanum-input-wrap">
+                      <i class="bi bi-person-vcard yanum-input-icon"></i>
+                      <input type="text" id="publicSearchInputKTP" class="form-control"
+                             placeholder="Masukkan NIK atau Nama Pemohon..."
+                             onkeydown="if(event.key==='Enter'){event.preventDefault();handlePublicSearch('KTP');}">
+                      <button type="button" class="yanum-clear-btn" onclick="resetPublicSearch('KTP')" aria-label="Reset pencarian" title="Reset">
+                        <i class="bi bi-x-lg"></i>
+                      </button>
+                    </div>
+                  </div>
+                  <div class="col-12 col-md-auto">
+                    <button type="button" class="btn btn-primary yanum-search-btn w-100" onclick="handlePublicSearch('KTP')">
+                      <i class="bi bi-search me-2"></i>Cari Status Berkas
+                    </button>
+                  </div>
+                </div>
+               <div id="publicUpdateInfo" class="small text-muted mt-2 d-none"></div>
+              </div>
+
+              <!-- PENCARIAN AKTE KEMATIAN -->
+              <div class="tab-pane fade" id="content-kematian" role="tabpanel">
+                <h5 class="fw-bold text-navy mb-1 d-flex align-items-center gap-2">
+                  <i class="bi bi-search text-danger"></i>Pencarian Status Akte Kematian
+                </h5>
+                <p class="text-muted small mb-3">
+                  Cari berdasarkan NIK Meninggal (16 digit) atau sebagian Nama Almarhum (minimal 4 karakter) yang terdaftar.
+                </p>
+                <div class="row g-2 align-items-center">
+                  <div class="col-12 col-md">
+                    <div class="position-relative yanum-input-wrap">
+                      <i class="bi bi-file-earmark-person yanum-input-icon"></i>
+                      <input type="text" id="publicSearchInputKematian" class="form-control"
+                             placeholder="Masukkan NIK Meninggal atau Nama Almarhum..."
+                             onkeydown="if(event.key==='Enter'){event.preventDefault();handlePublicSearch('KEMATIAN');}">
+                      <button type="button" class="yanum-clear-btn" onclick="resetPublicSearch('KEMATIAN')" aria-label="Reset pencarian" title="Reset">
+                        <i class="bi bi-x-lg"></i>
+                      </button>
+                    </div>
+                  </div>
+                  <div class="col-12 col-md-auto">
+                    <button type="button" class="btn btn-primary yanum-search-btn w-100" onclick="handlePublicSearch('KEMATIAN')">
+                      <i class="bi bi-search me-2"></i>Cari Status Berkas
+                    </button>
+                  </div>
+                </div>
+               <div id="publicUpdateInfoKematian" class="small text-muted mt-2 d-none"></div>
+              </div>
+            </div>
+
+            <!-- LOADING ANIMASI -->
+            <div id="publicSearchLoading" class="text-center py-5 d-none">
+              <div class="spinner-border text-primary" role="status" style="width: 2.75rem; height: 2.75rem;"></div>
+              <p class="text-muted mt-3 mb-0 fw-semibold small">Sedang mencari data pengajuan Anda...</p>
+            </div>
+
+            <!-- HASIL PENCARIAN -->
+            <div id="publicResultContainer" class="mt-4 pt-3 border-top d-none"></div>
+          </div>
+        </div>
+       <!-- STRIP INFO LAYANAN -->
+        <div class="yanum-info-strip mb-3">
+          <div class="yanum-info-row">
+            <span class="yanum-info-item">
+              <i class="bi bi-clock text-primary"></i>
+              <span>Jam Layanan: <strong>Senin–Jumat, 08:00 – 15:30 WIB</strong></span>
+            </span>
+            <span class="yanum-info-divider" aria-hidden="true"></span>
+            <span class="yanum-info-item">
+              <i class="bi bi-shield-check text-success"></i>
+              <span>Biaya: <strong>100% GRATIS (Tanpa Pungutan)</strong></span>
+            </span>
+            <span class="yanum-info-divider" aria-hidden="true"></span>
+            <button type="button" class="btn btn-link p-0 m-0 border-0 text-decoration-none fw-semibold text-navy yanum-info-item"
+                    data-bs-toggle="modal" data-bs-target="#modalInfoLayanan">
+              <i class="bi bi-journal-check text-primary"></i>
+              <span>Lihat Persyaratan Berkas</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- LEGENDA ARTI STATUS (4 KARTU 1 BARIS RATA DI DESKTOP) -->
+        <div class="row g-2">
+          <div class="col-6 col-lg-3">
+            <div class="yanum-status-pill">
+              <span class="yanum-status-badge yanum-badge-wait">MENUNGGU</span>
+              <span>Antre verifikasi berkas</span>
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="yanum-status-pill">
+              <span class="yanum-status-badge yanum-badge-proc">PROSES</span>
+              <span>Sedang diproses/dicetak</span>
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="yanum-status-pill">
+              <span class="yanum-status-badge yanum-badge-done">SELESAI</span>
+              <span>Siap diambil di loket</span>
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="yanum-status-pill">
+              <span class="yanum-status-badge yanum-badge-rej">DITOLAK</span>
+              <span>Berkas kurang lengkap</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+
+    <!-- FOOTER RESMI HALAMAN DEPAN -->
+    <footer class="yanum-pub-footer py-3 px-3 px-md-4 mt-auto">
+      <div class="container-fluid d-flex flex-column flex-md-row align-items-center justify-content-between gap-2 text-center text-md-start px-0">
+        <div>
+          <div class="fw-bold text-white">Kecamatan Lubuk Baja &mdash; Kota Batam</div>
+          <div class="text-white-50" style="font-size: 0.76rem;">
+            Jl. Bunga Raya No. 03, Baloi Indah, Lubuk Baja, Kota Batam, Kepulauan Riau 29444 &bull; Telp: (0778) 458420
+          </div>
+        </div>
+        <div class="text-md-end">
+          <div class="text-white-50">Layanan Informasi Pelayanan Umum</div>
+          <div class="text-white-50" style="font-size: 0.75rem;">
+            &copy; <span id="footerYear">2026</span> Kecamatan Lubuk Baja. Seluruh hak cipta dilindungi.
+          </div>
+        </div>
+      </div>
+    </footer>
+    <script>
+      (function() {
+        var y = document.getElementById('footerYear');
+        if (y) y.textContent = new Date().getFullYear();
+      })();
+    </script>
+
+    <!-- ================= FLOATING TWO-WAY LIVE CHAT PUBLIK ================= -->
+    <div id="liveChatWidget" class="yanum-chat-widget"
+         style="position: fixed; right: 24px; bottom: 86px; left: auto; top: auto; width: fit-content; z-index: 1050;">
+      <!-- Jendela Kotak Chat Warga -->
+      <div id="chatBoxContainer" class="card shadow-lg border-0 d-none yanum-chat-box">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center py-2 px-3">
+          <div>
+            <h6 class="mb-0 fw-bold small"><i class="bi bi-headset me-2"></i>Live Chat Pelayanan</h6>
+            <small id="chatStatusText" style="font-size: 0.72rem;">Mengecek jam operasional...</small>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <!-- TOMBOL AKHIRI SESI WARGA (MUNCUL JIKA SUDAH MASUK PERCAKAPAN) -->
+            <button type="button" id="btnEndChatWarga" class="btn btn-outline-light btn-sm py-0 px-2 d-none" style="font-size: 0.7rem;" onclick="confirmEndWargaChat()" title="Akhiri sesi percakapan ini">
+              <i class="bi bi-box-arrow-right me-1"></i>Akhiri
+            </button>
+            <button type="button" class="btn-close btn-close-white btn-sm" onclick="toggleChatBox()" aria-label="Tutup chat"></button>
+          </div>
+        </div>
+
+        <div class="card-body p-3 bg-light">
+          <!-- Alert Luar Jam Kerja -->
+          <div id="chatClosedAlert" class="alert alert-warning py-1 px-2 small mb-2 d-none" style="font-size: 0.75rem;">
+            <i class="bi bi-clock-history me-1"></i> Buka <strong>Senin - Jumat, 08:00 - 15:30 WIB</strong>.
+          </div>
+
+          <!-- Langkah 1: Input Nama Awal Warga -->
+          <div id="chatRegisterStep">
+            <p class="small text-muted mb-2">Silakan isi nama Anda untuk memulai percakapan langsung dengan operator kami:</p>
+            <div class="mb-2">
+              <input type="text" id="chatWargaNama" class="form-control form-control-sm" placeholder="Nama Lengkap Anda..." required>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm w-100 fw-semibold" onclick="startWargaChat()">
+              Mulai Chat <i class="bi bi-arrow-right ms-1"></i>
+            </button>
+          </div>
+
+          <!-- Langkah 2: Area Percakapan Dua Arah -->
+          <div id="chatConversationStep" class="d-none">
+            <div id="chatMessagesArea" class="border rounded p-2 bg-white mb-2" style="height: 250px; overflow-y: auto; font-size: 0.82rem; display: flex; flex-direction: column; gap: 8px;">
+              <!-- Gelembung Chat Masuk di Sini -->
+            </div>
+            <div id="chatLockedAlert" class="alert alert-secondary py-2 px-2 text-center small mb-2 d-none" style="font-size: 0.78rem;">
+              <i class="bi bi-lock-fill me-1 text-danger"></i> Sesi telah diakhiri.
+              <button type="button" class="btn btn-outline-primary btn-sm d-block w-100 mt-2 py-1 fw-semibold" onclick="resetWargaChatBaru()">
+                <i class="bi bi-arrow-repeat me-1"></i> Mulai Percakapan Baru
+              </button>
+            </div>
+            <!-- Input Chat Warga -->
+            <div id="chatInputGroupWarga" class="input-group input-group-sm">
+              <input type="text" id="chatInputWargaMsg" class="form-control" placeholder="Tulis pesan..." onkeydown="if(event.key==='Enter') sendWargaMessage()">
+              <button class="btn btn-primary" id="btnKirimWargaMsg" type="button" onclick="sendWargaMessage()" aria-label="Kirim pesan">
+                <i class="bi bi-send-fill"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tombol Pill Floating Live Chat -->
+      <button id="btnOpenChat" type="button" class="yanum-chat-fab position-relative" onclick="toggleChatBox()" aria-label="Tanya Petugas">
+        <i class="bi bi-chat-dots-fill fs-5 text-white"></i>
+        <span class="fw-semibold small">Tanya Petugas</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- 2. VIEW: LOGIN ADMIN                       -->
+  <!-- ========================================== -->
+
+
+  <!-- ========================================== -->
+  <!-- 3. VIEW: ADMIN CONTAINER PANEL             -->
+  <!-- ========================================== -->
+  <div id="viewAdmin" class="d-none">
+    <div id="wrapper">
+      <nav id="sidebar">
+        <div class="p-3 text-center border-bottom border-secondary">
+          <h5 class="fw-bold mb-0 text-white sidebar-text">YANUM LBJ</h5>
+        </div>
+        <ul class="nav flex-column mt-3" id="adminSidebarMenu"></ul>
+      </nav>
+
+      <div id="content">
+        <!-- NAVBAR HEADER ADMIN -->
+        <header class="navbar navbar-light bg-white border-bottom px-4 py-2 sticky-top">
+          <button type="button" class="btn btn-sm btn-light border" onclick="toggleSidebar()" aria-label="Toggle sidebar">
+            <i class="bi bi-list fs-5"></i>
+          </button>
+
+          <div class="d-flex align-items-center gap-2">
+            <!-- 1. Toggle Live Chat (Hanya tampil untuk Administrator) -->
+            <div id="adminLiveChatToggleWrapper" class="yanum-chat-pill align-items-center d-none">
+              <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" role="switch"
+                       id="toggleLiveChatAdmin" onchange="handleToggleLiveChat(this)">
+                <label class="form-check-label mb-0 text-nowrap" for="toggleLiveChatAdmin"
+                       id="labelLiveChatAdmin">Chat: ON</label>
+              </div>
+            </div>
+
+            <!-- 2. Tombol Mute/Unmute Suara Chat -->
+            <button type="button" id="btnToggleChatSound" class="yanum-topbar-icon-btn"
+                    onclick="toggleChatSound()" title="Suara Notifikasi Chat: Aktif (Klik untuk bisukan)">
+              <i id="iconChatSound" class="bi bi-volume-up"></i>
+            </button>
+
+            <!-- 3. Icon Notifikasi Live Chat di Header Admin -->
+            <div class="dropdown">
+              <button type="button" class="yanum-topbar-icon-btn position-relative"
+                      onclick="openOperatorChatModal()" title="Buka Live Chat Operator">
+                <i class="bi bi-chat"></i>
+                <span id="notifPengaduanBadge"
+                      class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none"
+                      style="font-size: 0.65rem;">0</span>
+              </button>
+              <ul class="dropdown-menu dropdown-menu-end shadow border-0 p-2" aria-labelledby="notifDropdownBtn" style="width: 320px; max-height: 400px; overflow-y: auto;">
+                <li class="dropdown-header fw-bold text-dark d-flex justify-content-between align-items-center">
+                  <span>Pengaduan Masuk</span>
+                  <span class="badge bg-danger rounded-pill" id="badgeTotalUnread">0 Baru</span>
+                </li>
+                <li><hr class="dropdown-divider"></li>
+                <li class="p-0">
+                  <ul id="listNotifPengaduan" class="list-unstyled mb-0">
+                    <li class="text-center text-muted small py-2">Tidak ada pengaduan baru</li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+
+            <span class="badge bg-secondary" id="adminRoleBadge">ADMINISTRATOR</span>
+            <span class="fw-semibold small" id="adminNavName">Administrator</span>
+          </div>
+        </header>
+
+        <div class="p-4 flex-grow-1">
+          <!-- SECTION: PENGATURAN HAK AKSES EDIT OPERATOR (KHUSUS ADMINISTRATOR) -->
+          <div id="secHakAksesEdit" class="admin-section d-none">
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+              <div>
+                <h4 class="fw-bold text-navy mb-1">
+                  <i class="bi bi-sliders2-vertical text-primary me-2"></i>Hak Akses Edit Operator
+                </h4>
+                <p class="text-muted small mb-0">
+                  Atur layanan mana saja yang dapat diedit oleh akun <strong>Operator</strong>.
+                </p>
+              </div>
+              <div class="d-flex gap-2">
+                <button type="button" class="btn btn-outline-success btn-sm" onclick="setAllEditPermsUI(true)">
+                  <i class="bi bi-check2-all me-1"></i>Aktifkan Semua
+                </button>
+                <button type="button" class="btn btn-outline-danger btn-sm" onclick="setAllEditPermsUI(false)">
+                  <i class="bi bi-x-circle me-1"></i>Nonaktifkan Semua
+                </button>
+              </div>
+            </div>
+
+            <div class="alert alert-info border-0 shadow-sm small d-flex align-items-start gap-2 mb-3">
+              <i class="bi bi-info-circle-fill fs-5 mt-1"></i>
+              <div>
+                Pengaturan ini hanya berlaku untuk role <strong>OPERATOR</strong>. Akun <strong>ADMINISTRATOR</strong> selalu memiliki akses edit penuh di seluruh layanan. Data berstatus <strong>SUDAH DIAMBIL</strong> tetap terkunci untuk Operator.
+              </div>
+            </div>
+
+            <div class="row g-3 mb-4">
+              <!-- 1. Pengajuan KTP -->
+              <div class="col-md-6">
+                <div class="card border-0 shadow-sm h-100">
+                  <div class="card-body d-flex justify-content-between align-items-center gap-3">
+                    <div class="d-flex align-items-center gap-3">
+                      <div class="rounded-3 bg-primary bg-opacity-10 text-primary p-3">
+                        <i class="bi bi-person-vcard-fill fs-4"></i>
+                      </div>
+                      <div>
+                        <h6 class="fw-bold mb-1">Pengajuan KTP</h6>
+                        <p class="text-muted small mb-1">Izin ubah data &amp; koreksi pengajuan KTP</p>
+                        <span id="badgePermKtp" class="badge bg-secondary">NONAKTIF (Terkunci)</span>
+                      </div>
+                    </div>
+                    <div class="form-check form-switch fs-4 mb-0">
+                      <input class="form-check-input" type="checkbox" role="switch" id="permEditKtp" style="cursor: pointer;" onchange="updatePermBadgeUI('ktp', this.checked)">
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 2. Akte Kematian -->
+              <div class="col-md-6">
+                <div class="card border-0 shadow-sm h-100">
+                  <div class="card-body d-flex justify-content-between align-items-center gap-3">
+                    <div class="d-flex align-items-center gap-3">
+                      <div class="rounded-3 bg-danger bg-opacity-10 text-danger p-3">
+                        <i class="bi bi-file-earmark-medical-fill fs-4"></i>
+                      </div>
+                      <div>
+                        <h6 class="fw-bold mb-1">Akte Kematian</h6>
+                        <p class="text-muted small mb-1">Izin ubah data &amp; koreksi Akte Kematian</p>
+                        <span id="badgePermKematian" class="badge bg-secondary">NONAKTIF (Terkunci)</span>
+                      </div>
+                    </div>
+                    <div class="form-check form-switch fs-4 mb-0">
+                      <input class="form-check-input" type="checkbox" role="switch" id="permEditKematian" style="cursor: pointer;" onchange="updatePermBadgeUI('kematian', this.checked)">
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 3. Pengajuan KK -->
+              <div class="col-md-6">
+                <div class="card border-0 shadow-sm h-100">
+                  <div class="card-body d-flex justify-content-between align-items-center gap-3">
+                    <div class="d-flex align-items-center gap-3">
+                      <div class="rounded-3 bg-warning bg-opacity-10 text-warning p-3">
+                        <i class="bi bi-people-fill fs-4"></i>
+                      </div>
+                      <div>
+                        <h6 class="fw-bold mb-1">Pengajuan KK</h6>
+                        <p class="text-muted small mb-1">Izin ubah data pengajuan Kartu Keluarga</p>
+                        <span id="badgePermKk" class="badge bg-secondary">NONAKTIF (Terkunci)</span>
+                      </div>
+                    </div>
+                    <div class="form-check form-switch fs-4 mb-0">
+                      <input class="form-check-input" type="checkbox" role="switch" id="permEditKk" style="cursor: pointer;" onchange="updatePermBadgeUI('kk', this.checked)">
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 4. Surat Pindah -->
+              <div class="col-md-6">
+                <div class="card border-0 shadow-sm h-100">
+                  <div class="card-body d-flex justify-content-between align-items-center gap-3">
+                    <div class="d-flex align-items-center gap-3">
+                      <div class="rounded-3 bg-success bg-opacity-10 text-success p-3">
+                        <i class="bi bi-truck-front-fill fs-4"></i>
+                      </div>
+                      <div>
+                        <h6 class="fw-bold mb-1">Surat Pindah</h6>
+                        <p class="text-muted small mb-1">Izin ubah data &amp; anggota Surat Pindah</p>
+                        <span id="badgePermPindah" class="badge bg-secondary">NONAKTIF (Terkunci)</span>
+                      </div>
+                    </div>
+                    <div class="form-check form-switch fs-4 mb-0">
+                      <input class="form-check-input" type="checkbox" role="switch" id="permEditPindah" style="cursor: pointer;" onchange="updatePermBadgeUI('pindah', this.checked)">
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="d-flex justify-content-end">
+              <button type="button" id="btnSaveEditPerms" class="btn btn-primary px-4 fw-semibold" onclick="saveOperatorEditPermissionsUI()">
+                <i class="bi bi-save me-1"></i>Simpan Pengaturan Hak Akses
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- 4. MODAL DIALOG                            -->
+  <!-- ========================================== -->
+  <div class="modal fade" id="modalEdit2" tabindex="-1" aria-hidden="true" style="z-index: 1060;">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow">
+        <div class="modal-header bg-primary text-white">
+          <h6 class="modal-title fw-bold">Update Pengambilan KTP (Edit 2)</h6>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Tutup"></button>
+        </div>
+        <div class="modal-body p-4">
+          <input type="hidden" id="edit2IdData">
+          <div class="mb-3">
+            <label class="form-label small fw-bold" for="edit2Status">STATUS PENGAJUAN</label>
+            <select id="edit2Status" class="form-select">
+              <option value="MENUNGGU">MENUNGGU</option>
+              <option value="PROSES">PROSES</option>
+              <option value="DITOLAK">DITOLAK</option>
+              <option value="SELESAI">SELESAI</option>
+              <option value="SUDAH DIAMBIL">SUDAH DIAMBIL</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-bold" for="edit2TglAmbil">TANGGAL PENGAMBILAN</label>
+            <input type="date" id="edit2TglAmbil" class="form-control">
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-bold" for="edit2Ket">KETERANGAN / CATATAN</label>
+            <textarea id="edit2Ket" class="form-control" rows="3"></textarea>
+          </div>
+          <div class="d-flex justify-content-end gap-2 mt-4">
+            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="submitEdit2()">Simpan</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL OPERATOR LIVE CHAT ================= -->
+  <div class="modal fade" id="modalOperatorChat" tabindex="-1" aria-hidden="true" style="z-index: 1060;">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content border-0 shadow-lg" style="height: 600px; border-radius: 12px; overflow: hidden;">
+        <!-- HEADER MODAL -->
+        <div class="modal-header bg-navy text-white py-2 px-3">
+          <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-headset fs-5"></i>
+            <h6 class="modal-title fw-bold mb-0">Pusat Chat Langsung Pelayanan Masyarakat</h6>
+          </div>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" onclick="closeOperatorChatModal()" aria-label="Tutup"></button>
+        </div>
+
+        <!-- BODY MODAL -->
+        <div class="modal-body p-0">
+          <div class="row g-0 h-100">
+            <!-- KOLOM KIRI: DAFTAR OBROLAN MASUK -->
+            <div class="col-md-4 col-12 border-end bg-light d-flex flex-column h-100">
+              <div class="p-2 border-bottom bg-white d-flex justify-content-between align-items-center">
+                <span class="fw-bold small text-navy"><i class="bi bi-chat-left-text me-1"></i>Daftar Obrolan</span>
+                <span class="badge bg-primary rounded-pill small" id="badgeRoomCount">0 Sesi</span>
+              </div>
+              <div id="operatorRoomList" class="overflow-auto flex-grow-1 p-2" style="font-size: 0.85rem;">
+                <div class="text-center text-muted small py-4">Belum ada obrolan masuk</div>
+              </div>
+            </div>
+
+            <!-- KOLOM KANAN: RUANG PERCAKAPAN -->
+            <div class="col-md-8 col-12 d-flex flex-column h-100 bg-white">
+              <!-- Header Obrolan Aktif & Tombol Tutup Sesi -->
+              <div id="operatorActiveHeader" class="p-2 px-3 border-bottom bg-light d-flex justify-content-between align-items-center" style="min-height: 48px;">
+                <span id="operatorActiveUserTitle" class="small fw-bold text-navy text-truncate">
+                  <i class="bi bi-info-circle me-1"></i>Pilih salah satu warga di sisi kiri untuk membalas
+                </span>
+                <button type="button" id="btnEndChatOperator" class="btn btn-outline-danger btn-sm py-1 px-2 d-none" style="font-size: 0.75rem;" onclick="confirmEndOperatorChat()">
+                  <i class="bi bi-x-circle me-1"></i>Tutup Sesi
+                </button>
+              </div>
+
+              <!-- Area Bubble Chat -->
+              <div id="operatorChatArea" class="flex-grow-1 p-3 overflow-auto" style="font-size: 0.85rem; background-color: #f8fafc; display: flex; flex-direction: column; gap: 10px;">
+                <div class="text-center text-muted my-auto py-5">
+                  <i class="bi bi-chat-dots fs-1 d-block text-secondary opacity-50 mb-2"></i>
+                  Pilih percakapan dari daftar di sebelah kiri untuk melihat pesan
+                </div>
+              </div>
+
+              <!-- Input Kirim Balasan -->
+              <div class="p-2 border-top bg-white">
+                <div class="input-group">
+                  <input type="text" id="operatorMsgInput" class="form-control form-control-sm border-end-0" placeholder="Ketik balasan untuk warga..." disabled onkeydown="if(event.key==='Enter') sendOperatorMessage()">
+                  <button type="button" class="btn btn-primary btn-sm px-3 fw-semibold" id="btnOperatorSend" disabled onclick="sendOperatorMessage()">
+                    <i class="bi bi-send-fill me-1"></i> Balas
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL INFO PERSYARATAN & JAM LAYANAN ================= -->
+  <div class="modal fade" id="modalInfoLayanan" tabindex="-1" aria-hidden="true" style="z-index: 1065;">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+        <div class="modal-header bg-navy text-white py-3 px-4">
+          <div>
+            <h6 class="modal-title fw-bold mb-0">
+              <i class="bi bi-journal-check me-2 text-info"></i>Info Jam Layanan &amp; Persyaratan Berkas
+            </h6>
+            <small class="text-white-50">Pelayanan Umum Kecamatan Lubuk Baja</small>
+          </div>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Tutup"></button>
+        </div>
+
+        <div class="modal-body p-4 bg-light">
+          <!-- Jam Operasional -->
+          <div class="alert alert-primary border-0 shadow-sm rounded-3 small mb-3">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+              <div>
+                <div class="fw-bold text-navy mb-1">
+                  <i class="bi bi-clock-fill text-primary me-1"></i>Jam Operasional Loket
+                </div>
+                <div><strong>Senin – Jumat:</strong> 08.00 – 15.30 WIB</div>
+                <div class="text-muted">Sabtu, Minggu &amp; Hari Libur Nasional tutup.</div>
+              </div>
+              <span class="badge bg-success px-3 py-2">
+                <i class="bi bi-patch-check-fill me-1"></i>Seluruh Layanan GRATIS
+              </span>
+            </div>
+          </div>
+
+          <!-- Akordeon 4 Layanan -->
+          <div class="accordion rounded-3 overflow-hidden border shadow-sm" id="accordionModalLayanan">
+            <!-- 1. KTP -->
+            <div class="accordion-item">
+              <h2 class="accordion-header">
+                <button class="accordion-button fw-semibold text-navy" type="button" data-bs-toggle="collapse" data-bs-target="#mCollapseKtp" aria-expanded="true">
+                  <i class="bi bi-person-vcard-fill text-primary me-2"></i>1. Pengajuan KTP-el (Baru / Rusak / Hilang / Ubah Data)
+                </button>
+              </h2>
+              <div id="mCollapseKtp" class="accordion-collapse collapse show" data-bs-parent="#accordionModalLayanan">
+                <div class="accordion-body bg-white small">
+                  <div class="mb-2">
+                    <span class="badge bg-primary mb-1">KTP-el Baru (Usia 17 Tahun / Pemula)</span>
+                    <ul class="mb-2 ps-3">
+                      <li>Mengisi Formulir <strong>F-1.02</strong>.</li>
+                      <li>Fotokopi <strong>Kartu Keluarga (KK)</strong> terbaru.</li>
+                      <li>Pemohon hadir langsung untuk perekaman foto &amp; sidik jari.</li>
+                    </ul>
+                  </div>
+                  <div class="mb-2">
+                    <span class="badge bg-warning text-dark mb-1">KTP-el Rusak</span>
+                    <ul class="mb-2 ps-3">
+                      <li>Mengisi Formulir <strong>F-1.02</strong>.</li>
+                      <li>Melampirkan fisik <strong>KTP-el lama yang rusak</strong>.</li>
+                      <li>Fotokopi <strong>Kartu Keluarga (KK)</strong>.</li>
+                    </ul>
+                  </div>
+                  <div class="mb-2">
+                    <span class="badge bg-danger mb-1">KTP-el Hilang</span>
+                    <ul class="mb-2 ps-3">
+                      <li>Mengisi Formulir <strong>F-1.02</strong>.</li>
+                      <li><strong>Surat Keterangan Kehilangan</strong> asli dari Kepolisian.</li>
+                      <li>Fotokopi <strong>Kartu Keluarga (KK)</strong>.</li>
+                    </ul>
+                  </div>
+                  <div>
+                    <span class="badge bg-info text-dark mb-1">Perubahan Data / Pindah Datang</span>
+                    <ul class="mb-0 ps-3">
+                      <li>Mengisi Formulir <strong>F-1.02</strong>.</li>
+                      <li><strong>KTP-el lama asli</strong> (ditarik petugas) dan <strong>KK terbaru / SKPWNI</strong>.</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2. KK -->
+            <div class="accordion-item">
+              <h2 class="accordion-header">
+                <button class="accordion-button collapsed fw-semibold text-navy" type="button" data-bs-toggle="collapse" data-bs-target="#mCollapseKk">
+                  <i class="bi bi-people-fill text-success me-2"></i>2. Pengajuan Kartu Keluarga (KK)
+                </button>
+              </h2>
+              <div id="mCollapseKk" class="accordion-collapse collapse" data-bs-parent="#accordionModalLayanan">
+                <div class="accordion-body bg-white small">
+                  <div class="fw-bold text-navy mb-1">KK Baru / Pisah KK (Menikah):</div>
+                  <ul class="mb-2 ps-3">
+                    <li>Mengisi Formulir <strong>F-1.02</strong>.</li>
+                    <li>Fotokopi <strong>Buku Nikah / Akta Perkawinan</strong> (tunjukkan asli).</li>
+                    <li><strong>KK lama</strong> dari masing-masing pihak (suami &amp; istri).</li>
+                  </ul>
+                  <div class="fw-bold text-navy mb-1">Penambahan Anggota / Perubahan Data / Hilang:</div>
+                  <ul class="mb-0 ps-3">
+                    <li>Mengisi Formulir <strong>F-1.02</strong> (dan <strong>F-1.06</strong> jika mengubah elemen data).</li>
+                    <li><strong>KK lama asli</strong> (atau Surat Kehilangan Kepolisian jika hilang).</li>
+                    <li>Fotokopi dokumen pendukung (Akta Lahir, Ijazah, Akta Nikah/Cerai, atau SKPWNI).</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <!-- 3. AKTE KEMATIAN -->
+            <div class="accordion-item">
+              <h2 class="accordion-header">
+                <button class="accordion-button collapsed fw-semibold text-navy" type="button" data-bs-toggle="collapse" data-bs-target="#mCollapseKematian">
+                  <i class="bi bi-file-earmark-medical-fill text-danger me-2"></i>3. Pengajuan Akte Kematian
+                </button>
+              </h2>
+              <div id="mCollapseKematian" class="accordion-collapse collapse" data-bs-parent="#accordionModalLayanan">
+                <div class="accordion-body bg-white small">
+                  <ul class="mb-2 ps-3">
+                    <li>Mengisi Formulir Pelaporan Kematian (<strong>F-2.01</strong>).</li>
+                    <li><strong>Surat Keterangan Kematian</strong> dari Rumah Sakit/Puskesmas atau dari <strong>Kelurahan</strong> (bawa asli &amp; fotokopi).</li>
+                    <li>Fotokopi <strong>KK</strong> dan <strong>KTP-el Almarhum/Almarhumah</strong>.</li>
+                    <li>Fotokopi <strong>KTP-el Pelapor</strong> (keluarga/ahli waris atau Ketua RT).</li>
+                    <li>Fotokopi <strong>KTP-el 2 (dua) orang saksi</strong>.</li>
+                  </ul>
+                  <div class="text-muted fst-italic">* Bawa dokumen asli saat verifikasi di loket.</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 4. SURAT PINDAH -->
+            <div class="accordion-item">
+              <h2 class="accordion-header">
+                <button class="accordion-button collapsed fw-semibold text-navy" type="button" data-bs-toggle="collapse" data-bs-target="#mCollapsePindah">
+                  <i class="bi bi-box-arrow-right text-warning me-2"></i>4. Pengajuan Surat Pindah (SKPWNI)
+                </button>
+              </h2>
+              <div id="mCollapsePindah" class="accordion-collapse collapse" data-bs-parent="#accordionModalLayanan">
+                <div class="accordion-body bg-white small">
+                  <div class="fw-bold text-navy mb-1">Pindah Keluar:</div>
+                  <ul class="mb-2 ps-3">
+                    <li>Mengisi Formulir Perpindahan Penduduk (<strong>F-1.03</strong>).</li>
+                    <li>Fotokopi <strong>Kartu Keluarga (KK)</strong> dan <strong>KTP-el</strong> anggota yang pindah.</li>
+                    <li>Alamat tujuan lengkap (Jalan, RT/RW, Kelurahan, Kecamatan, Kab/Kota, Provinsi).</li>
+                  </ul>
+                  <div class="fw-bold text-navy mb-1">Pindah Datang:</div>
+                  <ul class="mb-0 ps-3">
+                    <li>Mengisi Formulir <strong>F-1.03</strong> dan melampirkan <strong>SKPWNI asli</strong> dari daerah asal.</li>
+                    <li><strong>KTP-el &amp; KIA asli</strong> daerah asal.</li>
+                    <li>Fotokopi <strong>KK tujuan</strong> (jika menumpang KK) disertai surat pernyataan tidak keberatan dari Kepala Keluarga tujuan.</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer bg-white py-2 px-4">
+          <button type="button" class="btn btn-secondary btn-sm px-4 rounded-pill" data-bs-dismiss="modal">Tutup</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL PANDUAN CEK BERKAS ================= -->
+  <div class="modal fade" id="modalPanduanCek" tabindex="-1" aria-hidden="true" style="z-index: 1065;">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content rounded-4 border-0 shadow-lg overflow-hidden">
+        <div class="modal-header bg-navy text-white py-3 px-4">
+          <h6 class="modal-title fw-bold mb-0">
+            <i class="bi bi-journal-text text-info me-2"></i>Panduan Cek Status Berkas
+          </h6>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Tutup"></button>
+        </div>
+        <div class="modal-body p-4 small">
+          <ol class="ps-3 mb-3">
+            <li class="mb-1">Pilih tab <strong>Cek Pengajuan KTP-el</strong> atau <strong>Cek Akte Kematian</strong>.</li>
+            <li class="mb-1">Masukkan <strong>NIK (16 digit)</strong> atau sebagian <strong>Nama Lengkap</strong> (minimal 4 karakter).</li>
+            <li class="mb-1">Klik tombol <strong>Cari Status Berkas</strong> atau tekan <strong>Enter</strong>.</li>
+            <li>Lihat kolom <strong>Status</strong> pada hasil pencarian untuk mengetahui progres berkas Anda.</li>
+          </ol>
+          <div class="p-3 bg-light rounded-3 border">
+            <div class="fw-bold text-navy mb-2">Arti Status Berkas:</div>
+            <div class="mb-1"><span class="badge bg-warning text-dark me-1">MENUNGGU</span> Berkas sudah masuk dan menunggu antrean verifikasi.</div>
+            <div class="mb-1"><span class="badge bg-primary me-1">PROSES</span> Berkas sedang diproses atau dicetak oleh petugas.</div>
+            <div class="mb-1"><span class="badge bg-success me-1">SELESAI</span> Dokumen sudah siap diambil di loket pada jam kerja.</div>
+            <div class="mb-1"><span class="badge bg-secondary me-1">SUDAH DIAMBIL</span> Dokumen telah diserahkan kepada pemohon.</div>
+            <div><span class="badge bg-danger me-1">DITOLAK</span> Berkas belum lengkap atau perlu perbaikan di loket.</div>
+          </div>
+        </div>
+        <div class="modal-footer bg-white py-2 px-4">
+          <button type="button" class="btn btn-primary btn-sm px-4 rounded-pill" data-bs-dismiss="modal">Mengerti</button>
+        </div>
+      </div>
+    </div>
+  </div>
+<!-- VIEW: LOGIN ADMIN -->
+<div id="viewLogin" class="d-none">
+  <div class="min-vh-100 d-flex align-items-center justify-content-center bg-light py-5 px-3">
+    <div class="card p-4 shadow-sm border-0" style="width: 100%; max-width: 420px; border-radius: 12px;">
+      <div class="text-center mb-4">
+        <div class="d-inline-flex align-items-center justify-content-center bg-primary bg-opacity-10 text-primary rounded-circle mb-2" style="width: 60px; height: 60px;">
+          <i class="bi bi-shield-lock-fill fs-2"></i>
+        </div>
+        <h4 class="fw-bold mt-2 text-navy mb-1">ADMIN YANUM LBJ</h4>
+        <p class="text-muted small mb-0">Masuk untuk mengelola data kependudukan</p>
+      </div>
+
+      <form id="formLogin" onsubmit="event.preventDefault(); handleLogin(event);">
+        <div class="mb-3">
+          <label class="form-label small fw-bold" for="loginUsername">Username</label>
+          <input type="text" id="loginUsername" class="form-control" maxlength="50" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required placeholder="Masukkan username">
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label small fw-bold" for="loginPassword">Password</label>
+          <div class="input-group">
+            <input type="password" id="loginPassword" class="form-control" maxlength="128" autocomplete="current-password" required placeholder="••••••••">
+            <button class="btn btn-outline-secondary" type="button" onclick="togglePasswordVisibility('loginPassword', this)" aria-label="Tampilkan atau sembunyikan password" title="Tampilkan / Sembunyikan Password">
+              <i class="bi bi-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100 py-2 mb-2 fw-semibold" id="btnLoginSubmit">
+          <i class="bi bi-box-arrow-in-right me-1"></i> Masuk
+        </button>
+        <button type="button" class="btn btn-outline-secondary w-100 btn-sm" onclick="var f=document.getElementById('formLogin'); if(f) f.reset(); showPublicView();">
+          <i class="bi bi-arrow-left me-1"></i> Kembali ke Pencarian Publik
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+<!-- ========================================== -->
+<!-- SECTION: DASHBOARD STATISTIK UTAMA         -->
+<!-- ========================================== -->
+<div id="adminSectionDashboard" class="container-fluid py-2 pb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+      <h4 class="fw-bold text-dark mb-0">
+        <i class="bi bi-speedometer2 me-2 text-primary"></i>Dashboard Statistik
+      </h4>
+      <small class="text-muted">
+        Data masuk hari ini (<span id="dashTodayDate" class="fw-semibold text-primary">Hari ini</span>) &bull; Pembaruan: <span id="dashLastUpdated">-</span>
+      </small>
+    </div>
+    <button type="button" class="btn btn-outline-primary btn-sm rounded-pill px-3 shadow-sm" onclick="loadDashboardBundle();">
+      <i class="bi bi-arrow-clockwise me-1"></i> Refresh
+    </button>
+  </div>
+
+  <!-- KARTU STATISTIK DATA MASUK & CETAK HARIAN (OTOMATIS RESET 0 SETIAP HARI BARU) -->
+  <div class="row g-3 mb-4">
+    <!-- Total Hari Ini -->
+    <div class="col-xl-2 col-md-4 col-sm-6">
+      <div class="card border-0 shadow-sm rounded-3 h-100 border-start border-4 border-dark">
+        <div class="card-body p-3">
+          <span class="text-secondary small fw-bold text-uppercase">TOTAL HARI INI</span>
+          <h2 class="fw-bold text-dark mt-2 mb-0" id="statTodayTotal">0</h2>
+          <small class="text-muted" style="font-size: 0.75rem;">Semua Layanan Masuk</small>
+        </div>
+      </div>
+    </div>
+
+    <!-- KTP Hari Ini -->
+    <div class="col-xl-2 col-md-4 col-sm-6">
+      <div class="card border-0 shadow-sm rounded-3 h-100 border-start border-4 border-primary">
+        <div class="card-body p-3">
+          <span class="text-primary small fw-bold text-uppercase">KTP HARI INI</span>
+          <h2 class="fw-bold text-primary mt-2 mb-0" id="statTodayKTP">0</h2>
+          <small class="text-muted" style="font-size: 0.75rem;">Pengajuan KTP</small>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cetak KTP Hari Ini -->
+    <div class="col-xl-2 col-md-4 col-sm-6">
+      <div class="card border-0 shadow-sm rounded-3 h-100 border-start border-4 border-info">
+        <div class="card-body p-3">
+          <span class="small fw-bold text-uppercase" style="color: #0284c7;">CETAK KTP HARI INI</span>
+          <h2 class="fw-bold mt-2 mb-0" style="color: #0284c7;" id="statTodayCetakKTP">0</h2>
+          <small class="text-muted" style="font-size: 0.75rem;">
+            <span id="statTodayCetakBlangko">0</span> Blangko Terpakai
+          </small>
+        </div>
+      </div>
+    </div>
+
+    <!-- KK Hari Ini -->
+    <div class="col-xl-2 col-md-4 col-sm-6">
+      <div class="card border-0 shadow-sm rounded-3 h-100 border-start border-4 border-warning">
+        <div class="card-body p-3">
+          <span class="text-warning small fw-bold text-uppercase">KK HARI INI</span>
+          <h2 class="fw-bold text-warning mt-2 mb-0" id="statTodayKK">0</h2>
+          <small class="text-muted" style="font-size: 0.75rem;">Kartu Keluarga</small>
+        </div>
+      </div>
+    </div>
+
+    <!-- Akte Kematian Hari Ini -->
+    <div class="col-xl-2 col-md-4 col-sm-6">
+      <div class="card border-0 shadow-sm rounded-3 h-100 border-start border-4 border-danger">
+        <div class="card-body p-3">
+          <span class="text-danger small fw-bold text-uppercase">KEMATIAN HARI INI</span>
+          <h2 class="fw-bold text-danger mt-2 mb-0" id="statTodayKematian">0</h2>
+          <small class="text-muted" style="font-size: 0.75rem;">Akte Kematian</small>
+        </div>
+      </div>
+    </div>
+
+    <!-- Surat Pindah Hari Ini -->
+    <div class="col-xl-2 col-md-4 col-sm-6">
+      <div class="card border-0 shadow-sm rounded-3 h-100 border-start border-4 border-success">
+        <div class="card-body p-3">
+          <span class="text-success small fw-bold text-uppercase">PINDAH HARI INI</span>
+          <h2 class="fw-bold text-success mt-2 mb-0" id="statTodayPindah">0</h2>
+          <small class="text-muted" style="font-size: 0.75rem;">Surat Pindah</small>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- KARTU STOK & SISA BLANGKO KTP-EL -->
+  <div class="card border-0 shadow-sm rounded-4 mb-4" id="cardStokBlangko">
+    <div class="card-body p-3 p-md-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+          <h6 class="fw-bold text-navy mb-0">
+            <i class="bi bi-credit-card-2-front-fill me-2 text-primary"></i>Stok &amp; Sisa Blangko KTP-el
+          </h6>
+          <small class="text-muted">Update terakhir masuk: <span id="stokBlangkoLastMasuk">-</span></small>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <span id="stokBlangkoStatusBadge" class="badge bg-secondary-subtle text-secondary px-3 py-2 rounded-pill">Memuat...</span>
+          <button type="button" class="btn btn-sm btn-primary rounded-pill px-3" onclick="openModalStokBlangko()">
+            <i class="bi bi-plus-circle me-1"></i> Kelola / Tambah Stok
+          </button>
+        </div>
+      </div>
+
+      <div class="row g-3 align-items-center">
+        <div class="col-md-4">
+          <div class="p-3 rounded-3 bg-primary bg-opacity-10 border border-primary border-opacity-25 text-center">
+            <div class="small text-muted fw-semibold">Sisa Blangko Tersedia</div>
+            <div id="stokBlangkoSisa" class="display-6 fw-bold text-primary my-1">0</div>
+            <div class="small text-muted">Keping</div>
+          </div>
+        </div>
+
+        <div class="col-md-8">
+          <div class="row g-2">
+            <div class="col-6">
+              <div class="p-3 rounded-3 border bg-light text-center h-100">
+                <div class="small text-muted">Total Masuk Blangko</div>
+                <div id="stokBlangkoMasuk" class="fs-4 fw-bold text-success mt-1">0</div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="p-3 rounded-3 border bg-light text-center h-100">
+                <div class="small text-muted">Terpakai (Cetak KTP)</div>
+                <div id="stokBlangkoTerpakai" class="fs-4 fw-bold text-dark mt-1">0</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- LAPORAN REKAP BULANAN & GRAFIK PER KELURAHAN             -->
+  <!-- ======================================================== -->
+  <div class="card border-0 shadow-sm rounded-4 mt-4">
+    <div class="card-header bg-white border-bottom py-3 px-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+          <h6 class="mb-0 fw-bold text-navy">
+            <i class="bi bi-bar-chart-line-fill text-primary me-2"></i>Laporan Rekap Bulanan &amp; Sebaran Per Kelurahan
+          </h6>
+          <small class="text-muted" id="lapPeriodeSubtitle">Memuat data laporan...</small>
+        </div>
+
+        <!-- FILTER BULAN, TAHUN & TOMBOL CETAK -->
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <select id="lapFilterBulan" class="form-select form-select-sm" style="width: auto;" onchange="loadLaporanBulanan()" aria-label="Pilih Bulan">
+            <option value="01">Januari</option>
+            <option value="02">Februari</option>
+            <option value="03">Maret</option>
+            <option value="04">April</option>
+            <option value="05">Mei</option>
+            <option value="06">Juni</option>
+            <option value="07">Juli</option>
+            <option value="08">Agustus</option>
+            <option value="09">September</option>
+            <option value="10">Oktober</option>
+            <option value="11">November</option>
+            <option value="12">Desember</option>
+            <option value="ALL">Semua Bulan (Rekap Tahunan)</option>
+          </select>
+
+          <select id="lapFilterTahun" class="form-select form-select-sm" style="width: auto;" onchange="loadLaporanBulanan()" aria-label="Pilih Tahun"></select>
+
+          <button type="button" class="btn btn-primary btn-sm px-3" onclick="loadLaporanBulanan()">
+            <i class="bi bi-arrow-clockwise me-1"></i> Muat
+          </button>
+
+          <button type="button" class="btn btn-success btn-sm px-3 fw-semibold" id="btnCetakLaporanBulanan" onclick="printLaporanBulanan()" disabled>
+            <i class="bi bi-printer-fill me-1"></i> Cetak Laporan
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-body p-4">
+      <!-- Loading -->
+      <div id="lapBulananLoading" class="text-center py-4 d-none">
+        <div class="spinner-border spinner-border-sm text-primary me-2" role="status"></div>
+        <span class="small text-muted fw-semibold">Menghitung rekap bulanan...</span>
+      </div>
+
+      <!-- Ringkasan Angka Periode Terpilih -->
+      <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3 col-lg">
+          <div class="p-3 rounded-3 bg-light border text-center">
+            <div class="small text-muted fw-semibold">KTP-el</div>
+            <div class="fs-4 fw-bold text-primary" id="lapSumKtp">0</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3 col-lg">
+          <div class="p-3 rounded-3 bg-light border text-center">
+            <div class="small text-muted fw-semibold">Kartu Keluarga</div>
+            <div class="fs-4 fw-bold text-success" id="lapSumKk">0</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3 col-lg">
+          <div class="p-3 rounded-3 bg-light border text-center">
+            <div class="small text-muted fw-semibold">Akte Kematian</div>
+            <div class="fs-4 fw-bold text-danger" id="lapSumKematian">0</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3 col-lg">
+          <div class="p-3 rounded-3 bg-light border text-center">
+            <div class="small text-muted fw-semibold">Surat Pindah</div>
+            <div class="fs-4 fw-bold text-warning" id="lapSumPindah">0</div>
+          </div>
+        </div>
+        <div class="col-12 col-lg">
+          <div class="p-3 rounded-3 bg-navy text-white text-center">
+            <div class="small text-white-50 fw-semibold">Total Periode</div>
+            <div class="fs-4 fw-bold" id="lapSumTotal">0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Grafik Chart.js -->
+      <div class="row g-4 mb-4">
+        <div class="col-lg-7">
+          <div class="border rounded-3 p-3 h-100 bg-white">
+            <h6 class="fw-bold small text-navy mb-3">
+              <i class="bi bi-geo-alt-fill text-primary me-1"></i>Grafik Sebaran Layanan Per Kelurahan
+            </h6>
+            <div style="position: relative; height: 290px;">
+              <canvas id="chartSebaranKelurahan"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-5">
+          <div class="border rounded-3 p-3 h-100 bg-white">
+            <h6 class="fw-bold small text-navy mb-3">
+              <i class="bi bi-arrow-left-right text-warning me-2"></i>Grafik Surat Pindah (Datang &amp; Keluar)
+            </h6>
+            <div style="position: relative; height: 290px;">
+              <canvas id="chartRekapStatus"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabel Rekap Detail -->
+      <div class="row g-4">
+        <div class="col-lg-7">
+          <div class="fw-bold small text-navy mb-2">Rincian Per Kelurahan</div>
+          <div class="table-responsive border rounded-3">
+            <table class="table table-sm table-hover align-middle mb-0 small">
+              <thead class="table-light">
+                <tr>
+                  <th>Kelurahan</th>
+                  <th class="text-center">KTP</th>
+                  <th class="text-center">KARTU KELUARGA</th>
+                  <th class="text-center">AKTE KEMATIAN</th>
+                  <th class="text-center">SURAT PINDAH</th>
+                  <th class="text-center">TOTAL</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyRekapKelurahan"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="col-lg-5">
+          <div class="fw-bold small text-navy mb-2">Rincian Surat Pindah</div>
+          <div class="table-responsive border rounded-3">
+            <table class="table table-sm table-hover align-middle mb-0 small">
+              <thead class="table-light text-secondary">
+                <tr>
+                  <th>Kelurahan</th>
+                  <th class="text-center">Pindah Datang</th>
+                  <th class="text-center">Pindah Keluar</th>
+                  <th class="text-center fw-bold">TOTAL</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyRekapStatus"></tbody>
+            </table>
+          </div>
+          <div class="text-muted mt-2" style="font-size: 0.74rem;">
+            * Modul <strong>Surat Pindah</strong> tidak memiliki tahapan status, sehingga tercatat pada ringkasan total &amp; tabel per kelurahan.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- PENGATURAN BANNER PENGUMUMAN PUBLIK (KHUSUS ADMIN)       -->
+  <!-- ======================================================== -->
+  <div id="cardPengaturanPengumuman" class="card border-0 shadow-sm rounded-4 mt-4 mb-2">
+    <div class="card-header bg-white border-bottom py-3 px-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <div>
+        <h6 class="mb-0 fw-bold text-navy">
+          <i class="bi bi-megaphone-fill text-warning me-2"></i>Banner Pengumuman Halaman Publik
+        </h6>
+        <small class="text-muted">Tampilkan info penting di bagian atas portal cek status warga</small>
+      </div>
+      <div class="form-check form-switch mb-0">
+        <input class="form-check-input" type="checkbox" role="switch" id="annActiveSwitch" style="cursor: pointer;" onchange="updateAnnouncementPreview()">
+        <label class="form-check-label fw-semibold small" for="annActiveSwitch" id="annActiveLabel" style="cursor: pointer;">Nonaktif</label>
+      </div>
+    </div>
+
+    <div class="card-body p-4">
+      <!-- Tombol Template Cepat -->
+      <div class="d-flex flex-wrap align-items-center gap-1 mb-3">
+        <span class="small text-muted me-1">
+          <i class="bi bi-lightning-charge-fill text-warning"></i> Template Cepat:
+        </span>
+        <button type="button" class="btn btn-outline-danger btn-sm rounded-pill py-0 px-2" style="font-size: 0.75rem;" onclick="applyAnnouncementPreset('LIBUR')">
+          Info Hari Libur
+        </button>
+        <button type="button" class="btn btn-outline-warning btn-sm rounded-pill py-0 px-2 text-dark" style="font-size: 0.75rem;" onclick="applyAnnouncementPreset('SIAK')">
+          Gangguan Jaringan SIAK
+        </button>
+        <button type="button" class="btn btn-outline-primary btn-sm rounded-pill py-0 px-2" style="font-size: 0.75rem;" onclick="applyAnnouncementPreset('BLANGKO')">
+          Stok Blangko e-KTP
+        </button>
+        <button type="button" class="btn btn-outline-success btn-sm rounded-pill py-0 px-2" style="font-size: 0.75rem;" onclick="applyAnnouncementPreset('NORMAL')">
+          Layanan Normal
+        </button>
+      </div>
+
+      <div class="row g-3">
+        <div class="col-md-4">
+          <label class="form-label small fw-bold text-navy mb-1" for="annTypeSelect">Tipe / Warna Banner</label>
+          <select id="annTypeSelect" class="form-select form-select-sm" onchange="updateAnnouncementPreview()">
+            <option value="warning">Peringatan (Kuning - Gangguan / Blangko)</option>
+            <option value="danger">Penting / Darurat (Merah - Libur / Tutup)</option>
+            <option value="info">Informasi Umum (Biru)</option>
+            <option value="success">Kabar Baik / Normal (Hijau)</option>
+          </select>
+        </div>
+
+        <div class="col-md-8">
+          <label class="form-label small fw-bold text-navy mb-1" for="annTitleInput">Judul Pengumuman</label>
+          <input type="text" id="annTitleInput" class="form-control form-control-sm" maxlength="100" placeholder="Contoh: INFO HARI LIBUR NASIONAL" oninput="updateAnnouncementPreview()">
+        </div>
+
+        <div class="col-12">
+          <label class="form-label small fw-bold text-navy mb-1" for="annMessageInput">
+            Isi Pengumuman <span class="text-muted fw-normal">(maks. 500 karakter)</span>
+          </label>
+          <textarea id="annMessageInput" class="form-control form-control-sm" rows="2" maxlength="500" placeholder="Tuliskan informasi yang ingin disampaikan ke masyarakat..." oninput="updateAnnouncementPreview()"></textarea>
+        </div>
+      </div>
+
+      <!-- Pratinjau Langsung -->
+      <div class="mt-3">
+        <div class="small fw-semibold text-muted mb-1">Pratinjau di Halaman Publik:</div>
+        <div id="annPreviewBox" class="alert alert-secondary border rounded-3 p-3 mb-0 small d-flex align-items-start gap-2">
+          <i id="annPreviewIcon" class="bi bi-megaphone-fill fs-5 lh-1"></i>
+          <div>
+            <strong id="annPreviewTitle" class="d-block text-uppercase">PENGUMUMAN LAYANAN</strong>
+            <span id="annPreviewMessage" class="text-muted">Banner saat ini nonaktif.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3 pt-3 border-top">
+        <small class="text-muted" id="annLastUpdatedInfo">Belum ada riwayat pembaruan.</small>
+        <button type="button" class="btn btn-primary btn-sm px-4 fw-semibold" id="btnSaveAnnouncement" onclick="saveAnnouncementSettings()">
+          <i class="bi bi-save me-1"></i> Simpan Pengumuman
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- ================= HALAMAN LOG AKTIVITAS (ADMIN ONLY) ================= -->
+<div id="adminSectionActivityLog" class="d-none">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div>
+      <h5 class="fw-bold text-navy mb-1">
+        <i class="bi bi-clock-history me-2"></i>Log Aktivitas Operator &amp; Sistem
+      </h5>
+      <p class="text-muted small mb-0">
+        Catatan aktivitas login, penambahan data, perubahan status, dan penghapusan berkas (Otomatis dibersihkan harian).
+      </p>
+    </div>
+    <div class="d-flex gap-2">
+      <button type="button" class="btn btn-outline-primary btn-sm rounded-pill px-3" onclick="loadActivityLogs()">
+        <i class="bi bi-arrow-clockwise me-1"></i> Refresh
+      </button>
+      <button type="button" class="btn btn-outline-danger btn-sm rounded-pill px-3" onclick="confirmClearAllLogs()">
+        <i class="bi bi-trash3 me-1"></i> Bersihkan Log
+      </button>
+    </div>
+  </div>
+
+  <!-- TABEL LOG -->
+  <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+    <div class="card-body p-0">
+      <div class="table-responsive" style="max-height: 520px; overflow-y: auto;">
+        <table class="table table-hover align-middle mb-0 text-nowrap">
+          <thead class="table-light text-secondary sticky-top">
+            <tr>
+              <th style="width: 180px;">WAKTU</th>
+              <th style="width: 140px;">PENGGUNA</th>
+              <th style="width: 150px;">AKSI</th>
+              <th style="width: 160px;">TARGET ID</th>
+              <th>RINCIAN AKTIVITAS</th>
+            </tr>
+          </thead>
+          <tbody id="activityLogTableBody">
+            <tr>
+              <td colspan="5" class="text-center text-muted py-4">Memuat riwayat log...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= SECTION UTAMA PENGAJUAN KTP ================= -->
+<div id="adminSectionDataPengajuan" class="d-none">
+
+  <!-- CARD 1: FORM TAMBAH DATA KTP -->
+  <div class="card p-4 shadow-sm border-0 mb-4">
+    <div class="d-flex align-items-center mb-3">
+      <h5 class="fw-bold text-navy mb-0">
+        <i class="bi bi-person-plus-fill text-dark me-2"></i>Form Tambah Data Pengajuan KTP
+      </h5>
+    </div>
+
+    <form id="formPengajuanBaru" onsubmit="event.preventDefault(); handleSimpanPengajuan(event);">
+      <div class="row g-3">
+        <div class="col-md-3">
+          <label class="form-label small fw-bold" for="pTglPengajuan">TANGGAL PENGAJUAN *</label>
+          <input type="date" id="pTglPengajuan" class="form-control" required>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small fw-bold" for="pNik">NIK (16 DIGIT) *</label>
+          <input type="text" id="pNik" class="form-control font-monospace" maxlength="16" inputmode="numeric" required placeholder="16 digit NIK" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+        </div>
+        <div class="col-md-5">
+          <label class="form-label small fw-bold" for="pNama">NAMA LENGKAP *</label>
+          <input type="text" id="pNama" class="form-control text-uppercase" required placeholder="NAMA LENGKAP">
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label small fw-bold" for="pNoKk">NO. KARTU KELUARGA (KK) *</label>
+          <input type="text" id="pNoKk" class="form-control font-monospace" maxlength="16" inputmode="numeric" required placeholder="16 digit No KK" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small fw-bold" for="pNoHp">NO. WHATSAPP / HP *</label>
+          <input type="text" id="pNoHp" class="form-control font-monospace" maxlength="15" inputmode="numeric" required placeholder="Contoh: 08123456789" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small fw-bold" for="pEmail">EMAIL</label>
+          <input type="email" id="pEmail" class="form-control" placeholder="nama@email.com">
+        </div>
+
+        <div class="col-md-3">
+          <label class="form-label small fw-bold" for="pKelurahan">KELURAHAN *</label>
+          <select id="pKelurahan" class="form-select" required>
+            <option value="">-- Pilih Kelurahan --</option>
+            <option value="BALOI INDAH">BALOI INDAH</option>
+            <option value="BATU SELICIN">BATU SELICIN</option>
+            <option value="TANJUNG UMA">TANJUNG UMA</option>
+            <option value="LUBUKBAJA KOTA">LUBUKBAJA KOTA</option>
+            <option value="KAMPUNG PELITA">KAMPUNG PELITA</option>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small fw-bold" for="pRt">RT *</label>
+          <input type="text" id="pRt" class="form-control font-monospace" maxlength="3" inputmode="numeric" required placeholder="001" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small fw-bold" for="pRw">RW *</label>
+          <input type="text" id="pRw" class="form-control font-monospace" maxlength="3" inputmode="numeric" required placeholder="001" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+        </div>
+        <div class="col-md-5">
+          <label class="form-label small fw-bold" for="pAlamat">ALAMAT LENGKAP *</label>
+          <input type="text" id="pAlamat" class="form-control text-uppercase" required placeholder="ALAMAT RUMAH">
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label small fw-bold" for="pJnsPengajuan">JENIS PENGAJUAN *</label>
+          <select id="pJnsPengajuan" class="form-select" required>
+            <option value="">-- Pilih Jenis Pengajuan --</option>
+            <option value="KTP PEMULA/SPTJM">KTP PEMULA/SPTJM</option>
+            <option value="KTP HILANG">KTP HILANG</option>
+            <option value="KTP RUSAK">KTP RUSAK</option>
+            <option value="PERUBAHAN DATA">PERUBAHAN DATA</option>
+            <option value="PINDAH DATANG">PINDAH DATANG</option>
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-bold" for="pStatus">STATUS AWAL *</label>
+          <select id="pStatus" class="form-select" required>
+            <option value="MENUNGGU">MENUNGGU</option>
+            <option value="PROSES">PROSES</option>
+            <option value="SELESAI">SELESAI</option>
+            <option value="SUDAH DIAMBIL">SUDAH DIAMBIL</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="mt-4">
+        <button type="submit" class="btn btn-primary px-4 fw-semibold">
+          <i class="bi bi-save me-1"></i> Simpan Pengajuan KTP
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- CARD 2: TABEL DAFTAR PENGAJUAN KTP -->
+  <div class="card p-3 shadow-sm border-0">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+      <div class="d-flex align-items-center">
+        <h5 class="fw-bold text-navy mb-0">
+          <i class="bi bi-table text-dark me-2"></i>Daftar Pengajuan KTP
+        </h5>
+      </div>
+      <div class="d-flex gap-2">
+        <button type="button" class="btn btn-danger btn-sm fw-semibold" onclick="openModalLaporanKtpPdf()">
+  <i class="bi bi-file-earmark-pdf-fill me-1"></i> Laporan PDF
+</button>
+<button type="button" class="btn btn-outline-dark btn-sm fw-semibold" onclick="salinSemuaNikKtp()">
+            <i class="bi bi-clipboard-check me-1"></i> Salin NIK
+          </button>
+        <button type="button" class="btn btn-outline-success btn-sm" onclick="openExportModal()">
+          <i class="bi bi-file-earmark-excel me-1"></i> Export Excel (.xlsx)
+        </button>
+        <button type="button" class="btn btn-outline-primary btn-sm" onclick="loadAllPengajuanData()">
+          <i class="bi bi-arrow-clockwise me-1"></i> Refresh
+        </button>
+      </div>
+    </div>
+
+    <!-- BAR FILTER DAFTAR PENGAJUAN KTP -->
+<div class="row g-2 align-items-center mb-3">
+  <!-- 1. Cari NIK / Nama -->
+  <div class="col-12 col-md-4 col-xl-2">
+    <input type="text" id="searchInput" class="form-control form-control-sm"
+           placeholder="Cari NIK / Nama..."
+           onkeyup="if(event.key==='Enter') applyFilters()">
+  </div>
+
+  <!-- 2. Filter Status -->
+  <div class="col-6 col-md-4 col-xl">
+    <select id="filterStatus" class="form-select form-select-sm" onchange="applyFilters()">
+      <option value="">Semua Status</option>
+      <option value="MENUNGGU">MENUNGGU</option>
+      <option value="PROSES">PROSES</option>
+      <option value="SELESAI">SELESAI</option>
+      <option value="SUDAH DIAMBIL">SUDAH DIAMBIL</option>
+      <option value="DITOLAK">DITOLAK</option>
+    </select>
+  </div>
+
+  <!-- 3. Filter Kelurahan -->
+  <div class="col-6 col-md-4 col-xl">
+    <select id="filterKelurahan" class="form-select form-select-sm" onchange="applyFilters()">
+      <option value="">Semua Kelurahan</option>
+      <option value="BALOI INDAH">BALOI INDAH</option>
+      <option value="BATU SELICIN">BATU SELICIN</option>
+      <option value="KAMPUNG PELITA">KAMPUNG PELITA</option>
+      <option value="LUBUK BAJA KOTA">LUBUK BAJA KOTA</option>
+      <option value="TANJUNG UMA">TANJUNG UMA</option>
+    </select>
+  </div>
+
+  <!-- 4. Filter Jenis Pengajuan (otomatis terisi dari form & data KTP) -->
+  <div class="col-12 col-md-4 col-xl">
+    <select id="filterJenisPengajuan" class="form-select form-select-sm" onchange="applyFilters()">
+      <option value="">Semua Jenis</option>
+    </select>
+  </div>
+
+  <!-- 5. Filter Rentang Tanggal -->
+  <div class="col-12 col-md-6 col-xl-3">
+    <div class="d-flex gap-1">
+      <input type="date" id="filterStartDate" class="form-control form-control-sm"
+             title="Tanggal Pengajuan Awal" onchange="applyFilters()">
+      <input type="date" id="filterEndDate" class="form-control form-control-sm"
+             title="Tanggal Pengajuan Akhir" onchange="applyFilters()">
+    </div>
+  </div>
+
+  <!-- 6. Tombol Cari & Reset -->
+  <div class="col-12 col-md-2 col-xl-auto">
+    <div class="d-flex gap-1">
+      <button type="button" class="btn btn-primary btn-sm flex-fill flex-xl-grow-0 px-2"
+              title="Terapkan Filter" onclick="applyFilters()">
+        <i class="bi bi-search"></i>
+      </button>
+      <button type="button" class="btn btn-outline-secondary btn-sm flex-fill flex-xl-grow-0 px-2"
+              title="Reset Filter" onclick="resetFilters()">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+  </div>
+</div>
+
+    <!-- TABEL DENGAN EVENT SORTING PADA HEADER -->
+    <div class="table-responsive">
+      <table class="table table-hover align-middle border small mb-0">
+        <thead class="table-light text-nowrap">
+          <tr>
+            <th role="button" onclick="sortData('idData')">ID DATA <i id="sortIcon_idData" class="bi bi-arrow-down-up small text-muted"></i></th>
+            <th role="button" onclick="sortData('nama')">NAMA <i id="sortIcon_nama" class="bi bi-arrow-down-up small text-muted"></i></th>
+            <th role="button" onclick="sortData('nik')">NIK <i id="sortIcon_nik" class="bi bi-arrow-down-up small text-muted"></i></th>
+            <th role="button" onclick="sortData('kelurahan')">KELURAHAN <i id="sortIcon_kelurahan" class="bi bi-arrow-down-up small text-muted"></i></th>
+            <th role="button" onclick="sortData('jnsPengajuan')">JENIS <i id="sortIcon_jnsPengajuan" class="bi bi-arrow-down-up small text-muted"></i></th>
+            <th role="button" onclick="sortData('status')">STATUS <i id="sortIcon_status" class="bi bi-arrow-down-up small text-muted"></i></th>
+            <th role="button" onclick="sortData('tglPengajuan')">TGL PENGAJUAN <i id="sortIcon_tglPengajuan" class="bi bi-arrow-down-up small text-muted"></i></th>
+            <th class="text-center" style="cursor:pointer;" onclick="sortTable('jumlahBlangko')">JUMLAH CETAK <i class="bi bi-arrow-down-up text-muted small"></i></th>
+            <th>OPERATOR</th>
+            <th class="text-center text-nowrap">AKSI</th>
+          </tr>
+        </thead>
+        <tbody id="adminTableBody">
+          <!-- Diisi via renderAdminTable() -->
+        </tbody>
+      </table>
+    </div>
+
+    <!-- PAGINATION KTP -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mt-3 pt-2 border-top gap-2">
+      <div class="d-flex align-items-center gap-2">
+        <span class="text-muted small">Tampilkan:</span>
+        <select id="ktpPageSizeSelect" class="form-select form-select-sm" style="width: auto;" onchange="changeKtpPageSize(this.value)">
+          <option value="10" selected>10</option>
+          <option value="25">25</option>
+          <option value="50">50</option>
+          <option value="100">100</option>
+        </select>
+        <span id="paginationInfo" class="text-muted small ms-2">Menampilkan 0 data</span>
+      </div>
+      <div id="ktpPaginationNav" class="btn-group btn-group-sm" role="group">
+        <!-- Diisi otomatis oleh JavaScript -->
+      </div>
+    </div>
+  </div>
+</div>
+<!-- ================= AKHIR SECTION PENGAJUAN KTP ================= -->
+
+
+<!-- ================= SECTION: FORM & TABEL PENGAJUAN KK ================= -->
+<div id="adminSectionPengajuanKK" class="d-none">
+
+  <!-- CARD 1: FORM INPUT PENGAJUAN KK -->
+  <div class="card p-4 shadow-sm border-0 mb-4">
+    <div class="d-flex align-items-center mb-3">
+      <h5 class="fw-bold text-navy mb-0">
+        <i class="bi bi-file-earmark-plus text-dark me-2"></i>Form Pengajuan Kartu Keluarga
+      </h5>
+    </div>
+
+    <form id="formPengajuanKK" onsubmit="event.preventDefault(); handleSimpanKK(event);">
+      <div class="row g-3">
+        <div class="col-md-3">
+          <label class="form-label small fw-bold" for="kkTglPengajuan">TANGGAL PENGAJUAN *</label>
+          <input type="date" id="kkTglPengajuan" class="form-control" required>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small fw-bold" for="kkNoKk">NO. KARTU KELUARGA (KK) *</label>
+          <input type="text" id="kkNoKk" class="form-control font-monospace" maxlength="16" inputmode="numeric" required placeholder="16 digit No KK" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+        </div>
+        <div class="col-md-5">
+          <label class="form-label small fw-bold" for="kkNamaKepala">NAMA KEPALA KELUARGA *</label>
+          <input type="text" id="kkNamaKepala" class="form-control text-uppercase" required placeholder="NAMA KEPALA KELUARGA">
+        </div>
+
+        <div class="col-md-3">
+          <label class="form-label small fw-bold" for="kkKelurahan">KELURAHAN *</label>
+          <select id="kkKelurahan" class="form-select" required>
+            <option value="">-- Pilih Kelurahan --</option>
+            <option value="BALOI INDAH">BALOI INDAH</option>
+            <option value="BATU SELICIN">BATU SELICIN</option>
+            <option value="TANJUNG UMA">TANJUNG UMA</option>
+            <option value="LUBUKBAJA KOTA">LUBUKBAJA KOTA</option>
+            <option value="KAMPUNG PELITA">KAMPUNG PELITA</option>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small fw-bold" for="kkRt">RT *</label>
+          <input type="text" id="kkRt" class="form-control font-monospace" maxlength="3" inputmode="numeric" required placeholder="001" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small fw-bold" for="kkRw">RW *</label>
+          <input type="text" id="kkRw" class="form-control font-monospace" maxlength="3" inputmode="numeric" required placeholder="001" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+        </div>
+        <div class="col-md-5">
+          <label class="form-label small fw-bold" for="kkAlamat">ALAMAT LENGKAP *</label>
+          <input type="text" id="kkAlamat" class="form-control text-uppercase" required placeholder="ALAMAT RUMAH">
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label small fw-bold" for="kkJnsPengajuan">JENIS PENGAJUAN *</label>
+          <select id="kkJnsPengajuan" class="form-select" required>
+            <option value="">-- Pilih Jenis Pengajuan --</option>
+            <option value="PEMBUATAN KK BARU">PEMBUATAN KK BARU</option>
+            <option value="PENAMBAHAN ANGGOTA KELUARGA">PENAMBAHAN ANGGOTA KELUARGA</option>
+            <option value="PENGURANGAN ANGGOTA KELUARGA">PENGURANGAN ANGGOTA KELUARGA</option>
+            <option value="KK RUSAK / HILANG">KK RUSAK / HILANG</option>
+            <option value="PERUBAHAN ELEMEN DATA">PERUBAHAN ELEMEN DATA</option>
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-bold" for="kkStatus">STATUS AWAL *</label>
+          <select id="kkStatus" class="form-select" required>
+            <option value="PROSES">PROSES</option>
+            <option value="SELESAI">SELESAI</option>
+            <option value="SUDAH DIAMBIL">SUDAH DIAMBIL</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="mt-4">
+        <button type="submit" class="btn btn-primary px-4 fw-semibold">
+          <i class="bi bi-save me-1"></i> Simpan Pengajuan KK
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- CARD 2: TABEL DAFTAR PENGAJUAN KK -->
+  <div class="card p-3 shadow-sm border-0">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+      <div class="d-flex align-items-center">
+        <h5 class="fw-bold text-navy mb-0">
+          <i class="bi bi-table text-dark me-2"></i>Daftar Pengajuan Kartu Keluarga
+        </h5>
+      </div>
+      <div class="d-flex gap-2">
+        <button type="button" class="btn btn-outline-success btn-sm" onclick="openExportKKModal()">
+          <i class="bi bi-file-earmark-excel me-1"></i> Export Excel KK (.xlsx)
+        </button>
+        <button type="button" class="btn btn-outline-primary btn-sm" onclick="loadDataPengajuanKK()">
+          <i class="bi bi-arrow-clockwise me-1"></i> Refresh
+        </button>
+      </div>
+    </div>
+
+    <!-- FILTER PENCARIAN -->
+    <div class="row g-2 mb-3 align-items-center">
+      <div class="col-lg-3 col-md-6">
+        <input type="text" id="kkSearchInput" class="form-control form-control-sm" placeholder="Cari No KK / Nama..." oninput="applyKKFilters()">
+      </div>
+      <div class="col-lg-2 col-md-3 col-6">
+        <select id="kkFilterStatus" class="form-select form-select-sm" onchange="applyKKFilters()">
+          <option value="">Semua Status</option>
+          <option value="PROSES">PROSES</option>
+          <option value="SELESAI">SELESAI</option>
+          <option value="SUDAH DIAMBIL">SUDAH DIAMBIL</option>
+        </select>
+      </div>
+      <div class="col-lg-2 col-md-3 col-6">
+        <select id="kkFilterKelurahan" class="form-select form-select-sm" onchange="applyKKFilters()">
+          <option value="">Semua Kelurahan</option>
+          <option value="BALOI INDAH">BALOI INDAH</option>
+          <option value="BATU SELICIN">BATU SELICIN</option>
+          <option value="TANJUNG UMA">TANJUNG UMA</option>
+          <option value="LUBUKBAJA KOTA">LUBUKBAJA KOTA</option>
+          <option value="KAMPUNG PELITA">KAMPUNG PELITA</option>
+        </select>
+      </div>
+      <div class="col-lg-2 col-md-4 col-6">
+        <input type="date" id="kkFilterStart" class="form-control form-control-sm" title="Tanggal Awal" onchange="applyKKFilters()">
+      </div>
+      <div class="col-lg-2 col-md-4 col-6">
+        <input type="date" id="kkFilterEnd" class="form-control form-control-sm" title="Tanggal Akhir" onchange="applyKKFilters()">
+      </div>
+      <div class="col-lg-1 col-md-4 col-12 d-flex gap-1">
+        <button class="btn btn-primary btn-sm flex-fill" type="button" title="Terapkan Filter" onclick="applyKKFilters()">
+          <i class="bi bi-search"></i>
+        </button>
+        <button class="btn btn-outline-secondary btn-sm flex-fill" type="button" title="Reset Filter" onclick="resetKKFilters()">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- TABEL DATA KK -->
+    <div class="table-responsive">
+      <table class="table table-hover align-middle border small mb-0">
+        <thead class="table-light text-nowrap">
+          <tr>
+            <th style="width: 130px;">ID DATA</th>
+            <th style="width: 130px;">TGL PENGAJUAN</th>
+            <th style="width: 140px;">NO KK</th>
+            <th>KEPALA KELUARGA</th>
+            <th>KELURAHAN</th>
+            <th style="width: 75px;">RT/RW</th>
+            <th>JENIS PENGAJUAN</th>
+            <th>STATUS</th>
+            <th>OPERATOR</th>
+            <th class="text-center text-nowrap" style="width: 150px;">AKSI</th>
+          </tr>
+        </thead>
+        <tbody id="kkTableBody">
+          <!-- Diisi via renderKKTable() -->
+        </tbody>
+      </table>
+    </div>
+
+    <!-- PAGINATION KK -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mt-3 pt-2 border-top gap-2">
+      <div class="d-flex align-items-center gap-2">
+        <span class="text-muted small">Tampilkan:</span>
+        <select id="kkPageSizeSelect" class="form-select form-select-sm" style="width: auto;" onchange="changeKKPageSize(this.value)">
+          <option value="10" selected>10</option>
+          <option value="25">25</option>
+          <option value="50">50</option>
+          <option value="100">100</option>
+        </select>
+        <span id="kkPaginationInfo" class="text-muted small ms-2">Menampilkan 0 data</span>
+      </div>
+      <div id="kkPaginationNav" class="btn-group btn-group-sm" role="group">
+        <!-- Diisi otomatis oleh JavaScript -->
+      </div>
+    </div>
+  </div>
+</div>
+<!-- ================= AKHIR SECTION PENGAJUAN KK ================= -->
+
+
+<!-- ================= SECTION KELOLA USER (ADMINISTRATOR ONLY) ================= -->
+<div id="adminSectionUserManagement" class="d-none">
+  <div class="row g-4">
+    <!-- KOLOM KIRI: FORM TAMBAH USER -->
+    <div class="col-lg-4">
+      <div class="card p-4 shadow-sm border-0 h-100">
+        <div class="d-flex align-items-center mb-3">
+          <div class="bg-primary bg-opacity-10 text-primary p-2 rounded-circle me-2">
+            <i class="bi bi-person-plus fs-5"></i>
+          </div>
+          <h5 class="fw-bold text-navy mb-0">Tambah User Baru</h5>
+        </div>
+
+        <form id="formTambahUser" onsubmit="event.preventDefault(); handleTambahUser(event);">
+          <div class="mb-3">
+            <label class="form-label small fw-bold" for="uNama">NAMA LENGKAP *</label>
+            <input type="text" id="uNama" class="form-control text-uppercase" placeholder="NAMA LENGKAP" autocomplete="off" required>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small fw-bold" for="uUsername">USERNAME *</label>
+            <input type="text" id="uUsername" class="form-control" placeholder="Username" autocomplete="off" required>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small fw-bold" for="uPassword">PASSWORD *</label>
+            <input type="password" id="uPassword" class="form-control" placeholder="Min. 8 karakter" minlength="8" autocomplete="new-password" required>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small fw-bold" for="uJenisUser">JENIS USER *</label>
+            <select id="uJenisUser" class="form-select" required>
+              <option value="OPERATOR">OPERATOR</option>
+              <option value="ADMINISTRATOR">ADMINISTRATOR</option>
+            </select>
+          </div>
+
+          <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
+            <i class="bi bi-check2-square me-1"></i> Simpan User
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- KOLOM KANAN: TABEL DAFTAR PENGGUNA -->
+    <div class="col-lg-8">
+      <div class="card p-4 shadow-sm border-0 h-100">
+        <div class="d-flex align-items-center mb-3">
+          <div class="bg-primary bg-opacity-10 text-primary p-2 rounded-circle me-2">
+            <i class="bi bi-people-fill fs-5"></i>
+          </div>
+          <h5 class="fw-bold text-navy mb-0">Daftar Pengguna Sistem</h5>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table table-hover align-middle border-bottom">
+            <thead class="table-light text-nowrap">
+              <tr>
+                <th>NAMA</th>
+                <th>USERNAME</th>
+                <th>JENIS USER</th>
+                <th class="text-center">AKSI</th>
+              </tr>
+            </thead>
+            <tbody id="userTableBody">
+              <!-- Diisi otomatis oleh fungsi loadUserList() -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- ================= AKHIR SECTION KELOLA USER ================= -->
+
+
+<!-- ========================================================== -->
+<!-- SECTION: PENGAJUAN SURAT PINDAH                            -->
+<!-- ========================================================== -->
+<div id="adminSectionPengajuanPindah" class="d-none">
+  <div class="card shadow-sm border-0 mb-4">
+    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+      <h5 class="mb-0 fw-bold text-navy">
+        <i class="bi bi-box-arrow-right me-2 text-success"></i>Input Pengajuan Surat Pindah
+      </h5>
+    </div>
+    <div class="card-body">
+      <form id="formPengajuanPindah" onsubmit="return handleSimpanPindah(event)">
+        <!-- Data Pemohon / Kepala Keluarga -->
+        <h6 class="fw-bold text-primary border-bottom pb-2 mb-3">
+          <i class="bi bi-person-vcard me-1"></i>1. Data Utama Pemohon
+        </h6>
+        <div class="row g-3 mb-4">
+          <div class="col-md-3">
+            <label class="form-label small fw-bold" for="pndTglPengajuan">Tanggal Pengajuan *</label>
+            <input type="date" id="pndTglPengajuan" class="form-control form-control-sm" required>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label small fw-bold" for="pndNamaKepala">Nama Kepala Keluarga *</label>
+            <input type="text" id="pndNamaKepala" class="form-control form-control-sm text-uppercase" placeholder="NAMA KEPALA KELUARGA" required>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label small fw-bold" for="pndNoKk">Nomor KK (16 Digit) *</label>
+            <input type="text" id="pndNoKk" class="form-control form-control-sm font-monospace" maxlength="16" inputmode="numeric" placeholder="16 Digit No KK" required oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label small fw-bold" for="pndNoHp">No HP Pelapor *</label>
+            <input type="text" id="pndNoHp" class="form-control form-control-sm font-monospace" maxlength="15" inputmode="numeric" placeholder="08xxxxxxxxxx" required oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+          </div>
+        </div>
+
+        <!-- Alamat Asal -->
+        <h6 class="fw-bold text-danger border-bottom pb-2 mb-3">
+          <i class="bi bi-geo-alt me-1"></i>2. Alamat Asal
+        </h6>
+        <div class="row g-3 mb-4">
+          <div class="col-md-4">
+            <label class="form-label small fw-bold" for="pndKecamatanAsal">Kecamatan Asal *</label>
+            <select id="pndKecamatanAsal" class="form-select form-select-sm" required>
+              <option value="">-- Pilih Kecamatan Asal --</option>
+              <option value="LUBUK BAJA" selected>LUBUK BAJA</option>
+              <option value="BATAM KOTA">BATAM KOTA</option>
+              <option value="BATU AJI">BATU AJI</option>
+              <option value="BATU AMPAR">BATU AMPAR</option>
+              <option value="BELAKANG PADANG">BELAKANG PADANG</option>
+              <option value="BENGKONG">BENGKONG</option>
+              <option value="BULANG">BULANG</option>
+              <option value="GALANG">GALANG</option>
+              <option value="NONGSA">NONGSA</option>
+              <option value="SAGULUNG">SAGULUNG</option>
+              <option value="SEI BEDUK">SEI BEDUK</option>
+              <option value="SEKUPANG">SEKUPANG</option>
+              <option value="LUAR KOTA BATAM">LUAR KOTA BATAM</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-bold" for="pndKelurahanAsal">Kelurahan Asal *</label>
+            <input type="text" id="pndKelurahanAsal" list="listKelurahanLubukBaja" class="form-control form-control-sm text-uppercase" placeholder="Pilih / Ketik Kelurahan Asal" required>
+          </div>
+          <div class="col-md-2">
+            <label class="form-label small fw-bold" for="pndRtAsal">RT Asal *</label>
+            <input type="text" id="pndRtAsal" class="form-control form-control-sm font-monospace" maxlength="3" inputmode="numeric" placeholder="001" required oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+          </div>
+          <div class="col-md-2">
+            <label class="form-label small fw-bold" for="pndRwAsal">RW Asal *</label>
+            <input type="text" id="pndRwAsal" class="form-control form-control-sm font-monospace" maxlength="3" inputmode="numeric" placeholder="001" required oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-bold" for="pndAlamatAsal">Alamat Lengkap Asal *</label>
+            <textarea id="pndAlamatAsal" class="form-control form-control-sm text-uppercase" rows="2" placeholder="NAMA JALAN / PERUMAHAN / BLOK / NOMOR RUMAH" required></textarea>
+          </div>
+        </div>
+
+        <!-- Alamat Tujuan -->
+        <h6 class="fw-bold text-success border-bottom pb-2 mb-3">
+          <i class="bi bi-signpost-split me-1"></i>3. Alamat Tujuan Pindah
+        </h6>
+        <div class="row g-3 mb-4">
+          <div class="col-md-4">
+            <label class="form-label small fw-bold" for="pndKecamatanTujuan">Kecamatan Tujuan *</label>
+           <select id="pndKecamatanTujuan" class="form-select" required>
+  <option value="">-- Pilih Kecamatan Tujuan --</option>
+  <option value="BATAM KOTA">BATAM KOTA</option>
+  <option value="BATU AJI">BATU AJI</option>
+  <option value="BATU AMPAR">BATU AMPAR</option>
+  <option value="BELAKANG PADANG">BELAKANG PADANG</option>
+  <option value="BENGKONG">BENGKONG</option>
+  <option value="BULANG">BULANG</option>
+  <option value="GALANG">GALANG</option>
+  <option value="LUBUK BAJA">LUBUK BAJA</option>
+  <option value="NONGSA">NONGSA</option>
+  <option value="SAGULUNG">SAGULUNG</option>
+  <option value="SEI BEDUK">SEI BEDUK</option>
+  <option value="SEKUPANG">SEKUPANG</option>
+</select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-bold" for="pndKelurahanTujuan">Kelurahan Tujuan *</label>
+            <input type="text" id="pndKelurahanTujuan" list="listKelurahanLubukBaja" class="form-control form-control-sm text-uppercase" placeholder="Pilih / Ketik Kelurahan Tujuan" required>
+          </div>
+          <div class="col-md-2">
+            <label class="form-label small fw-bold" for="pndRtTujuan">RT Tujuan *</label>
+            <input type="text" id="pndRtTujuan" class="form-control form-control-sm font-monospace" maxlength="3" inputmode="numeric" placeholder="001" required oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+          </div>
+          <div class="col-md-2">
+            <label class="form-label small fw-bold" for="pndRwTujuan">RW Tujuan *</label>
+            <input type="text" id="pndRwTujuan" class="form-control form-control-sm font-monospace" maxlength="3" inputmode="numeric" placeholder="001" required oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-bold" for="pndAlamatTujuan">Alamat Lengkap Tujuan *</label>
+            <textarea id="pndAlamatTujuan" class="form-control form-control-sm text-uppercase" rows="2" placeholder="NAMA JALAN / PERUMAHAN / BLOK / NOMOR RUMAH" required></textarea>
+          </div>
+        </div>
+
+        <!-- Datalist Bantu Pilihan Cepat -->
+        <datalist id="listKelurahanLubukBaja">
+          <option value="BALOI INDAH"></option>
+          <option value="BATU SELICIN"></option>
+          <option value="KAMPUNG PELITA"></option>
+          <option value="LUBUKBAJA KOTA"></option>
+          <option value="TANJUNG UMA"></option>
+          <option value="KASU"></option>
+          <option value="PECONG"></option>
+          <option value="PEMPING"></option>
+          <option value="PULAU TERONG"></option>
+          <option value="SEKANAK RAYA"></option>
+          <option value="TANJUNG SARI"></option>
+          <option value="BATU LEGONG"></option>
+          <option value="BULANG LINTANG"></option>
+          <option value="PANTAI GELAM"></option>
+          <option value="PULAU BULUH"></option>
+          <option value="PULAU SETOKOK"></option>
+          <option value="TEMOYONG"></option>
+          <option value="AIR RAJA"></option>
+          <option value="GALANG BARU"></option>
+          <option value="KARAS"></option>
+          <option value="PULAU ABANG"></option>
+          <option value="REMPANG CATE"></option>
+          <option value="SEMBULANG"></option>
+          <option value="SIJANTUNG"></option>
+          <option value="SUBANG MAS"></option>
+          <option value="DURIANGKANG"></option>
+          <option value="MANGSANG"></option>
+          <option value="MUKA KUNING"></option>
+          <option value="TANJUNG PIAYU"></option>
+          <option value="SAGULUNG KOTA"></option>
+          <option value="SUNGAI BINTI"></option>
+          <option value="SUNGAI LANGKAI"></option>
+          <option value="SUNGAI LEKOP"></option>
+          <option value="SUNGAI PELUNGGUT"></option>
+          <option value="TEMBESI"></option>
+          <option value="BATU BESAR"></option>
+          <option value="KABIL"></option>
+          <option value="NGENANG"></option>
+          <option value="SAMBAU"></option>
+          <option value="BALOI PERMAI"></option>
+          <option value="BELIAN"></option>
+          <option value="SUKAJADI"></option>
+          <option value="SUNGAI PANAS"></option>
+          <option value="TAMAN BALOI"></option>
+          <option value="TELUK TERING"></option>
+          <option value="PATAM LESTARI"></option>
+          <option value="SEI HARAPAN"></option>
+          <option value="TANJUNG PINGGIR"></option>
+          <option value="TIBAN LAMA"></option>
+          <option value="TIBAN BARU"></option>
+          <option value="TIBAN INDAH"></option>
+          <option value="TANJUNG RIAU"></option>
+          <option value="BUKIT TEMPAYANG"></option>
+          <option value="BULIANG"></option>
+          <option value="KIBING"></option>
+          <option value="TANJUNG UNCANG"></option>
+          <option value="BATU MERAH"></option>
+          <option value="KAMPUNG SERAYA"></option>
+          <option value="SUNGAI JODOH"></option>
+          <option value="TANJUNG SENGKUANG"></option>
+          <option value="BENGKONG INDAH"></option>
+          <option value="BENGKONG LAUT"></option>
+          <option value="SADAI"></option>
+          <option value="TANUUNG BUNTUNG"></option>
+        </datalist>
+        <datalist id="listKecamatanBatam">
+          <option value="LUBUK BAJA"></option>
+          <option value="BATAM KOTA"></option>
+          <option value="BATU AJI"></option>
+          <option value="BATU AMPAR"></option>
+          <option value="BELAKANG PADANG"></option>
+          <option value="BENGKONG"></option>
+          <option value="BULANG"></option>
+          <option value="GALANG"></option>
+          <option value="NONGSA"></option>
+          <option value="SAGULUNG"></option>
+          <option value="SEI BEDUK"></option>
+          <option value="SEKUPANG"></option>
+          <option value="LUAR KOTA BATAM"></option>
+        </datalist>
+
+        <!-- Detail Kepindahan & Anggota -->
+        <h6 class="fw-bold text-secondary border-bottom pb-2 mb-3">
+          <i class="bi bi-people me-1"></i>4. Detail Kepindahan &amp; Anggota Keluarga
+        </h6>
+        <div class="row g-3 mb-3">
+          <div class="col-md-3">
+            <label class="form-label small fw-bold" for="pndAlasan">Alasan Pindah *</label>
+            <select id="pndAlasan" class="form-select form-select-sm" required>
+              <option value="">-- Pilih Alasan --</option>
+              <option value="PEKERJAAN">PEKERJAAN</option>
+              <option value="PENDIDIKAN">PENDIDIKAN</option>
+              <option value="KEAMANAN">KEAMANAN</option>
+              <option value="KESEHATAN">KESEHATAN</option>
+              <option value="PERUMAHAN">PERUMAHAN</option>
+              <option value="KELUARGA">KELUARGA</option>
+              <option value="LAINNYA">LAINNYA</option>
+            </select>
+          </div>
+          <div class="col-md-4 mb-3">
+  <label for="pndJenisKepindahan" class="form-label small fw-bold">JENIS KEPINDAHAN *</label>
+  <select id="pndJenisKepindahan" class="form-select" required>
+    <option value="">-- Pilih Jenis Kepindahan --</option>
+    <option value="PINDAH KELUAR">PINDAH KELUAR</option>
+    <option value="PINDAH DATANG">PINDAH DATANG</option>
+  </select>
+</div>
+          <div class="col-md-3">
+            <label class="form-label small fw-bold" for="pndJumlahAnggota">Jumlah Anggota Pindah *</label>
+            <input type="number" id="pndJumlahAnggota" class="form-control form-control-sm" min="1" max="15" placeholder="Jumlah Orang" oninput="renderDynamicAnggotaInput('containerAnggotaPindah', this.value)" required>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label small fw-bold" for="pndCetakKtp">Cetak KTP</label>
+            <select id="pndCetakKtp" class="form-select form-select-sm">
+              <option value="TIDAK">TIDAK</option>
+              <option value="YA">YA</option>
+            </select>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label small fw-bold" for="pndCetakKk">Cetak KK</label>
+            <select id="pndCetakKk" class="form-select form-select-sm">
+              <option value="TIDAK">TIDAK</option>
+              <option value="YA">YA</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="containerAnggotaPindah" class="p-3 bg-light border rounded mb-3 d-none">
+          <h6 class="small fw-bold text-navy mb-2"><i class="bi bi-person-lines-fill me-1"></i>Daftar Anggota Keluarga yang Pindah</h6>
+          <div id="dynamicAnggotaFields" class="row g-2"></div>
+        </div>
+
+        <div class="row g-3 mb-3">
+          <div class="col-12">
+            <label class="form-label small fw-bold" for="pndKet">Keterangan / Catatan</label>
+            <input type="text" id="pndKet" class="form-control form-control-sm text-uppercase" placeholder="OPSIONAL">
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2">
+          <button type="reset" class="btn btn-outline-secondary btn-sm px-3" onclick="document.getElementById('containerAnggotaPindah').classList.add('d-none')">
+            <i class="bi bi-arrow-counterclockwise me-1"></i>Reset
+          </button>
+          <button type="submit" class="btn btn-primary btn-sm px-4">
+            <i class="bi bi-save me-1"></i>Simpan Surat Pindah
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Tabel Daftar Surat Pindah -->
+  <div class="card shadow-sm border-0">
+    <div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <h5 class="mb-0 fw-bold text-navy"><i class="bi bi-table me-2"></i>Daftar Pengajuan Surat Pindah</h5>
+      <div class="d-flex gap-2">
+        <button type="button" class="btn btn-outline-success btn-sm" onclick="openExportPindahModal()">
+          <i class="bi bi-file-earmark-excel me-1"></i>Export Excel (.xlsx)
+        </button>
+        <button type="button" class="btn btn-outline-primary btn-sm" onclick="loadDataPengajuanPindah()">
+          <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+        </button>
+      </div>
+    </div>
+    <div class="card-body">
+      <!-- BAR FILTER DAFTAR PENGAJUAN SURAT PINDAH -->
+<div class="row g-2 align-items-center mb-3">
+  <!-- 1. Cari No KK / Nama Kepala Keluarga -->
+  <div class="col-12 col-md-6 col-lg-3">
+    <input type="text" id="pndSearchInput" class="form-control form-control-sm"
+           placeholder="Cari No KK / Nama Kepala Keluarga..."
+           onkeyup="if(event.key==='Enter') applyPindahFilters()">
+  </div>
+
+  <!-- 2. Filter Kecamatan Asal / Tujuan -->
+  <div class="col-12 col-md-6 col-lg-3">
+    <input type="text" id="pndFilterKecamatan" class="form-control form-control-sm text-uppercase"
+           placeholder="FILTER KECAMATAN ASAL/TUJUAN..."
+           onkeyup="if(event.key==='Enter') applyPindahFilters()">
+  </div>
+
+  <!-- 3. Filter Jenis Kepindahan -->
+  <div class="col-6 col-md-4 col-lg-2">
+    <select id="pndFilterJenis" class="form-select form-select-sm" onchange="applyPindahFilters()">
+      <option value="">Semua Jenis</option>
+      <option value="PINDAH DATANG">PINDAH DATANG</option>
+      <option value="PINDAH KELUAR">PINDAH KELUAR</option>
+    </select>
+  </div>
+
+  <!-- 4. Urutkan Tanggal -->
+  <div class="col-6 col-md-4 col-lg-2">
+    <select id="pndSortTanggal" class="form-select form-select-sm" onchange="applyPindahFilters()">
+      <option value="DESC">Urutkan: Terbaru</option>
+      <option value="ASC">Urutkan: Terlama</option>
+    </select>
+  </div>
+
+  <!-- 5. Tombol Cari & Reset -->
+  <div class="col-12 col-md-4 col-lg-2">
+    <div class="d-flex gap-1">
+      <button type="button" class="btn btn-primary btn-sm flex-fill"
+              title="Terapkan Filter" onclick="applyPindahFilters()">
+        <i class="bi bi-search"></i>
+      </button>
+      <button type="button" class="btn btn-outline-secondary btn-sm flex-fill"
+              title="Reset Filter" onclick="resetPindahFilters()">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+  </div>
+</div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle small">
+          <thead class="table-light text-nowrap">
+            <tr>
+              <th>ID DATA</th>
+              <th>KEPALA KELUARGA</th>
+              <th>NO KK</th>
+              <th>NO HP PELAPOR</th>
+              <th>TGL PENGAJUAN</th>
+              <th>JENIS KEPINDAHAN</th>
+              <th>ASAL &rarr; TUJUAN</th>
+              <th>OPERATOR</th>
+              <th class="text-center">AKSI</th>
+            </tr>
+          </thead>
+          <tbody id="pndTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="d-flex flex-wrap justify-content-between align-items-center mt-3 gap-2">
+        <div class="d-flex align-items-center gap-2 small">
+          <span>Tampilkan:</span>
+          <select class="form-select form-select-sm" style="width: auto;" onchange="changePindahPageSize(this.value)">
+            <option value="10" selected>10</option>
+            <option value="25">25</option>
+            <option value="50">50</option>
+          </select>
+          <span id="pndPaginationInfo" class="text-muted">Menampilkan 0 data</span>
+        </div>
+        <div id="pndPaginationNav" class="btn-group btn-group-sm" role="group"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ================= SECTION PENGAJUAN AKTE KEMATIAN ================= -->
+<div id="adminSectionAkteKematian" class="d-none">
+
+  <!-- FORM INPUT PENGAJUAN AKTE KEMATIAN -->
+  <div class="card p-4 shadow-sm border-0 mb-4">
+    <div class="d-flex align-items-center mb-3">
+      <h5 class="fw-bold text-dark mb-0">
+        <i class="bi bi-file-earmark-medical me-2"></i>Form Pengajuan Akte Kematian
+      </h5>
+    </div>
+
+    <form id="formAkteKematian" onsubmit="event.preventDefault(); handleSimpanKematian();">
+      <div class="row g-3">
+        <!-- Data Dokumen & Keluarga -->
+        <div class="col-md-3">
+          <label class="form-label small fw-bold" for="kmTglPengajuan">TANGGAL PENGAJUAN *</label>
+          <input type="date" id="kmTglPengajuan" class="form-control" required>
+        </div>
+        <div class="col-md-5">
+          <label class="form-label small fw-bold" for="kmNamaKepala">NAMA KEPALA KELUARGA *</label>
+          <input type="text" id="kmNamaKepala" class="form-control text-uppercase" placeholder="NAMA KEPALA KELUARGA" required>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small fw-bold" for="kmNoKk">NO. KARTU KELUARGA (KK) *</label>
+          <input type="text" id="kmNoKk" class="form-control font-monospace" maxlength="16" inputmode="numeric" placeholder="16 Digit No KK" required oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label small fw-bold" for="kmKelurahan">KELURAHAN *</label>
+          <select id="kmKelurahan" class="form-select" required>
+            <option value="">-- Pilih Kelurahan --</option>
+            <option value="BALOI INDAH">BALOI INDAH</option>
+            <option value="BATU SELICIN">BATU SELICIN</option>
+            <option value="TANJUNG UMA">TANJUNG UMA</option>
+            <option value="LUBUKBAJA KOTA">LUBUKBAJA KOTA</option>
+            <option value="KAMPUNG PELITA">KAMPUNG PELITA</option>
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small fw-bold" for="kmKewarganegaraan">KEWARGANEGARAAN *</label>
+          <select id="kmKewarganegaraan" class="form-select" required>
+            <option value="WNI">WNI</option>
+            <option value="WNA">WNA</option>
+          </select>
+        </div>
+        <!-- Data Jenazah / Almarhum -->
+        <div class="col-12 mt-3 pt-2 border-top">
+          <h6 class="fw-bold text-primary mb-2"><i class="bi bi-person-x me-1"></i>Data Almarhum / Jenazah</h6>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small fw-bold" for="kmNikMeninggal">NIK MENINGGAL (16 DIGIT) *</label>
+          <input type="text" id="kmNikMeninggal" class="form-control font-monospace" maxlength="16" inputmode="numeric" placeholder="16 Digit NIK" required oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+        </div>
+        <div class="col-md-5">
+          <label class="form-label small fw-bold" for="kmNamaMeninggal">NAMA LENGKAP MENINGGAL *</label>
+          <input type="text" id="kmNamaMeninggal" class="form-control text-uppercase" placeholder="NAMA LENGKAP" required>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small fw-bold" for="kmTglKematian">TGL KEMATIAN *</label>
+          <input type="date" id="kmTglKematian" class="form-control" required>
+        </div>
+
+        <div class="col-md-3">
+          <label class="form-label small fw-bold" for="kmPklKematian">PKL KEMATIAN (WAKTU) *</label>
+          <input type="time" id="kmPklKematian" class="form-control" required>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small fw-bold" for="kmTempatKematian">TEMPAT KEMATIAN *</label>
+          <input type="text" id="kmTempatKematian" class="form-control text-uppercase" placeholder="CONTOH KOTA BATAM" required>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small fw-bold" for="kmSebabKematian">SEBAB KEMATIAN *</label>
+          <select id="kmSebabKematian" class="form-select" required>
+            <option value="SAKIT BIASA/TUA">SAKIT BIASA/TUA</option>
+            <option value="PANDEMI /WABAH PENYAKIT">PANDEMI /WABAH PENYAKIT</option>
+            <option value="KECELAKAAN">KECELAKAAN</option>
+            <option value="KRIMINALITAS">KRIMINALITAS</option>
+            <option value="BUNUH DIRI">BUNUH DIRI</option>
+            <option value="LAINNYA">LAINNYA</option>
+          </select>
+        </div>
+         <div class="col-md-3">
+          <label class="form-label small fw-bold" for="kmAnakKe">ANAK KE *</label>
+          <input type="number" id="kmAnakKe" class="form-control" min="1" placeholder="Contoh: 1" required>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small fw-bold" for="kmMenerangkan">YANG MENERANGKAN *</label>
+          <select id="kmMenerangkan" class="form-select" required>
+            <option value="DOKTER">DOKTER</option>
+            <option value="TENAGA/KESEHATAN">TENAGA/KESEHATAN</option>
+            <option value="KEPOLISIAN">KEPOLISIAN</option>
+            <option value="LAINNYA">LAINNYA</option>
+          </select>
+        </div>
+
+        <!-- Data Pelapor -->
+        <div class="col-12 mt-3 pt-2 border-top">
+          <h6 class="fw-bold text-primary mb-2"><i class="bi bi-person-lines-fill me-1"></i>Data Pelapor</h6>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small fw-bold" for="kmNikPelapor">NIK PELAPOR *</label>
+          <input type="text" id="kmNikPelapor" class="form-control font-monospace" maxlength="16" inputmode="numeric" placeholder="16 Digit NIK" required oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small fw-bold" for="kmNamaPelapor">NAMA PELAPOR *</label>
+          <input type="text" id="kmNamaPelapor" class="form-control text-uppercase" placeholder="NAMA LENGKAP PELAPOR" required>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small fw-bold" for="kmHubungan">HUBUNGAN DG YG MENINGGAL *</label>
+          <select id="kmHubungan" class="form-select" required>
+            <option value="AYAH">AYAH</option>
+            <option value="IBU">IBU</option>
+            <option value="SUAMI">SUAMI</option>
+            <option value="ISTRI">ISTRI</option>
+            <option value="ANAK KANDUNG">ANAK KANDUNG</option>
+            <option value="RT/RW SETEMPAT">RT/RW SETEMPAT</option>
+          </select>
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label small fw-bold" for="kmNoHpPelapor">NO. HP / WA PELAPOR *</label>
+          <input type="text" id="kmNoHpPelapor" class="form-control font-monospace" maxlength="15" inputmode="numeric" placeholder="08xxxxxxxxxx" required oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small fw-bold" for="kmEmail">EMAIL PELAPOR (OPSIONAL)</label>
+          <input type="email" id="kmEmail" class="form-control" placeholder="nama@email.com">
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small fw-bold" for="kmRtPelapor">RT PELAPOR *</label>
+          <input type="text" id="kmRtPelapor" class="form-control font-monospace" maxlength="3" inputmode="numeric" placeholder="001" required oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small fw-bold" for="kmRwPelapor">RW PELAPOR *</label>
+          <input type="text" id="kmRwPelapor" class="form-control font-monospace" maxlength="3" inputmode="numeric" placeholder="001" required oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label small fw-bold" for="kmKelurahanPelapor">KELURAHAN PELAPOR *</label>
+          <input type="text" id="kmKelurahanPelapor" class="form-control text-uppercase" placeholder="KELURAHAN" required>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small fw-bold" for="kmKecamatanPelapor">KECAMATAN PELAPOR *</label>
+          <input type="text" id="kmKecamatanPelapor" class="form-control text-uppercase" placeholder="KECAMATAN" required>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small fw-bold" for="kmAlamatPelapor">ALAMAT LENGKAP PELAPOR *</label>
+          <input type="text" id="kmAlamatPelapor" class="form-control text-uppercase" placeholder="ALAMAT LENGKAP" required>
+        </div>
+
+        <!-- Saksi-Saksi & Layanan Tambahan -->
+        <div class="col-12 mt-3 pt-2 border-top">
+          <h6 class="fw-bold text-primary mb-2"><i class="bi bi-people-fill me-1"></i>Data Saksi &amp; Dokumen Ikutan</h6>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small fw-bold" for="kmNikSaksi1">NIK SAKSI 1 *</label>
+          <input type="text" id="kmNikSaksi1" class="form-control font-monospace" maxlength="16" inputmode="numeric" placeholder="NIK Saksi 1" required oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small fw-bold" for="kmNamaSaksi1">NAMA SAKSI 1 *</label>
+          <input type="text" id="kmNamaSaksi1" class="form-control text-uppercase" placeholder="NAMA SAKSI 1" required>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small fw-bold" for="kmNikSaksi2">NIK SAKSI 2 *</label>
+          <input type="text" id="kmNikSaksi2" class="form-control font-monospace" maxlength="16" inputmode="numeric" placeholder="NIK Saksi 2" required oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small fw-bold" for="kmNamaSaksi2">NAMA SAKSI 2 *</label>
+          <input type="text" id="kmNamaSaksi2" class="form-control text-uppercase" placeholder="NAMA SAKSI 2" required>
+        </div>
+
+        <div class="col-md-3">
+          <label class="form-label small fw-bold" for="kmCetakKtp">CETAK KTP PERUBAHAN? *</label>
+          <select id="kmCetakKtp" class="form-select" required>
+            <option value="TIDAK">TIDAK</option>
+            <option value="YA">YA</option>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small fw-bold" for="kmCetakKk">CETAK KK PERUBAHAN? *</label>
+          <select id="kmCetakKk" class="form-select" required>
+            <option value="TIDAK">TIDAK</option>
+            <option value="YA">YA</option>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small fw-bold" for="kmStatus">STATUS AWAL *</label>
+          <select id="kmStatus" class="form-select" required>
+            <option value="MENUNGGU">MENUNGGU</option>
+            <option value="PROSES">PROSES</option>
+            <option value="DITOLAK">DITOLAK</option>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small fw-bold" for="kmKet">KETERANGAN TAMBAHAN</label>
+          <input type="text" id="kmKet" class="form-control text-uppercase" placeholder="KETERANGAN (JIKA ADA)">
+        </div>
+      </div>
+
+      <div class="mt-4">
+        <button type="submit" class="btn btn-primary px-4 fw-semibold">
+          <i class="bi bi-save me-1"></i> Simpan Pengajuan Akte Kematian
+        </button>
+        <button type="button" class="btn btn-outline-secondary px-3 ms-2" onclick="resetFormKematian()">
+          Reset Form
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- TABEL DATA PENGAJUAN AKTE KEMATIAN -->
+  <div class="card p-3 shadow-sm border-0">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+      <div class="d-flex align-items-center">
+        <h5 class="fw-bold text-dark mb-0">
+          <i class="bi bi-table me-2"></i>Daftar Pengajuan Akte Kematian
+        </h5>
+      </div>
+      <div class="d-flex gap-2">
+        <button type="button" class="btn btn-outline-success btn-sm" onclick="openExportKematianModal()">
+          <i class="bi bi-file-earmark-excel me-1"></i> Export Excel (.xlsx)
+        </button>
+        <button type="button" class="btn btn-outline-primary btn-sm" onclick="loadDataKematian()">
+          <i class="bi bi-arrow-clockwise me-1"></i> Refresh
+        </button>
+      </div>
+    </div>
+
+    <!-- FILTER PENCARIAN -->
+    <div class="row g-2 mb-3 align-items-center">
+      <div class="col-lg-3 col-md-6">
+        <input type="text" id="kmSearchInput" class="form-control form-control-sm" placeholder="Cari NIK / Nama Meninggal..." oninput="applyKematianFilters()">
+      </div>
+      <div class="col-lg-2 col-md-3 col-6">
+        <select id="kmFilterStatus" class="form-select form-select-sm" onchange="applyKematianFilters()">
+          <option value="">Semua Status</option>
+          <option value="MENUNGGU">MENUNGGU</option>
+          <option value="PROSES">PROSES</option>
+          <option value="DITOLAK">DITOLAK</option>
+          <option value="SELESAI">SELESAI</option>
+          <option value="SUDAH DIAMBIL">SUDAH DIAMBIL</option>
+        </select>
+      </div>
+      <div class="col-lg-2 col-md-3 col-6">
+        <select id="kmFilterKelurahan" class="form-select form-select-sm" onchange="applyKematianFilters()">
+          <option value="">Semua Kelurahan</option>
+          <option value="BALOI INDAH">BALOI INDAH</option>
+          <option value="BATU SELICIN">BATU SELICIN</option>
+          <option value="TANJUNG UMA">TANJUNG UMA</option>
+          <option value="LUBUKBAJA KOTA">LUBUKBAJA KOTA</option>
+          <option value="KAMPUNG PELITA">KAMPUNG PELITA</option>
+        </select>
+      </div>
+      <div class="col-lg-2 col-md-4 col-6">
+        <input type="date" id="kmFilterStart" class="form-control form-control-sm" title="Tanggal Awal" onchange="applyKematianFilters()">
+      </div>
+      <div class="col-lg-2 col-md-4 col-6">
+        <input type="date" id="kmFilterEnd" class="form-control form-control-sm" title="Tanggal Akhir" onchange="applyKematianFilters()">
+      </div>
+      <div class="col-lg-1 col-md-4 col-12 d-flex gap-1">
+        <button class="btn btn-primary btn-sm flex-fill" type="button" title="Terapkan Filter" onclick="applyKematianFilters()">
+          <i class="bi bi-search"></i>
+        </button>
+        <button class="btn btn-outline-secondary btn-sm flex-fill" type="button" title="Reset Filter" onclick="resetKematianFilters()">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- TABEL RESPONSIF -->
+    <div class="table-responsive">
+      <table class="table table-hover align-middle border small mb-0">
+        <thead class="table-light text-nowrap">
+          <tr>
+            <th>ID DATA</th>
+            <th>NAMA MENINGGAL</th>
+            <th>NIK MENINGGAL</th>
+            <th>TGL KEMATIAN</th>
+            <th>TEMPAT</th>
+            <th>STATUS</th>
+            <th>TGL PENGAJUAN</th>
+            <th>TGL AMBIL</th>
+            <th>OPERATOR</th>
+            <th class="text-center text-nowrap">AKSI</th>
+          </tr>
+        </thead>
+        <tbody id="kmTableBody">
+          <!-- Diisi via renderKematianTable() -->
+        </tbody>
+      </table>
+    </div>
+
+    <!-- PAGINASI -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mt-3 pt-2 border-top gap-2">
+      <div class="d-flex align-items-center gap-2">
+        <span class="text-muted small">Tampilkan:</span>
+        <select id="kmPageSizeSelect" class="form-select form-select-sm" style="width: auto;" onchange="changeKematianPageSize(this.value)">
+          <option value="10" selected>10</option>
+          <option value="25">25</option>
+          <option value="50">50</option>
+          <option value="100">100</option>
+        </select>
+        <span id="kmPaginationInfo" class="text-muted small ms-2">Menampilkan 0 data</span>
+      </div>
+      <div id="kmPaginationNav" class="btn-group btn-group-sm" role="group">
+        <!-- Diisi otomatis oleh JavaScript -->
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ========================================================== -->
+<!-- SECTION: BACKUP & HAPUS DATA (KHUSUS ADMINISTRATOR)        -->
+<!-- ========================================================== -->
+<div id="adminSectionBackupCleanup" class="d-none">
+  <div class="card shadow-sm border-0 mb-4">
+    <div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <div>
+        <h5 class="mb-0 fw-bold text-navy">
+          <i class="bi bi-database-gear me-2 text-danger"></i>Backup &amp; Pembersihan Data (Administrator)
+        </h5>
+        <small class="text-muted">
+          Backup ke Excel (.xlsx) dan hapus data lama berdasarkan <strong>Tanggal Pengajuan</strong> (khusus status <strong>SUDAH DIAMBIL</strong> untuk KTP, KK &amp; Akte Kematian).
+        </small>
+      </div>
+      <span class="badge bg-danger bg-opacity-10 text-danger border border-danger px-3 py-2">
+        <i class="bi bi-shield-lock-fill me-1"></i>Akses Khusus Administrator
+      </span>
+    </div>
+
+    <div class="card-body">
+      <div class="alert alert-warning small d-flex align-items-start gap-2 mb-4">
+        <i class="bi bi-exclamation-triangle-fill fs-5 text-warning"></i>
+        <div>
+          <strong>Prosedur Keamanan Penghapusan Data:</strong>
+          <ol class="mb-0 ps-3 mt-1">
+            <li>Pilih tabel target dan rentang <strong>Tanggal Pengajuan</strong>, lalu klik <strong>Cek Data</strong>.</li>
+            <li>Klik <strong>Backup ke Excel (.xlsx)</strong> terlebih dahulu untuk mengunduh arsip lengkap.</li>
+            <li>Setelah file backup berhasil diunduh, tombol <strong>Hapus Data Permanen</strong> akan terbuka. Data yang dihapus tidak dapat dikembalikan.</li>
+          </ol>
+        </div>
+      </div>
+
+      <!-- Filter Form -->
+      <div class="row g-3 align-items-end">
+        <div class="col-md-3">
+          <label class="form-label small fw-bold" for="bkpTargetSheet">Pilih Tabel Database *</label>
+          <select id="bkpTargetSheet" class="form-select form-select-sm" onchange="resetBackupPreviewState()">
+            <option value="DATA_PENGAJUAN">DATA_PENGAJUAN (Pengajuan KTP)</option>
+            <option value="DATA_KEMATIAN">DATA_KEMATIAN (Akte Kematian)</option>
+            <option value="DATA_KK">DATA_KK (Pengajuan KK)</option>
+            <option value="DATA_PINDAH">DATA_PINDAH (Surat Pindah)</option>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small fw-bold" for="bkpStartDate">Tanggal Pengajuan Awal *</label>
+          <input type="date" id="bkpStartDate" class="form-control form-control-sm" onchange="resetBackupPreviewState()">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small fw-bold" for="bkpEndDate">Tanggal Pengajuan Akhir *</label>
+          <input type="date" id="bkpEndDate" class="form-control form-control-sm" onchange="resetBackupPreviewState()">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small fw-bold" for="bkpStatusFilterDisplay">Filter Status (Otomatis)</label>
+          <input type="text" id="bkpStatusFilterDisplay" class="form-control form-control-sm bg-light fw-bold text-secondary" value="SUDAH DIAMBIL" readonly>
+        </div>
+      </div>
+
+      <!-- Tombol Aksi Bertahap -->
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-4 pt-3 border-top">
+        <div class="d-flex flex-wrap gap-2">
+          <button type="button" class="btn btn-primary btn-sm px-3" onclick="handlePreviewBackupData()">
+            <i class="bi bi-search me-1"></i>1. Cek Data
+          </button>
+          <button type="button" id="btnRunBackupExcel" class="btn btn-success btn-sm px-3" onclick="handleDownloadBackupExcel()" disabled>
+            <i class="bi bi-file-earmark-arrow-down me-1"></i>2. Backup ke Excel (.xlsx)
+          </button>
+          <button type="button" id="btnRunDeleteBackup" class="btn btn-danger btn-sm px-3" onclick="handleDeleteFilteredData()" disabled>
+            <i class="bi bi-trash3 me-1"></i>3. Hapus Data Permanen
+          </button>
+        </div>
+        <div id="bkpStatusIndicator" class="small text-muted">
+          Silakan pilih tabel dan rentang tanggal, lalu klik <strong>Cek Data</strong>.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Card Hasil Pratinjau -->
+  <div id="bkpPreviewCard" class="card shadow-sm border-0 d-none">
+    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+      <h6 class="mb-0 fw-bold text-navy">
+        <i class="bi bi-list-check me-2 text-primary"></i>Pratinjau Data yang Akan Di-backup / Dihapus
+      </h6>
+      <span id="bkpTotalBadge" class="badge bg-primary px-3 py-2">0 Data</span>
+    </div>
+    <div class="card-body">
+      <div class="table-responsive">
+        <table class="table table-sm table-hover align-middle small mb-0">
+          <thead class="table-light">
+            <tr>
+              <th style="width: 6%;" class="text-center">NO</th>
+              <th>ID DATA</th>
+              <th>TGL PENGAJUAN</th>
+              <th>NAMA</th>
+              <th>NIK / NO KK</th>
+              <th>STATUS</th>
+            </tr>
+          </thead>
+          <tbody id="bkpPreviewTableBody"></tbody>
+        </table>
+      </div>
+      <div id="bkpPreviewNote" class="small text-muted mt-2"></div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ========================================================== -->
+<!-- KUMPULAN MODAL DETAIL & EDIT                               -->
+<!-- ========================================================== -->
+
+<!-- 1. MODAL EDIT PROFILE USER (TUNGGAL, TIDAK DUPLIKAT) -->
+<div class="modal fade" id="modalEditUser" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header bg-navy text-white">
+        <h6 class="modal-title fw-bold"><i class="bi bi-person-gear me-2"></i>Edit Pengguna Sistem</h6>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Tutup"></button>
+      </div>
+      <div class="modal-body p-4">
+        <form id="formEditUser" onsubmit="event.preventDefault(); submitEditUser();">
+          <input type="hidden" id="editUserId">
+          <div class="mb-3">
+            <label class="form-label small fw-bold" for="editUserUsername">USERNAME</label>
+            <input type="text" id="editUserUsername" class="form-control bg-light" readonly disabled>
+            <small class="text-muted" style="font-size: 0.75rem;">Username tidak dapat diubah</small>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-bold" for="editUserNama">NAMA LENGKAP *</label>
+            <input type="text" id="editUserNama" class="form-control text-uppercase" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-bold" for="editUserJenis">JENIS USER / ROLE *</label>
+            <select id="editUserJenis" class="form-select" required>
+              <option value="OPERATOR">OPERATOR</option>
+              <option value="ADMINISTRATOR">ADMINISTRATOR</option>
+            </select>
+          </div>
+          <div class="mt-4 d-flex justify-content-end gap-2">
+            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" class="btn btn-primary btn-sm">
+              <i class="bi bi-save me-1"></i> Simpan Perubahan
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 2. MODAL DETAIL SURAT PINDAH -->
+<div class="modal fade" id="modalDetailPindah" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header bg-navy text-white">
+        <h6 class="modal-title fw-bold"><i class="bi bi-info-circle me-2"></i>Detail Pengajuan Surat Pindah</h6>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Tutup"></button>
+      </div>
+      <div class="modal-body p-4" id="detailPindahContent">
+        <!-- Render dinamis lewat JS -->
+      </div>
+      <div class="modal-footer bg-light py-2">
+        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Tutup</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 3. MODAL EDIT SURAT PINDAH (ADMINISTRATOR) -->
+<div class="modal fade" id="modalEditPindah" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+    <form id="formEditPindah" class="modal-content border-0 shadow mb-0" onsubmit="event.preventDefault(); submitEditPindah();">
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title fw-bold"><i class="bi bi-pencil-square me-2"></i>Edit Data Surat Pindah</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Tutup"></button>
+      </div>
+
+      <div class="modal-body p-4">
+        <input type="hidden" id="editPndIdData">
+
+        <h6 class="fw-bold text-primary border-bottom pb-1 mb-3">1. Data Utama</h6>
+        <div class="row g-2 mb-3">
+          <div class="col-md-3">
+            <label class="form-label small fw-bold" for="editPndTglPengajuan">Tgl Pengajuan *</label>
+            <input type="date" id="editPndTglPengajuan" class="form-control form-control-sm" required>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label small fw-bold" for="editPndNamaKepala">Nama Kepala Keluarga *</label>
+            <input type="text" id="editPndNamaKepala" class="form-control form-control-sm text-uppercase" required>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label small fw-bold" for="editPndNoKk">Nomor KK (16 Digit) *</label>
+            <input type="text" id="editPndNoKk" class="form-control form-control-sm font-monospace" maxlength="16" inputmode="numeric" required oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label small fw-bold" for="editPndNoHp">No HP Pelapor *</label>
+            <input type="text" id="editPndNoHp" class="form-control form-control-sm font-monospace" maxlength="15" inputmode="numeric" required oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+          </div>
+        </div>
+
+        <h6 class="fw-bold text-danger border-bottom pb-1 mb-3">2. Alamat Asal</h6>
+        <div class="row g-2 mb-3">
+          <div class="col-md-4">
+            <label class="form-label small fw-bold" for="editPndKecamatanAsal">Kecamatan Asal *</label>
+            <input type="text" id="editPndKecamatanAsal" list="listKecamatanBatam" class="form-control form-control-sm text-uppercase" required>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-bold" for="editPndKelurahanAsal">Kelurahan Asal *</label>
+            <input type="text" id="editPndKelurahanAsal" list="listKelurahanLubukBaja" class="form-control form-control-sm text-uppercase" required>
+          </div>
+          <div class="col-md-2">
+            <label class="form-label small fw-bold" for="editPndRtAsal">RT Asal *</label>
+            <input type="text" id="editPndRtAsal" class="form-control form-control-sm font-monospace" maxlength="3" inputmode="numeric" required oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+          </div>
+          <div class="col-md-2">
+            <label class="form-label small fw-bold" for="editPndRwAsal">RW Asal *</label>
+            <input type="text" id="editPndRwAsal" class="form-control form-control-sm font-monospace" maxlength="3" inputmode="numeric" required oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-bold" for="editPndAlamatAsal">Alamat Asal *</label>
+            <textarea id="editPndAlamatAsal" class="form-control form-control-sm text-uppercase" rows="2" required></textarea>
+          </div>
+        </div>
+
+        <h6 class="fw-bold text-success border-bottom pb-1 mb-3">3. Alamat Tujuan</h6>
+        <div class="row g-2 mb-3">
+          <div class="col-md-4">
+            <label class="form-label small fw-bold" for="editPndKecamatanTujuan">Kecamatan Tujuan *</label>
+           <select id="editPndKecamatanTujuan" class="form-select form-select-sm" required>
+  <option value="">-- Pilih Kecamatan Tujuan --</option>
+  <option value="BATAM KOTA">BATAM KOTA</option>
+  <option value="BATU AJI">BATU AJI</option>
+  <option value="BATU AMPAR">BATU AMPAR</option>
+  <option value="BELAKANG PADANG">BELAKANG PADANG</option>
+  <option value="BENGKONG">BENGKONG</option>
+  <option value="BULANG">BULANG</option>
+  <option value="GALANG">GALANG</option>
+  <option value="LUBUK BAJA">LUBUK BAJA</option>
+  <option value="NONGSA">NONGSA</option>
+  <option value="SAGULUNG">SAGULUNG</option>
+  <option value="SEI BEDUK">SEI BEDUK</option>
+  <option value="SEKUPANG">SEKUPANG</option>
+  <option value="LUAR KOTA BATAM">LUAR KOTA BATAM</option>
+</select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-bold" for="editPndKelurahanTujuan">Kelurahan Tujuan *</label>
+            <input type="text" id="editPndKelurahanTujuan" list="listKelurahanLubukBaja" class="form-control form-control-sm text-uppercase" required>
+          </div>
+          <div class="col-md-2">
+            <label class="form-label small fw-bold" for="editPndRtTujuan">RT Tujuan *</label>
+            <input type="text" id="editPndRtTujuan" class="form-control form-control-sm font-monospace" maxlength="3" inputmode="numeric" required oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+          </div>
+          <div class="col-md-2">
+            <label class="form-label small fw-bold" for="editPndRwTujuan">RW Tujuan *</label>
+            <input type="text" id="editPndRwTujuan" class="form-control form-control-sm font-monospace" maxlength="3" inputmode="numeric" required oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-bold" for="editPndAlamatTujuan">Alamat Tujuan *</label>
+            <textarea id="editPndAlamatTujuan" class="form-control form-control-sm text-uppercase" rows="2" required></textarea>
+          </div>
+        </div>
+
+        <h6 class="fw-bold text-secondary border-bottom pb-1 mb-3">4. Detail &amp; Anggota Pindah</h6>
+        <div class="row g-2 mb-3">
+          <div class="col-md-3">
+            <label class="form-label small fw-bold" for="editPndAlasan">Alasan Pindah *</label>
+            <select id="editPndAlasan" class="form-select form-select-sm" required>
+              <option value="PEKERJAAN">PEKERJAAN</option>
+              <option value="PENDIDIKAN">PENDIDIKAN</option>
+              <option value="KEAMANAN">KEAMANAN</option>
+              <option value="KESEHATAN">KESEHATAN</option>
+              <option value="PERUMAHAN">PERUMAHAN</option>
+              <option value="KELUARGA">KELUARGA</option>
+              <option value="LAINNYA">LAINNYA</option>
+            </select>
+          </div>
+          <div class="col-md-6 mb-3">
+  <label for="editPndJenisKepindahan" class="form-label small fw-bold">JENIS KEPINDAHAN *</label>
+  <select id="editPndJenisKepindahan" class="form-select form-select-sm" required>
+    <option value="PINDAH KELUAR">PINDAH KELUAR</option>
+    <option value="PINDAH DATANG">PINDAH DATANG</option>
+  </select>
+</div>
+          <div class="col-md-3">
+            <label class="form-label small fw-bold" for="editPndJumlahAnggota">Jumlah Anggota *</label>
+            <input type="number" id="editPndJumlahAnggota" class="form-control form-control-sm" min="1" max="15" required oninput="renderDynamicAnggotaInput('editContainerAnggota', this.value)">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label small fw-bold" for="editPndCetakKtp">Cetak KTP</label>
+            <select id="editPndCetakKtp" class="form-select form-select-sm">
+              <option value="TIDAK">TIDAK</option>
+              <option value="YA">YA</option>
+            </select>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label small fw-bold" for="editPndCetakKk">Cetak KK</label>
+            <select id="editPndCetakKk" class="form-select form-select-sm">
+              <option value="TIDAK">TIDAK</option>
+              <option value="YA">YA</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="editContainerAnggota" class="p-3 bg-light border rounded mb-3 d-none">
+          <h6 class="small fw-bold text-navy mb-2">Daftar Anggota Keluarga yang Pindah</h6>
+          <div id="editDynamicAnggotaFields" class="row g-2"></div>
+        </div>
+
+        <div class="mb-2">
+          <label class="form-label small fw-bold" for="editPndKet">Keterangan</label>
+          <input type="text" id="editPndKet" class="form-control form-control-sm text-uppercase">
+        </div>
+      </div>
+
+      <div class="modal-footer bg-light py-2">
+        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
+        <button type="submit" class="btn btn-primary btn-sm px-4">
+          <i class="bi bi-save me-1"></i>Simpan Perubahan
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 4. MODAL EDIT KESELURUHAN DATA KK -->
+<div class="modal fade" id="modalEditAllKK" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header bg-navy text-white">
+        <h6 class="modal-title fw-bold"><i class="bi bi-pencil-square me-2"></i>Edit Keseluruhan Data Pengajuan KK</h6>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Tutup"></button>
+      </div>
+      <div class="modal-body p-4">
+        <form id="formEditAllKK" onsubmit="event.preventDefault(); submitEditAllKK();">
+          <input type="hidden" id="editKKIdData">
+          <div class="row g-3">
+            <div class="col-md-3">
+              <label class="form-label small fw-bold" for="editKkTglPengajuan">TGL PENGAJUAN *</label>
+              <input type="date" id="editKkTglPengajuan" class="form-control" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-bold" for="editKKNoKk">NO. KARTU KELUARGA (KK) *</label>
+              <input type="text" id="editKKNoKk" class="form-control font-monospace" maxlength="16" inputmode="numeric" required oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+            </div>
+            <div class="col-md-5">
+              <label class="form-label small fw-bold" for="editKKNamaKepala">NAMA KEPALA KELUARGA *</label>
+              <input type="text" id="editKKNamaKepala" class="form-control text-uppercase" required>
+            </div>
+
+            <div class="col-md-3">
+              <label class="form-label small fw-bold" for="editKKKelurahan">KELURAHAN *</label>
+              <select id="editKKKelurahan" class="form-select" required>
+                <option value="BALOI INDAH">BALOI INDAH</option>
+                <option value="BATU SELICIN">BATU SELICIN</option>
+                <option value="TANJUNG UMA">TANJUNG UMA</option>
+                <option value="LUBUKBAJA KOTA">LUBUKBAJA KOTA</option>
+                <option value="KAMPUNG PELITA">KAMPUNG PELITA</option>
+              </select>
+            </div>
+            <div class="col-md-2">
+              <label class="form-label small fw-bold" for="editKKRt">RT *</label>
+              <input type="text" id="editKKRt" class="form-control font-monospace" maxlength="3" inputmode="numeric" required oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+            </div>
+            <div class="col-md-2">
+              <label class="form-label small fw-bold" for="editKKRw">RW *</label>
+              <input type="text" id="editKKRw" class="form-control font-monospace" maxlength="3" inputmode="numeric" required oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+            </div>
+            <div class="col-md-5">
+              <label class="form-label small fw-bold" for="editKKAlamat">ALAMAT LENGKAP *</label>
+              <input type="text" id="editKKAlamat" class="form-control text-uppercase" required>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label small fw-bold" for="editKKJnsPengajuan">JENIS PENGAJUAN *</label>
+              <select id="editKKJnsPengajuan" class="form-select" required>
+                <option value="PEMBUATAN KK BARU">PEMBUATAN KK BARU</option>
+                <option value="PENAMBAHAN ANGGOTA KELUARGA">PENAMBAHAN ANGGOTA KELUARGA</option>
+                <option value="PENGURANGAN ANGGOTA KELUARGA">PENGURANGAN ANGGOTA KELUARGA</option>
+                <option value="KK RUSAK / HILANG">KK RUSAK / HILANG</option>
+                <option value="PERUBAHAN ELEMEN DATA">PERUBAHAN ELEMEN DATA</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-bold" for="editKKStatus">STATUS *</label>
+              <select id="editKKStatus" class="form-select" required>
+                <option value="PROSES">PROSES</option>
+                <option value="SELESAI">SELESAI</option>
+                <option value="SUDAH DIAMBIL">SUDAH DIAMBIL</option>
+              </select>
+            </div>
+          </div>
+          <div class="mt-4 d-flex justify-content-end gap-2">
+            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" class="btn btn-primary btn-sm">
+              <i class="bi bi-save me-1"></i> Simpan Perubahan
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 5. MODAL DETAIL DATA PENGAJUAN KK -->
+<div class="modal fade" id="modalDetailKK" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header bg-navy text-white">
+        <h6 class="modal-title fw-bold">
+          <i class="bi bi-file-earmark-person me-2"></i>Detail Pengajuan Kartu Keluarga
+        </h6>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Tutup"></button>
+      </div>
+      <div class="modal-body p-4" id="detailKKContent">
+        <!-- Konten detail diisi via JavaScript -->
+      </div>
+      <div class="modal-footer bg-light py-2">
+        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Tutup</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 6. MODAL DETAIL AKTE KEMATIAN -->
+<div class="modal fade" id="modalDetailKematian" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header bg-navy text-white">
+        <h6 class="modal-title fw-bold">
+          <i class="bi bi-file-earmark-person me-2"></i>Detail Pengajuan Akte Kematian
+        </h6>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Tutup"></button>
+      </div>
+      <div class="modal-body p-4" id="detailKematianContent"></div>
+      <div class="modal-footer bg-light py-2">
+        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Tutup</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 7. MODAL KOREKSI LENGKAP AKTE KEMATIAN (ADMINISTRATOR) -->
+<div class="modal fade" id="modalEditAllKematian" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header bg-navy text-white">
+        <h6 class="modal-title fw-bold">
+          <i class="bi bi-pencil-square me-2"></i>Koreksi Data Pengajuan Kematian (Administrator)
+        </h6>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Tutup"></button>
+      </div>
+      <div class="modal-body p-4">
+        <form id="formEditAllKematian" onsubmit="event.preventDefault(); submitEditAllKematian();">
+          <input type="hidden" id="editAllKmIdData">
+
+          <!-- GROUP 1: DOKUMEN & KELUARGA -->
+          <div class="border-bottom pb-2 mb-3">
+            <span class="badge bg-secondary me-2">1</span>
+            <strong class="text-navy">Data Dokumen &amp; Kepala Keluarga</strong>
+          </div>
+          <div class="row g-3 mb-3">
+            <div class="col-md-3">
+              <label class="form-label small fw-bold" for="editAllKmTglPengajuan">TGL PENGAJUAN *</label>
+              <input type="date" id="editAllKmTglPengajuan" class="form-control form-control-sm" required>
+            </div>
+            <div class="col-md-5">
+              <label class="form-label small fw-bold" for="editAllKmNamaKepala">NAMA KEPALA KELUARGA *</label>
+              <input type="text" id="editAllKmNamaKepala" class="form-control form-control-sm text-uppercase" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-bold" for="editAllKmNoKk">NO. KARTU KELUARGA (KK) *</label>
+              <input type="text" id="editAllKmNoKk" class="form-control form-control-sm font-monospace" maxlength="16" inputmode="numeric" required oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-bold" for="editAllKmKelurahan">KELURAHAN *</label>
+              <select id="editAllKmKelurahan" class="form-select form-select-sm" required>
+                <option value="BALOI INDAH">BALOI INDAH</option>
+                <option value="BATU SELICIN">BATU SELICIN</option>
+                <option value="TANJUNG UMA">TANJUNG UMA</option>
+                <option value="LUBUKBAJA KOTA">LUBUKBAJA KOTA</option>
+                <option value="KAMPUNG PELITA">KAMPUNG PELITA</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-bold" for="editAllKmKewarganegaraan">KEWARGANEGARAAN *</label>
+              <select id="editAllKmKewarganegaraan" class="form-select form-select-sm" required>
+                <option value="WNI">WNI</option>
+                <option value="WNA">WNA</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-bold" for="editAllKmAnakKe">ANAK KE *</label>
+              <input type="number" id="editAllKmAnakKe" class="form-control form-control-sm" min="1" required>
+            </div>
+          </div>
+
+          <!-- GROUP 2: DATA ALMARHUM / JENAZAH -->
+          <div class="border-bottom pb-2 mb-3 mt-4">
+            <span class="badge bg-secondary me-2">2</span>
+            <strong class="text-navy">Data Almarhum / Jenazah</strong>
+          </div>
+          <div class="row g-3 mb-3">
+            <div class="col-md-4">
+              <label class="form-label small fw-bold" for="editAllKmNikMeninggal">NIK MENINGGAL *</label>
+              <input type="text" id="editAllKmNikMeninggal" class="form-control form-control-sm font-monospace" maxlength="16" inputmode="numeric" required oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+            </div>
+            <div class="col-md-5">
+              <label class="form-label small fw-bold" for="editAllKmNamaMeninggal">NAMA LENGKAP MENINGGAL *</label>
+              <input type="text" id="editAllKmNamaMeninggal" class="form-control form-control-sm text-uppercase" required>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label small fw-bold" for="editAllKmTglKematian">TGL KEMATIAN *</label>
+              <input type="date" id="editAllKmTglKematian" class="form-control form-control-sm" required>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label small fw-bold" for="editAllKmPklKematian">PKL (WAKTU) KEMATIAN *</label>
+              <input type="time" id="editAllKmPklKematian" class="form-control form-control-sm" required>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label small fw-bold" for="editAllKmTempat">TEMPAT KEMATIAN *</label>
+              <input type="text" id="editAllKmTempat" class="form-control form-control-sm text-uppercase" required>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label small fw-bold" for="editAllKmSebabKematian">SEBAB KEMATIAN *</label>
+              <select id="editAllKmSebabKematian" class="form-select form-select-sm" required>
+                <option value="SAKIT BIASA/TUA">SAKIT BIASA/TUA</option>
+                <option value="PANDEMI /WABAH PENYAKIT">PANDEMI /WABAH PENYAKIT</option>
+                <option value="KECELAKAAN">KECELAKAAN</option>
+                <option value="KRIMINALITAS">KRIMINALITAS</option>
+                <option value="BUNUH DIRI">BUNUH DIRI</option>
+                <option value="LAINNYA">LAINNYA</option>
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label small fw-bold" for="editAllKmMenerangkan">MENERANGKAN *</label>
+              <select id="editAllKmMenerangkan" class="form-select form-select-sm" required>
+                <option value="DOKTER">DOKTER</option>
+                <option value="TENAGA/KESEHATAN">TENAGA/KESEHATAN</option>
+                <option value="KEPOLISIAN">KEPOLISIAN</option>
+                <option value="LAINNYA">LAINNYA</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- GROUP 3: DATA PELAPOR -->
+          <div class="border-bottom pb-2 mb-3 mt-4">
+            <span class="badge bg-secondary me-2">3</span>
+            <strong class="text-navy">Data Pelapor &amp; Domisili</strong>
+          </div>
+          <div class="row g-3 mb-3">
+            <div class="col-md-4">
+              <label class="form-label small fw-bold" for="editAllKmNikPelapor">NIK PELAPOR *</label>
+              <input type="text" id="editAllKmNikPelapor" class="form-control form-control-sm font-monospace" maxlength="16" inputmode="numeric" required oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-bold" for="editAllKmNamaPelapor">NAMA PELAPOR *</label>
+              <input type="text" id="editAllKmNamaPelapor" class="form-control form-control-sm text-uppercase" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-bold" for="editAllKmHubungan">HUBUNGAN DENGAN MENINGGAL *</label>
+              <select id="editAllKmHubungan" class="form-select form-select-sm" required>
+                <option value="AYAH">AYAH</option>
+                <option value="IBU">IBU</option>
+                <option value="SUAMI">SUAMI</option>
+                <option value="ISTRI">ISTRI</option>
+                <option value="ANAK KANDUNG">ANAK KANDUNG</option>
+                <option value="RT/RW SETEMPAT">RT/RW SETEMPAT</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-bold" for="editAllKmNoHpPelapor">NO HP PELAPOR *</label>
+              <input type="text" id="editAllKmNoHpPelapor" class="form-control form-control-sm font-monospace" maxlength="15" inputmode="numeric" required oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-bold" for="editAllKmEmail">EMAIL PELAPOR</label>
+              <input type="email" id="editAllKmEmail" class="form-control form-control-sm">
+            </div>
+            <div class="col-md-2">
+              <label class="form-label small fw-bold" for="editAllKmRt">RT *</label>
+              <input type="text" id="editAllKmRt" class="form-control form-control-sm font-monospace" maxlength="3" inputmode="numeric" required oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+            </div>
+            <div class="col-md-2">
+              <label class="form-label small fw-bold" for="editAllKmRw">RW *</label>
+              <input type="text" id="editAllKmRw" class="form-control form-control-sm font-monospace" maxlength="3" inputmode="numeric" required oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-bold" for="editAllKmKelurahanPelapor">KELURAHAN PELAPOR *</label>
+              <input type="text" id="editAllKmKelurahanPelapor" class="form-control form-control-sm text-uppercase" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-bold" for="editAllKmKecamatanPelapor">KECAMATAN PELAPOR *</label>
+              <input type="text" id="editAllKmKecamatanPelapor" class="form-control form-control-sm text-uppercase" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-bold" for="editAllKmAlamatPelapor">ALAMAT LENGKAP PELAPOR *</label>
+              <input type="text" id="editAllKmAlamatPelapor" class="form-control form-control-sm text-uppercase" required>
+            </div>
+          </div>
+
+          <!-- GROUP 4: SAKSI, CETAK, STATUS & CATATAN -->
+          <div class="border-bottom pb-2 mb-3 mt-4">
+            <span class="badge bg-secondary me-2">4</span>
+            <strong class="text-navy">Data Saksi, Cetak Dokumen &amp; Keterangan</strong>
+          </div>
+          <div class="row g-3 mb-3">
+            <div class="col-md-3">
+              <label class="form-label small fw-bold" for="editAllKmNikSaksi1">NIK SAKSI 1 *</label>
+              <input type="text" id="editAllKmNikSaksi1" class="form-control form-control-sm font-monospace" maxlength="16" inputmode="numeric" required oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label small fw-bold" for="editAllKmNamaSaksi1">NAMA SAKSI 1 *</label>
+              <input type="text" id="editAllKmNamaSaksi1" class="form-control form-control-sm text-uppercase" required>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label small fw-bold" for="editAllKmNikSaksi2">NIK SAKSI 2 *</label>
+              <input type="text" id="editAllKmNikSaksi2" class="form-control form-control-sm font-monospace" maxlength="16" inputmode="numeric" required oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label small fw-bold" for="editAllKmNamaSaksi2">NAMA SAKSI 2 *</label>
+              <input type="text" id="editAllKmNamaSaksi2" class="form-control form-control-sm text-uppercase" required>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label small fw-bold" for="editAllKmCetakKtp">CETAK KTP? *</label>
+              <select id="editAllKmCetakKtp" class="form-select form-select-sm" required>
+                <option value="TIDAK">TIDAK</option>
+                <option value="YA">YA</option>
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label small fw-bold" for="editAllKmCetakKk">CETAK KK? *</label>
+              <select id="editAllKmCetakKk" class="form-select form-select-sm" required>
+                <option value="TIDAK">TIDAK</option>
+                <option value="YA">YA</option>
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label small fw-bold" for="editAllKmStatus">STATUS PENGAJUAN *</label>
+              <select id="editAllKmStatus" class="form-select form-select-sm" required>
+                <option value="MENUNGGU">MENUNGGU</option>
+                <option value="PROSES">PROSES</option>
+                <option value="DITOLAK">DITOLAK</option>
+                <option value="SELESAI">SELESAI</option>
+                <option value="SUDAH DIAMBIL">SUDAH DIAMBIL</option>
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label small fw-bold" for="editAllKmTglAmbil">TGL PENGAMBILAN</label>
+              <input type="date" id="editAllKmTglAmbil" class="form-control form-control-sm">
+            </div>
+            <div class="col-12">
+              <label class="form-label small fw-bold" for="editAllKmKet">KETERANGAN / CATATAN TAMBAHAN</label>
+              <textarea id="editAllKmKet" class="form-control form-control-sm text-uppercase" rows="2" placeholder="Catatan tambahan (jika ada)..."></textarea>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+            <button type="button" class="btn btn-secondary btn-sm px-3" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" class="btn btn-primary btn-sm px-4 fw-semibold">
+              <i class="bi bi-save me-1"></i> Simpan Koreksi
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 8. MODAL KOREKSI LENGKAP PENGAJUAN KTP (ADMINISTRATOR) -->
+<div class="modal fade" id="modalEditAllKTP" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header bg-navy text-white">
+        <h6 class="modal-title fw-bold">
+          <i class="bi bi-pencil-square me-2"></i>Koreksi Data Pengajuan KTP (Administrator)
+        </h6>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Tutup"></button>
+      </div>
+      <div class="modal-body p-4">
+        <form id="formEditAllKTP" onsubmit="event.preventDefault(); submitEditAllKTP();">
+          <input type="hidden" id="editAllKtpIdData">
+
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label small fw-bold" for="editAllKtpTglPengajuan">TANGGAL PENGAJUAN *</label>
+              <input type="date" id="editAllKtpTglPengajuan" class="form-control form-control-sm" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-bold" for="editAllKtpNik">NIK (16 DIGIT) *</label>
+              <input type="text" id="editAllKtpNik" class="form-control form-control-sm font-monospace" maxlength="16" inputmode="numeric" required oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-bold" for="editAllKtpNama">NAMA LENGKAP *</label>
+              <input type="text" id="editAllKtpNama" class="form-control form-control-sm text-uppercase" required>
+            </div>
+
+            <div class="col-md-4">
+              <label class="form-label small fw-bold" for="editAllKtpNoKk">NO. KARTU KELUARGA (KK) *</label>
+              <input type="text" id="editAllKtpNoKk" class="form-control form-control-sm font-monospace" maxlength="16" inputmode="numeric" required oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-bold" for="editAllKtpNoHp">NO. WHATSAPP / HP *</label>
+              <input type="text" id="editAllKtpNoHp" class="form-control form-control-sm font-monospace" maxlength="15" inputmode="numeric" required oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-bold" for="editAllKtpEmail">EMAIL</label>
+              <input type="email" id="editAllKtpEmail" class="form-control form-control-sm">
+            </div>
+
+            <div class="col-md-4">
+              <label class="form-label small fw-bold" for="editAllKtpKelurahan">KELURAHAN *</label>
+              <select id="editAllKtpKelurahan" class="form-select form-select-sm" required>
+                <option value="BALOI INDAH">BALOI INDAH</option>
+                <option value="BATU SELICIN">BATU SELICIN</option>
+                <option value="TANJUNG UMA">TANJUNG UMA</option>
+                <option value="LUBUKBAJA KOTA">LUBUKBAJA KOTA</option>
+                <option value="KAMPUNG PELITA">KAMPUNG PELITA</option>
+              </select>
+            </div>
+            <div class="col-md-2">
+              <label class="form-label small fw-bold" for="editAllKtpRt">RT *</label>
+              <input type="text" id="editAllKtpRt" class="form-control form-control-sm font-monospace" maxlength="3" inputmode="numeric" required oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+            </div>
+            <div class="col-md-2">
+              <label class="form-label small fw-bold" for="editAllKtpRw">RW *</label>
+              <input type="text" id="editAllKtpRw" class="form-control form-control-sm font-monospace" maxlength="3" inputmode="numeric" required oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-bold" for="editAllKtpJnsPengajuan">JENIS PENGAJUAN *</label>
+              <select id="editAllKtpJnsPengajuan" class="form-select form-select-sm" required>
+                <option value="KTP PEMULA/SPTJM">KTP PEMULA/SPTJM</option>
+                <option value="KTP HILANG">KTP HILANG</option>
+                <option value="KTP RUSAK">KTP RUSAK</option>
+                <option value="PERUBAHAN DATA">PERUBAHAN DATA</option>
+                <option value="PINDAH DATANG">PINDAH DATANG</option>
+              </select>
+            </div>
+
+            <div class="col-12">
+              <label class="form-label small fw-bold" for="editAllKtpAlamat">ALAMAT LENGKAP *</label>
+              <input type="text" id="editAllKtpAlamat" class="form-control form-control-sm text-uppercase" required>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label small fw-bold" for="editAllKtpStatus">STATUS PENGAJUAN *</label>
+              <select id="editAllKtpStatus" class="form-select form-select-sm" required>
+                <option value="MENUNGGU">MENUNGGU</option>
+                <option value="PROSES">PROSES</option>
+                <option value="DITOLAK">DITOLAK</option>
+                <option value="SELESAI">SELESAI</option>
+                <option value="SUDAH DIAMBIL">SUDAH DIAMBIL</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-bold" for="editAllKtpTglAmbil">TANGGAL PENGAMBILAN</label>
+              <input type="date" id="editAllKtpTglAmbil" class="form-control form-control-sm">
+            </div>
+            <div class="col-12">
+              <label class="form-label small fw-bold" for="editAllKtpKet">KETERANGAN / CATATAN</label>
+              <textarea id="editAllKtpKet" class="form-control form-control-sm text-uppercase" rows="2"></textarea>
+            </div>
+            <div id="editAllKtpBlangkoWrapper" class="col-md-4 mb-2 d-none">
+  <label for="editAllKtpJumlahBlangko" class="form-label small fw-bold">JUMLAH BLANGKO *</label>
+  <input type="number" id="editAllKtpJumlahBlangko" class="form-control form-control-sm" min="1" value="1" oninput="toggleEditAllKtpCatatanField()" onchange="toggleEditAllKtpCatatanField()">
+</div>
+<div id="editAllKtpCatatanWrapper" class="col-md-8 mb-2 d-none">
+  <label for="editAllKtpCatatan" class="form-label small fw-bold text-danger">CATATAN (BLANGKO &gt; 1) *</label>
+  <input type="text" id="editAllKtpCatatan" class="form-control form-control-sm text-uppercase" placeholder="Alasan pemakaian lebih dari 1 blangko">
+</div>
+          </div>
+
+          <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+            <button type="button" class="btn btn-secondary btn-sm px-3" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" class="btn btn-primary btn-sm px-4 fw-semibold">
+              <i class="bi bi-save me-1"></i> Simpan Koreksi KTP
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL KELOLA STOK BLANGKO KTP-EL -->
+<div class="modal fade" id="modalStokBlangko" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content border-0 shadow rounded-4">
+      <div class="modal-header bg-primary text-white">
+        <h6 class="modal-title fw-bold">
+          <i class="bi bi-box-seam me-2"></i>Kelola Stok Blangko KTP-el
+        </h6>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Tutup"></button>
+      </div>
+
+      <div class="modal-body p-3 p-md-4">
+        <form id="formInputBlangko" onsubmit="submitBlangkoMasuk(event)" class="p-3 rounded-3 bg-light border mb-4">
+          <h6 class="fw-bold text-navy mb-3 small text-uppercase">Tambah Blangko Masuk</h6>
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label small fw-bold mb-1">Tanggal *</label>
+              <input type="date" id="inputBlangkoTanggal" class="form-control form-control-sm" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-bold mb-1">Jumlah Blangko Masuk *</label>
+              <input type="number" id="inputBlangkoJumlah" class="form-control form-control-sm" min="1" placeholder="Contoh: 500" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-bold mb-1">Keterangan *</label>
+              <input type="text" id="inputBlangkoKeterangan" class="form-control form-control-sm" placeholder="Contoh: Dropping Disdukcapil" required>
+            </div>
+          </div>
+          <div class="text-end mt-3">
+            <button type="submit" id="btnSimpanBlangko" class="btn btn-sm btn-primary px-4">
+              <i class="bi bi-save me-1"></i> Simpan Blangko Masuk
+            </button>
+          </div>
+        </form>
+
+        <h6 class="fw-bold text-navy mb-2 small text-uppercase">Riwayat Pemasukan Stok (50 Terakhir)</h6>
+        <div class="table-responsive">
+          <table class="table table-sm table-bordered table-hover align-middle mb-0 small">
+            <thead class="table-light">
+              <tr>
+                <th>Tanggal</th>
+                <th class="text-center">Jumlah</th>
+                <th>Keterangan</th>
+                <th>Operator</th>
+                <th class="text-center" style="width: 70px;">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyRiwayatBlangko">
+              <tr><td colspan="5" class="text-center text-muted py-3">Belum ada riwayat stok.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="modal-footer bg-light py-2">
+        <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Tutup</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="adminSectionDataPengajuan" class="admin-section d-none">
+  <div class="card p-3 mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+      <h4 class="fw-bold text-navy mb-0"><i class="bi bi-table me-2"></i>Data Pengajuan KTP</h4>
+      <div class="d-flex gap-2">
+        <button type="button" class="btn btn-danger btn-sm fw-semibold" onclick="openModalLaporanKtpPdf()">
+  <i class="bi bi-file-earmark-pdf-fill me-1"></i> Laporan PDF
+</button>
+        <button class="btn btn-outline-success btn-sm" onclick="openExportModal()">
+          <i class="bi bi-file-earmark-excel me-1"></i> Export Excel (.xlsx)
+        </button>
+        <button class="btn btn-outline-primary btn-sm" onclick="loadAllPengajuanData()">
+          <i class="bi bi-arrow-clockwise me-1"></i> Refresh Data
+        </button>
+      </div>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="row g-2 p-3 bg-light rounded border mb-3">
+      <div class="col-md-3">
+        <input type="text" id="adminSearchInput" class="form-control form-control-sm" placeholder="Cari NIK atau Nama...">
+      </div>
+      <div class="col-md-2">
+        <select id="adminFilterStatus" class="form-select form-select-sm">
+          <option value="">Semua Status</option>
+          <option value="MENUNGGU">MENUNGGU</option>
+          <option value="PROSES">PROSES</option>
+          <option value="DITOLAK">DITOLAK</option>
+          <option value="SELESAI">SELESAI</option>
+          <option value="SUDAH DI AMBIL">SUDAH DI AMBIL</option>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <select id="adminFilterKelurahan" class="form-select form-select-sm">
+          <option value="">Semua Kelurahan</option>
+          <option value="BALOI INDAH">BALOI INDAH</option>
+          <option value="BATU SELICIN">BATU SELICIN</option>
+          <option value="TANJUNG UMA">TANJUNG UMA</option>
+          <option value="LUBUKBAJA KOTA">LUBUKBAJA KOTA</option>
+          <option value="KAMPUNG PELITA">KAMPUNG PELITA</option>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <input type="date" id="adminFilterStart" class="form-control form-control-sm" title="Tanggal Awal">
+      </div>
+      <div class="col-md-2">
+        <input type="date" id="adminFilterEnd" class="form-control form-control-sm" title="Tanggal Akhir">
+      </div>
+      <div class="col-md-1 d-flex gap-1">
+        <button class="btn btn-primary btn-sm w-100" onclick="applyAdminFilters()"><i class="bi bi-filter"></i></button>
+        <button class="btn btn-outline-secondary btn-sm" onclick="resetAdminFilters()"><i class="bi bi-x-lg"></i></button>
+      </div>
+    </div>
+
+    <!-- Tabel Data KTP dengan Sortable Header -->
+    <div class="table-responsive">
+      <table class="table table-bordered table-hover align-middle table-sm" style="font-size: 0.85rem;">
+        <thead class="table-primary text-nowrap user-select-none">
+          <tr>
+            <th>ID DATA</th>
+            <th>NAMA</th>
+            <th>NIK</th>
+            <th style="cursor: pointer;" onclick="sortData('noKk')">
+              NO KK <i class="bi bi-arrow-down-up small" id="sortIcon_noKk"></i>
+            </th>
+            <th>KELURAHAN</th>
+            <th style="cursor: pointer;" onclick="sortData('jnsPengajuan')">
+              JENIS <i class="bi bi-arrow-down-up small" id="sortIcon_jnsPengajuan"></i>
+            </th>
+            <th>STATUS</th>
+            <th style="cursor: pointer;" onclick="sortData('tglPengajuan')">
+              TGL PENGAJUAN <i class="bi bi-arrow-down-up small" id="sortIcon_tglPengajuan"></i>
+            </th>
+            <th style="cursor: pointer;" onclick="sortData('tglPengambilan')">
+              TGL AMBIL <i class="bi bi-arrow-down-up small" id="sortIcon_tglPengambilan"></i>
+            </th>
+            <th>OPERATOR</th>
+            <th class="text-center" style="min-width: 140px;">AKSI</th>
+          </tr>
+        </thead>
+        <tbody id="adminDataTableBody"></tbody>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mt-3 gap-2">
+      <div class="d-flex align-items-center gap-2">
+        <span class="small text-muted">Tampilkan:</span>
+        <select id="pageSizeSelect" class="form-select form-select-sm" style="width: auto;" onchange="changePageSize(this.value)">
+          <option value="10">10</option>
+          <option value="25">25</option>
+          <option value="50">50</option>
+          <option value="100">100</option>
+        </select>
+        <span class="small text-muted" id="paginationInfo">Menampilkan 0 dari 0 data</span>
+      </div>
+      <nav>
+        <ul class="pagination pagination-sm mb-0" id="paginationNav"></ul>
+      </nav>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL EDIT 1 -->
+<div class="modal fade" id="modalEdit1" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h6 class="modal-title fw-bold">EDIT 1 - Perubahan Status</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="edit1IdData">
+        <label class="form-label small fw-bold">Pilih Status Baru:</label>
+        <select id="edit1Status" class="form-select" onchange="toggleEdit1BlangkoFields()">
+  <option value="PROSES">PROSES</option>
+  <option value="DITOLAK">DITOLAK</option>
+  <option value="SELESAI">SELESAI</option>
+</select>
+<div id="edit1BlangkoWrapper" class="mt-3 p-3 bg-light border rounded d-none">
+  <div class="mb-2">
+    <label for="edit1JumlahBlangko" class="form-label small fw-bold mb-1">JUMLAH BLANGKO TERPAKAI *</label>
+    <input type="number" id="edit1JumlahBlangko" class="form-control form-control-sm" min="1" value="1" oninput="toggleEdit1CatatanField()" onchange="toggleEdit1CatatanField()">
+    <div class="form-text">Jika lebih dari 1 blangko, wajib mengisi alasan di kolom catatan.</div>
+  </div>
+  <div id="edit1CatatanWrapper" class="mt-2 d-none">
+    <label for="edit1Catatan" class="form-label small fw-bold text-danger mb-1">CATATAN (BLANGKO &gt; 1) *</label>
+    <textarea id="edit1Catatan" class="form-control form-control-sm text-uppercase" rows="2" placeholder="Contoh: Salah cetak / blangko rusak / gagal print"></textarea>
+  </div>
+</div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="submitEdit1()">Simpan Perubahan</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= BATAS AKHIR SECTION KONTEN ================= -->
+
+  <!-- ================= MODAL - MODAL ================= -->
+
+  <!-- >>> LETAKKAN MODAL DETAIL KTP DI SINI <<< -->
+  <div class="modal fade" id="modalDetailKTP" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content border-0 shadow">
+        <div class="modal-header bg-navy text-white">
+          <h6 class="modal-title fw-bold">
+            <i class="bi bi-file-earmark-person me-2"></i>Detail Pengajuan KTP
+          </h6>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-4" id="detailKTPContent">
+          <!-- Konten detail diisi otomatis oleh JavaScript -->
+        </div>
+        <div class="modal-footer bg-light py-2">
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Tutup</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL EDIT 1 (modalEdit1) di bawahnya -->
+  <div class="modal fade" id="modalEdit1" tabindex="-1">
+    ...
+  </div>
+
+  <!-- MODAL EDIT 2 (modalEdit2) di bawahnya -->
+  <div class="modal fade" id="modalEdit2" tabindex="-1">
+    ...
+  </div>
+
+<!-- MODAL EDIT 2 -->
+<!-- MODAL EDIT 2 (STATUS, TGL AMBIL, KETERANGAN) -->
+<div class="modal fade" id="modalEdit2" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header bg-navy text-white">
+        <h6 class="modal-title fw-bold">
+          <i class="bi bi-pencil-square me-2"></i>Update Pengambilan KTP (Edit 2)
+        </h6>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body p-4">
+        <form id="formEdit2" onsubmit="return false;">
+          <input type="hidden" id="edit2IdData">
+
+          <div class="mb-3">
+            <label class="form-label small fw-bold">STATUS PENGAJUAN *</label>
+            <select id="edit2Status" class="form-select" required>
+              <option value="SELESAI">SELESAI</option>
+              <option value="SUDAH DIAMBIL">SUDAH DIAMBIL</option>
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small fw-bold">TANGGAL PENGAMBILAN</label>
+            <input type="date" id="edit2TglAmbil" class="form-control">
+            <div class="form-text small">Wajib diisi jika status diubah ke 'SUDAH DIAMBIL'.</div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small fw-bold">KETERANGAN / CATATAN</label>
+            <textarea id="edit2Ket" class="form-control" rows="3" placeholder="Tambahkan catatan jika ada..."></textarea>
+          </div>
+
+          <div class="d-flex justify-content-end gap-2 mt-4">
+            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="submitEdit2()">
+              <i class="bi bi-save me-1"></i> Simpan Perubahan
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL EXPORT EXCEL KTP -->
+<div class="modal fade" id="modalExport" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h6 class="modal-title fw-bold">Export Data KTP ke Excel (.xlsx)</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3">
+          <label class="form-label small fw-bold">Tanggal Awal Pengajuan</label>
+          <input type="date" id="exportStartDate" class="form-control">
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-bold">Tanggal Akhir Pengajuan</label>
+          <input type="date" id="exportEndDate" class="form-control">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
+        <button type="button" class="btn btn-success btn-sm" onclick="submitExportExcel()">Unduh File .xlsx</button>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- ========================================== -->
+<!-- SECTION: GANTI PASSWORD AKUN MANDIRI       -->
+<!-- ========================================== -->
+<div id="adminSectionGantiPassword" class="container-fluid py-2 pb-4 d-none">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+      <h4 class="fw-bold text-dark mb-0">
+        <i class="bi bi-shield-lock-fill me-2 text-primary"></i>Ganti Password
+      </h4>
+      <small class="text-muted">Perbarui password akun Anda secara berkala untuk menjaga keamanan sistem</small>
+    </div>
+  </div>
+
+  <div class="row justify-content-center">
+    <div class="col-lg-6 col-md-8">
+      <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-header bg-white border-bottom py-3 px-4 d-flex justify-content-between align-items-center">
+          <div>
+            <div class="small text-muted">Akun Aktif</div>
+            <div class="fw-bold text-navy" id="gpAccountName">-</div>
+          </div>
+          <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2" id="gpAccountRole">USER</span>
+        </div>
+
+        <div class="card-body p-4">
+          <form id="formGantiPasswordMandiri" onsubmit="submitGantiPassword(event)" autocomplete="off">
+            <!-- Password Lama -->
+            <div class="mb-3">
+              <label for="gpOldPassword" class="form-label small fw-bold text-navy">Password Lama</label>
+              <div class="input-group">
+                <span class="input-group-text bg-light"><i class="bi bi-key text-secondary"></i></span>
+                <input type="password" id="gpOldPassword" class="form-control" placeholder="Masukkan password saat ini" required>
+                <button type="button" class="btn btn-outline-secondary" onclick="toggleGpPassword('gpOldPassword', this)" tabindex="-1" aria-label="Tampilkan password">
+                  <i class="bi bi-eye"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Password Baru -->
+            <div class="mb-3">
+              <label for="gpNewPassword" class="form-label small fw-bold text-navy">Password Baru</label>
+              <div class="input-group">
+                <span class="input-group-text bg-light"><i class="bi bi-lock text-secondary"></i></span>
+                <input type="password" id="gpNewPassword" class="form-control" minlength="8" placeholder="Minimal 8 karakter" oninput="updateGpValidation()" required>
+                <button type="button" class="btn btn-outline-secondary" onclick="toggleGpPassword('gpNewPassword', this)" tabindex="-1" aria-label="Tampilkan password">
+                  <i class="bi bi-eye"></i>
+                </button>
+              </div>
+              <div class="d-flex justify-content-between align-items-center mt-1">
+                <small class="text-muted">Gunakan kombinasi huruf besar, kecil, dan angka.</small>
+                <small id="gpStrengthLabel" class="fw-semibold"></small>
+              </div>
+            </div>
+
+            <!-- Konfirmasi Password Baru -->
+            <div class="mb-4">
+              <label for="gpConfirmPassword" class="form-label small fw-bold text-navy">Konfirmasi Password Baru</label>
+              <div class="input-group">
+                <span class="input-group-text bg-light"><i class="bi bi-lock-fill text-secondary"></i></span>
+                <input type="password" id="gpConfirmPassword" class="form-control" minlength="8" placeholder="Ulangi password baru" oninput="updateGpValidation()" required>
+                <button type="button" class="btn btn-outline-secondary" onclick="toggleGpPassword('gpConfirmPassword', this)" tabindex="-1" aria-label="Tampilkan password">
+                  <i class="bi bi-eye"></i>
+                </button>
+              </div>
+              <small id="gpMatchFeedback" class="d-block mt-1"></small>
+            </div>
+
+            <div class="d-flex justify-content-end gap-2 pt-2 border-top">
+              <button type="button" class="btn btn-light border px-3" onclick="resetFormGantiPassword()">
+                Bersihkan
+              </button>
+              <button type="submit" id="btnSubmitGantiPassword" class="btn btn-primary px-4 fw-semibold">
+                <i class="bi bi-check2-circle me-1"></i> Simpan Password Baru
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

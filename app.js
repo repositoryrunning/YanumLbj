@@ -6856,7 +6856,7 @@
 
   // CARA 1: Tempel ID File Google Drive dari gambar QR Code Bapak di sini
   // (Pastikan akses file di Drive: "Siapa saja yang memiliki link - Pelihat")
-  // Link gambar QR Code dari GitHub Pages (sesuai nama file: qrcode (1).png)
+ // Link gambar QR Code dari GitHub Pages (sesuai nama file: qrcode (1).png)
   var RESI_QR_GITHUB_URL = 'https://repositoryrunning.github.io/YanumLbj/qrcode%20(1).png';
 
   // Link cadangan (fallback) jika gambar gagal dimuat

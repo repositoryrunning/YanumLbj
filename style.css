@@ -227,7 +227,7 @@ body,
   position: fixed;
   inset: -20px;
   z-index: 0;
-  background-image: url('bg-kantor.jpg'), url('https://lh3.googleusercontent.com/d/1-hVOykx-idRsygqA5bBqvdxv1Ri3Vh-Z');
+  background-image: url('bg-kantor.jpg');
   background-size: cover;
   background-position: center center;
   background-repeat: no-repeat;

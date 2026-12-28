@@ -1350,10 +1350,16 @@
                       <input type="text" id="uUsername" class="form-control" placeholder="Username" autocomplete="off" required>
                     </div>
 
-                    <div class="mb-3">
-                      <label class="form-label small fw-bold" for="uPassword">PASSWORD *</label>
-                      <input type="password" id="uPassword" class="form-control" placeholder="Min. 8 karakter" minlength="8" autocomplete="new-password" required>
-                    </div>
+                   <div class="mb-3">
+  <label class="form-label small fw-bold" for="uPassword">PASSWORD *</label>
+  <div class="input-group">
+    <span class="input-group-text bg-light"><i class="bi bi-key text-secondary"></i></span>
+    <input type="password" id="uPassword" class="form-control" placeholder="Min. 8 karakter" minlength="8" maxlength="128" autocomplete="new-password" required>
+    <button type="button" class="btn btn-outline-secondary" onclick="togglePasswordVisibility('uPassword', this)" tabindex="-1" aria-label="Tampilkan atau sembunyikan password" title="Tampilkan / Sembunyikan Password">
+      <i class="bi bi-eye"></i>
+    </button>
+  </div>
+</div>
 
                     <div class="mb-3">
                       <label class="form-label small fw-bold" for="uJenisUser">JENIS USER *</label>

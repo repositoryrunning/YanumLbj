@@ -227,7 +227,7 @@ body,
   position: fixed;
   inset: -20px;
   z-index: 0;
-  background-image: url('bg-kantor.jpg');
+  background-image: url('bg-kantor.jpg'), url('https://lh3.googleusercontent.com/d/1-hVOykx-idRsygqA5bBqvdxv1Ri3Vh-Z');
   background-size: cover;
   background-position: center center;
   background-repeat: no-repeat;
@@ -1347,5 +1347,50 @@ button.yanum-info-item {
 
   #viewPublic .yanum-info-strip {
     font-size: 0.73rem !important;
+  }
+}
+
+/* ==========================================================
+   8. RESPONSIVE MODAL LIVE CHAT OPERATOR (DESKTOP & MOBILE)
+   ========================================================== */
+.yanum-op-chat-content {
+  height: 600px;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.yanum-op-chat-sidebar,
+.yanum-op-chat-main {
+  height: 100%;
+  min-height: 0;
+}
+
+@media (max-width: 767.98px) {
+  #modalOperatorChat .modal-dialog {
+    margin: 0.5rem;
+  }
+
+  .yanum-op-chat-content {
+    height: 86vh;
+    max-height: 86vh;
+  }
+
+  #modalOperatorChat .modal-body > .row {
+    display: flex;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    height: 100%;
+  }
+
+  .yanum-op-chat-sidebar {
+    height: 34% !important;
+    min-height: 140px;
+    border-right: none !important;
+    border-bottom: 1px solid #dee2e6;
+  }
+
+  .yanum-op-chat-main {
+    height: 66% !important;
+    flex: 1 1 auto;
   }
 }

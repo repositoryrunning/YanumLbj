@@ -6868,9 +6868,6 @@ var RESI_QR_GITHUB_URL = 'https://repositoryrunning.github.io/YanumLbj/qrcode%20
   }
   // Preload QR Code agar siap cetak seketika
   (function() {
-
-  // Preload QR Code agar siap cetak seketika
-  (function() {
     try {
       var qrUrls = getResiQrUrls_();
       var imgPreload = new Image();

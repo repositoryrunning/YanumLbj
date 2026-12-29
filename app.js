@@ -2398,31 +2398,30 @@ function renderKKTable() {
       var isSelesai = (stUpper === 'SELESAI');
       var isSudahDiambil = (stUpper === 'SUDAH DIAMBIL' || stUpper === 'SUDAH DI AMBIL');
       var isLocked = (!isSuper && isSudahDiambil);
-      var statusDisabledAttr = isLocked ? 'disabled title="Data sudah diambil, terkunci untuk operator"' : '';
       var canEditKk = isSuper || (canUserEdit('kk') && !isSudahDiambil);
       var hasWaNo = !!formatNomorWaIndonesia_(r.noHp);
 
       var waBtnHtml = isSelesai
         ? `
-          <button class="btn ${hasWaNo ? 'btn-success' : 'btn-outline-success'} btn-sm py-0 px-2 me-1" title="${hasWaNo ? 'Kirim Pesan WA (KK Selesai)' : 'No. WA belum diisi — klik untuk input manual'}" onclick="kirimWaKKSelesai('${escapeHtml(r.idData)}')">
-            <i class="bi bi-whatsapp"></i> WA
-          </button>
+            <button type="button" class="btn btn-outline-success" title="${hasWaNo ? 'Kirim Pesan WA (KK Selesai)' : 'No. WA belum diisi — klik untuk input manual'}" onclick="kirimWaKKSelesai('${escapeHtml(r.idData)}')">
+              <i class="bi bi-whatsapp"></i>
+            </button>
         `
         : '';
 
       var editBtnHtml = canEditKk
         ? `
-          <button class="btn btn-outline-primary btn-sm py-0 px-2 me-1" onclick="openEditAllKKModal('${escapeHtml(r.idData)}')">
-            <i class="bi bi-pencil"></i> Edit
-          </button>
+            <button type="button" class="btn btn-outline-primary" title="${isSuper ? 'Koreksi Admin' : 'Edit Data KK'}" onclick="openEditAllKKModal('${escapeHtml(r.idData)}')">
+              <i class="bi bi-gear"></i>
+            </button>
         `
         : '';
 
       var deleteBtnHtml = isSuper
         ? `
-          <button class="btn btn-outline-danger btn-sm py-0 px-2" title="Hapus Data KK" onclick="confirmDeleteKK('${escapeHtml(r.idData)}')">
-            <i class="bi bi-trash"></i>
-          </button>
+            <button type="button" class="btn btn-outline-danger" title="Hapus Data KK" onclick="confirmDeleteKK('${escapeHtml(r.idData)}')">
+              <i class="bi bi-trash"></i>
+            </button>
         `
         : '';
 
@@ -2439,15 +2438,17 @@ function renderKKTable() {
           <td class="text-nowrap">${renderBadgeStatus(r.status)}</td>
           <td class="text-nowrap">${escapeHtml(r.operator || '-')}</td>
           <td class="text-center text-nowrap">
-            <button class="btn btn-outline-info btn-sm py-0 px-2 me-1" title="Lihat Detail" onclick="openDetailKKModal('${escapeHtml(r.idData)}')">
-              <i class="bi bi-eye"></i> View
-            </button>
-            <button class="btn btn-outline-secondary btn-sm py-0 px-2 me-1" ${statusDisabledAttr} onclick="ubahStatusKKModal('${escapeHtml(r.idData)}', '${escapeHtml(r.status)}')">
-              <i class="bi ${isLocked ? 'bi-lock-fill' : 'bi-arrow-repeat'}"></i> Status
-            </button>
-            ${waBtnHtml}
-            ${editBtnHtml}
-            ${deleteBtnHtml}
+            <div class="btn-group btn-group-sm" role="group">
+              <button type="button" class="btn btn-outline-info" title="Lihat Detail" onclick="openDetailKKModal('${escapeHtml(r.idData)}')">
+                <i class="bi bi-eye"></i>
+              </button>
+              <button type="button" class="btn btn-outline-warning" title="${isLocked ? 'Terkunci: Data sudah DIAMBIL' : 'Ubah Status'}" onclick="ubahStatusKKModal('${escapeHtml(r.idData)}', '${escapeHtml(r.status)}')" ${isLocked ? 'disabled style="opacity: 0.45; cursor: not-allowed;"' : ''}>
+                <i class="bi ${isLocked ? 'bi-lock-fill' : 'bi-pencil-square'}"></i>
+              </button>
+              ${waBtnHtml}
+              ${editBtnHtml}
+              ${deleteBtnHtml}
+            </div>
           </td>
         </tr>
       `;

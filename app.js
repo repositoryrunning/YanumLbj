@@ -2535,8 +2535,7 @@ function buildPesanWaKKSelesai_(item) {
     'Mohon membawa identitas diri (KTP-el / KK lama) saat pengambilan. Seluruh layanan *GRATIS* tanpa pungutan biaya.',
     '',
     'Terima kasih.'
-  ].join('
-');
+  ].join('\n');
 }
 
 function kirimWaKKSelesai(idData, fallbackItem) {

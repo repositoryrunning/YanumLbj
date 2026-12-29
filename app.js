@@ -1078,6 +1078,13 @@ function cekNikAktifDiFrontend_(nikInput) {
   return null;
 }
 
+function resetFormKTP() {
+  var f = document.getElementById('formPengajuanBaru');
+  if (f) f.reset();
+  var tgl = document.getElementById('pTglPengajuan');
+  if (tgl) tgl.value = getTodayWIBString();
+}
+
 function handleSimpanPengajuan(e) {
   if (e) e.preventDefault();
   var form = {
@@ -2221,6 +2228,13 @@ function confirmDeleteUser(idUser) {
 // ==========================================================
 // 9. MODUL PENGAJUAN KARTU KELUARGA (KK)
 // ==========================================================
+function resetFormKK() {
+  var f = document.getElementById('formPengajuanKK');
+  if (f) f.reset();
+  var tgl = document.getElementById('kkTglPengajuan');
+  if (tgl) tgl.value = getTodayWIBString();
+}
+
 function handleSimpanKK(e) {
   if (e) {
     e.preventDefault();

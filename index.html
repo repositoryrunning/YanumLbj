@@ -4,8 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>YANUM Kecamatan Lubuk Baja</title>
- <link rel="icon" type="image/x-icon" href="logo.ico?v=2.3">
-  <link rel="shortcut icon" type="image/x-icon" href="logo.ico?v=2.3">
+  <link rel="icon" type="image/x-icon" href="logo.ico?v=2.5">
+  <link rel="shortcut icon" type="image/x-icon" href="logo.ico?v=2.5">
+
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,7 +21,7 @@
         onerror="this.onerror=null;this.href='https://unpkg.com/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css';">
 
   <!-- Custom CSS Aplikasi (Wajib di bawah Bootstrap) -->
-  <link rel="stylesheet" href="style.css?v=2.3">
+  <link rel="stylesheet" href="style.css?v=2.5">
 </head>
 <body>
   <!-- ========================================== -->
@@ -1208,7 +1209,11 @@
                     <input type="text" id="kkAlamat" class="form-control text-uppercase" required placeholder="ALAMAT RUMAH">
                   </div>
 
-                  <div class="col-md-6">
+                  <div class="col-md-4">
+                    <label class="form-label small fw-bold" for="kkNoHp">NO. WHATSAPP / HP *</label>
+                    <input type="text" id="kkNoHp" class="form-control font-monospace" maxlength="15" inputmode="numeric" required placeholder="Contoh: 08123456789" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+                  </div>
+                  <div class="col-md-4">
                     <label class="form-label small fw-bold" for="kkJnsPengajuan">JENIS PENGAJUAN *</label>
                     <select id="kkJnsPengajuan" class="form-select" required>
                       <option value="">-- Pilih Jenis Pengajuan --</option>
@@ -1219,7 +1224,7 @@
                       <option value="PERUBAHAN ELEMEN DATA">PERUBAHAN ELEMEN DATA</option>
                     </select>
                   </div>
-                  <div class="col-md-6">
+                  <div class="col-md-4">
                     <label class="form-label small fw-bold" for="kkStatus">STATUS AWAL *</label>
                     <select id="kkStatus" class="form-select" required>
                       <option value="PROSES">PROSES</option>
@@ -1256,7 +1261,7 @@
 
               <div class="row g-2 mb-3 align-items-center">
                 <div class="col-lg-3 col-md-6">
-                  <input type="text" id="kkSearchInput" class="form-control form-control-sm" placeholder="Cari No KK / Nama..." oninput="applyKKFilters()">
+                  <input type="text" id="kkSearchInput" class="form-control form-control-sm" placeholder="Cari No KK / Nama / No HP..." oninput="applyKKFilters()">
                 </div>
                 <div class="col-lg-2 col-md-3 col-6">
                   <select id="kkFilterStatus" class="form-select form-select-sm" onchange="applyKKFilters()">
@@ -1300,6 +1305,7 @@
                       <th style="width: 130px;">TGL PENGAJUAN</th>
                       <th style="width: 140px;">NO KK</th>
                       <th>KEPALA KELUARGA</th>
+                      <th style="width: 125px;">NO. WA / HP</th>
                       <th>KELURAHAN</th>
                       <th style="width: 75px;">RT/RW</th>
                       <th>JENIS PENGAJUAN</th>
@@ -1333,11 +1339,11 @@
             <div class="row g-4">
               <div class="col-lg-4">
                 <div class="card p-4 shadow-sm border-0 h-100">
-                 <div class="d-flex align-items-center mb-3">
-  <h5 class="fw-bold text-navy mb-0">
-    <i class="bi bi-person-plus text-primary me-2"></i>Tambah User Baru
-  </h5>
-</div>
+                  <div class="d-flex align-items-center mb-3">
+                    <h5 class="fw-bold text-navy mb-0">
+                      <i class="bi bi-person-plus text-primary me-2"></i>Tambah User Baru
+                    </h5>
+                  </div>
 
                   <form id="formTambahUser" onsubmit="event.preventDefault(); handleTambahUser(event);">
                     <div class="mb-3">
@@ -1350,16 +1356,16 @@
                       <input type="text" id="uUsername" class="form-control" placeholder="Username" autocomplete="off" required>
                     </div>
 
-                   <div class="mb-3">
-  <label class="form-label small fw-bold" for="uPassword">PASSWORD *</label>
-  <div class="input-group">
-    <span class="input-group-text bg-light"><i class="bi bi-key text-secondary"></i></span>
-    <input type="password" id="uPassword" class="form-control" placeholder="Min. 8 karakter" minlength="8" maxlength="128" autocomplete="new-password" required>
-    <button type="button" class="btn btn-outline-secondary" onclick="togglePasswordVisibility('uPassword', this)" tabindex="-1" aria-label="Tampilkan atau sembunyikan password" title="Tampilkan / Sembunyikan Password">
-      <i class="bi bi-eye"></i>
-    </button>
-  </div>
-</div>
+                    <div class="mb-3">
+                      <label class="form-label small fw-bold" for="uPassword">PASSWORD *</label>
+                      <div class="input-group">
+                        <span class="input-group-text bg-light"><i class="bi bi-key text-secondary"></i></span>
+                        <input type="password" id="uPassword" class="form-control" placeholder="Min. 8 karakter" minlength="8" maxlength="128" autocomplete="new-password" required>
+                        <button type="button" class="btn btn-outline-secondary" onclick="togglePasswordVisibility('uPassword', this)" tabindex="-1" aria-label="Tampilkan atau sembunyikan password" title="Tampilkan / Sembunyikan Password">
+                          <i class="bi bi-eye"></i>
+                        </button>
+                      </div>
+                    </div>
 
                     <div class="mb-3">
                       <label class="form-label small fw-bold" for="uJenisUser">JENIS USER *</label>
@@ -1378,11 +1384,11 @@
 
               <div class="col-lg-8">
                 <div class="card p-4 shadow-sm border-0 h-100">
-                 <div class="d-flex align-items-center mb-3">
-  <h5 class="fw-bold text-navy mb-0">
-    <i class="bi bi-people-fill text-primary me-2"></i>Daftar Pengguna Sistem
-  </h5>
-</div>
+                  <div class="d-flex align-items-center mb-3">
+                    <h5 class="fw-bold text-navy mb-0">
+                      <i class="bi bi-people-fill text-primary me-2"></i>Daftar Pengguna Sistem
+                    </h5>
+                  </div>
 
                   <div class="table-responsive">
                     <table class="table table-hover align-middle border-bottom">
@@ -2722,7 +2728,11 @@
                 <input type="text" id="editKKAlamat" class="form-control text-uppercase" required>
               </div>
 
-              <div class="col-md-6">
+              <div class="col-md-4">
+                <label class="form-label small fw-bold" for="editKKNoHp">NO. WHATSAPP / HP</label>
+                <input type="text" id="editKKNoHp" class="form-control font-monospace" maxlength="15" inputmode="numeric" placeholder="Contoh: 08123456789" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+              </div>
+              <div class="col-md-4">
                 <label class="form-label small fw-bold" for="editKKJnsPengajuan">JENIS PENGAJUAN *</label>
                 <select id="editKKJnsPengajuan" class="form-select" required>
                   <option value="PEMBUATAN KK BARU">PEMBUATAN KK BARU</option>
@@ -2732,7 +2742,7 @@
                   <option value="PERUBAHAN ELEMEN DATA">PERUBAHAN ELEMEN DATA</option>
                 </select>
               </div>
-              <div class="col-md-6">
+              <div class="col-md-4">
                 <label class="form-label small fw-bold" for="editKKStatus">STATUS *</label>
                 <select id="editKKStatus" class="form-select" required>
                   <option value="PROSES">PROSES</option>
@@ -3279,7 +3289,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 
-  <script src="api.js?v=2.3"></script>
-  <script src="app.js?v=2.3"></script>
+  <script src="api.js?v=2.5"></script>
+  <script src="app.js?v=2.5"></script>
 </body>
 </html>

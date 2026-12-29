@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>YANUM Kecamatan Lubuk Baja</title>
-  <link rel="icon" type="image/x-icon" href="logo.ico?v=2.7">
-  <link rel="shortcut icon" type="image/x-icon" href="logo.ico?v=2.7">
+  <link rel="icon" type="image/x-icon" href="logo.ico?v=2.8">
+  <link rel="shortcut icon" type="image/x-icon" href="logo.ico?v=2.8">
 
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -21,7 +21,7 @@
         onerror="this.onerror=null;this.href='https://unpkg.com/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css';">
 
   <!-- Custom CSS Aplikasi (Wajib di bawah Bootstrap) -->
-  <link rel="stylesheet" href="style.css?v=2.7">
+  <link rel="stylesheet" href="style.css?v=2.8">
 </head>
 <body>
   <!-- ========================================== -->
@@ -1036,6 +1036,9 @@
                   <button type="submit" class="btn btn-primary px-4 fw-semibold">
                     <i class="bi bi-save me-1"></i> Simpan Pengajuan KTP
                   </button>
+                  <button type="button" class="btn btn-outline-secondary px-3 ms-2" onclick="resetFormKTP()">
+                    <i class="bi bi-arrow-counterclockwise me-1"></i> Reset Form
+                  </button>
                 </div>
               </form>
             </div>
@@ -1237,6 +1240,9 @@
                 <div class="mt-4">
                   <button type="submit" class="btn btn-primary px-4 fw-semibold">
                     <i class="bi bi-save me-1"></i> Simpan Pengajuan KK
+                  </button>
+                  <button type="button" class="btn btn-outline-secondary px-3 ms-2" onclick="resetFormKK()">
+                    <i class="bi bi-arrow-counterclockwise me-1"></i> Reset Form
                   </button>
                 </div>
               </form>
@@ -3289,7 +3295,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 
-  <script src="api.js?v=2.7"></script>
-  <script src="app.js?v=2.7"></script>
+  <script src="api.js?v=2.8"></script>
+  <script src="app.js?v=2.8"></script>
 </body>
 </html>

@@ -2230,6 +2230,7 @@ function handleSimpanKK(e) {
   var tglPengajuanEl = document.getElementById('kkTglPengajuan');
   var noKkEl = document.getElementById('kkNoKk');
   var namaKepalaEl = document.getElementById('kkNamaKepala');
+  var noHpEl = document.getElementById('kkNoHp');
   var kelurahanEl = document.getElementById('kkKelurahan');
   var rtEl = document.getElementById('kkRt');
   var rwEl = document.getElementById('kkRw');
@@ -2241,6 +2242,7 @@ function handleSimpanKK(e) {
     tglPengajuan: tglPengajuanEl ? tglPengajuanEl.value : '',
     noKk: noKkEl ? noKkEl.value.trim() : '',
     namaKepala: namaKepalaEl ? namaKepalaEl.value.trim() : '',
+    noHp: noHpEl ? noHpEl.value.trim() : '',
     kelurahan: kelurahanEl ? kelurahanEl.value : '',
     rt: rtEl ? rtEl.value.trim() : '',
     rw: rwEl ? rwEl.value.trim() : '',
@@ -2261,6 +2263,11 @@ function handleSimpanKK(e) {
 
   if (!form.namaKepala) {
     Swal.fire('Validasi Gagal', 'Nama Kepala Keluarga wajib diisi.', 'warning');
+    return false;
+  }
+
+  if (!form.noHp || !/^\d{8,15}$/.test(form.noHp)) {
+    Swal.fire('Validasi Gagal', 'No. WhatsApp / HP wajib diisi (8–15 digit angka).', 'warning');
     return false;
   }
 
@@ -2331,7 +2338,7 @@ function applyKKFilters() {
   var eDate = (document.getElementById('kkFilterEnd') || {}).value || '';
 
   filteredKKList = allKKList.filter(function(row) {
-    if (kw && row.noKk.toLowerCase().indexOf(kw) === -1 && row.namaKepala.toLowerCase().indexOf(kw) === -1) {
+    if (kw && (row.noKk || '').toLowerCase().indexOf(kw) === -1 && (row.namaKepala || '').toLowerCase().indexOf(kw) === -1 && (row.noHp || '').toLowerCase().indexOf(kw) === -1) {
       return false;
     }
     if (st && row.status !== st) return false;
@@ -2381,7 +2388,7 @@ function renderKKTable() {
   var pageItems = filteredKKList.slice(start, end);
 
   if (pageItems.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="10" class="text-center text-muted py-3">Tidak ada data.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="11" class="text-center text-muted py-3">Tidak ada data.</td></tr>';
   } else {
     var role = (currentUser && currentUser.role) ? currentUser.role.toString().toUpperCase().trim() : '';
     var isSuper = (role === 'ADMINISTRATOR');
@@ -2415,6 +2422,7 @@ function renderKKTable() {
           <td class="text-nowrap">${escapeHtml(r.tglPengajuan || '-')}</td>
           <td class="font-monospace text-nowrap">${escapeHtml(r.noKk)}</td>
           <td class="fw-semibold">${escapeHtml(r.namaKepala)}</td>
+          <td class="font-monospace text-nowrap">${escapeHtml(r.noHp || '-')}</td>
           <td class="text-nowrap">${escapeHtml(r.kelurahan)}</td>
           <td class="text-nowrap">${escapeHtml(r.rt)}/${escapeHtml(r.rw)}</td>
           <td>${escapeHtml(r.jnsPengajuan)}</td>
@@ -2523,6 +2531,7 @@ function openDetailKKModal(idData) {
           <tr><td class="text-muted fw-bold" style="width: 45%;">ID Pengajuan</td><td>: <span class="badge bg-primary font-monospace">${escapeHtml(item.idData)}</span></td></tr>
           <tr><td class="text-muted fw-bold">No. Kartu Keluarga</td><td>: <span class="font-monospace fw-bold">${escapeHtml(item.noKk)}</span></td></tr>
           <tr><td class="text-muted fw-bold">Kepala Keluarga</td><td>: <strong>${escapeHtml(item.namaKepala)}</strong></td></tr>
+          <tr><td class="text-muted fw-bold">No. HP / WA</td><td>: <span class="font-monospace">${escapeHtml(item.noHp || '-')}</span></td></tr>
           <tr><td class="text-muted fw-bold">Kelurahan</td><td>: <span>${escapeHtml(item.kelurahan)}</span></td></tr>
           <tr><td class="text-muted fw-bold">RT / RW</td><td>: <span>${escapeHtml(item.rt)} / ${escapeHtml(item.rw)}</span></td></tr>
         </table>
@@ -2567,6 +2576,8 @@ function openEditAllKKModal(idData) {
   document.getElementById('editKKIdData').value = item.idData;
   document.getElementById('editKKNoKk').value = item.noKk;
   document.getElementById('editKKNamaKepala').value = item.namaKepala;
+  var editNoHpEl = document.getElementById('editKKNoHp');
+  if (editNoHpEl) editNoHpEl.value = (item.noHp || '').replace(/'/g, '');
   document.getElementById('editKKKelurahan').value = item.kelurahan;
   document.getElementById('editKKRt').value = item.rt;
   document.getElementById('editKKRw').value = item.rw;
@@ -2587,6 +2598,7 @@ function submitEditAllKK() {
     tglPengajuan: (document.getElementById('editKkTglPengajuan') || {}).value || '',
     noKk: ((document.getElementById('editKKNoKk') || {}).value || '').trim(),
     namaKepala: ((document.getElementById('editKKNamaKepala') || {}).value || '').trim(),
+    noHp: ((document.getElementById('editKKNoHp') || {}).value || '').trim(),
     kelurahan: (document.getElementById('editKKKelurahan') || {}).value,
     rt: ((document.getElementById('editKKRt') || {}).value || '').trim(),
     rw: ((document.getElementById('editKKRw') || {}).value || '').trim(),
@@ -6884,7 +6896,7 @@ function exportKKInstant(rowsData, startStr, endStr) {
   var fileName = 'DATA_PENGAJUAN_KK_' + labelStart + '_SAMPAI_' + labelEnd;
 
   var headers = [
-    'ID DATA', 'TGL PENGAJUAN', 'NO KK', 'KEPALA KELUARGA',
+    'ID DATA', 'TGL PENGAJUAN', 'NO KK', 'KEPALA KELUARGA', 'NO HP / WA',
     'KELURAHAN', 'RT/RW', 'JENIS PENGAJUAN', 'STATUS', 'OPERATOR'
   ];
 
@@ -6894,6 +6906,7 @@ function exportKKInstant(rowsData, startStr, endStr) {
       r.tglPengajuan || '',
       r.noKk || '',
       r.namaKepala || '',
+      r.noHp || '',
       r.kelurahan || '',
       r.rt ? (r.rt + '/' + (r.rw || '')) : (r.rtRw || ''),
       r.jnsPengajuan || '',

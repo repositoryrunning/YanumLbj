@@ -2395,10 +2395,20 @@ function renderKKTable() {
 
     pageItems.forEach(function(r) {
       var stUpper = (r.status || '').toUpperCase().trim();
+      var isSelesai = (stUpper === 'SELESAI');
       var isSudahDiambil = (stUpper === 'SUDAH DIAMBIL' || stUpper === 'SUDAH DI AMBIL');
       var isLocked = (!isSuper && isSudahDiambil);
       var statusDisabledAttr = isLocked ? 'disabled title="Data sudah diambil, terkunci untuk operator"' : '';
       var canEditKk = isSuper || (canUserEdit('kk') && !isSudahDiambil);
+      var hasWaNo = !!formatNomorWaIndonesia_(r.noHp);
+
+      var waBtnHtml = isSelesai
+        ? `
+          <button class="btn ${hasWaNo ? 'btn-success' : 'btn-outline-success'} btn-sm py-0 px-2 me-1" title="${hasWaNo ? 'Kirim Pesan WA (KK Selesai)' : 'No. WA belum diisi — klik untuk input manual'}" onclick="kirimWaKKSelesai('${escapeHtml(r.idData)}')">
+            <i class="bi bi-whatsapp"></i> WA
+          </button>
+        `
+        : '';
 
       var editBtnHtml = canEditKk
         ? `
@@ -2435,6 +2445,7 @@ function renderKKTable() {
             <button class="btn btn-outline-secondary btn-sm py-0 px-2 me-1" ${statusDisabledAttr} onclick="ubahStatusKKModal('${escapeHtml(r.idData)}', '${escapeHtml(r.status)}')">
               <i class="bi ${isLocked ? 'bi-lock-fill' : 'bi-arrow-repeat'}"></i> Status
             </button>
+            ${waBtnHtml}
             ${editBtnHtml}
             ${deleteBtnHtml}
           </td>
@@ -2478,6 +2489,103 @@ function changeKKPage(p) {
 }
 function changeKKPageSize(size) { kkPageSize = parseInt(size, 10) || 10; currentKKPage = 1; renderKKTable(); }
 
+function formatNomorWaIndonesia_(rawNoHp) {
+  var digits = String(rawNoHp || '').replace(/\D/g, '').trim();
+  if (!digits) return '';
+  if (digits.indexOf('0') === 0) {
+    digits = '62' + digits.substring(1);
+  } else if (digits.indexOf('8') === 0) {
+    digits = '62' + digits;
+  }
+  if (digits.length < 10 || digits.length > 16) return '';
+  return digits;
+}
+
+function maskNoKkWa_(noKk) {
+  var clean = String(noKk || '').replace(/\D/g, '').trim();
+  if (clean.length >= 12) {
+    return clean.substring(0, 4) + '********' + clean.substring(clean.length - 4);
+  }
+  return clean || '-';
+}
+
+function buildPesanWaKKSelesai_(item) {
+  var nama = (item.namaKepala || 'Bapak/Ibu').toString().trim();
+  var idData = (item.idData || '-').toString().trim();
+  var noKkMasked = maskNoKkWa_(item.noKk);
+  var jenis = (item.jnsPengajuan || 'Pengajuan Kartu Keluarga').toString().trim();
+
+  return [
+    'Yth. Bapak/Ibu ' + nama + ',',
+    '',
+    'Kami dari *Loket Pelayanan Umum Kecamatan Lubuk Baja, Kota Batam* menginformasikan bahwa pengajuan Kartu Keluarga (KK) Anda telah *SELESAI* dan siap diambil.',
+    '',
+    '*Rincian Berkas:*',
+    '- ID Pengajuan : ' + idData,
+    '- No. KK : ' + noKkMasked,
+    '- Kepala Keluarga : ' + nama,
+    '- Jenis Pengajuan : ' + jenis,
+    '- Status : SELESAI',
+    '',
+    '*Jadwal Pengambilan:*',
+    'Senin - Jumat, pukul 08.00 - 15.30 WIB',
+    'Loket Pelayanan Umum Kantor Camat Lubuk Baja',
+    '(Jl. Bunga Raya No. 03, Baloi Indah, Lubuk Baja, Kota Batam)',
+    '',
+    'Mohon membawa identitas diri (KTP-el / KK lama) saat pengambilan. Seluruh layanan *GRATIS* tanpa pungutan biaya.',
+    '',
+    'Terima kasih.'
+  ].join('
+');
+}
+
+function kirimWaKKSelesai(idData, fallbackItem) {
+  var item = (allKKList || []).find(function(x) { return x.idData === idData; }) || fallbackItem;
+  if (!item) {
+    Swal.fire('Error', 'Data pengajuan KK tidak ditemukan.', 'error');
+    return;
+  }
+
+  var stUpper = (item.status || '').toString().toUpperCase().trim();
+  if (stUpper !== 'SELESAI') {
+    Swal.fire('Informasi', 'Tombol kirim WA hanya tersedia untuk pengajuan KK yang berstatus SELESAI.', 'info');
+    return;
+  }
+
+  var openWaWithNumber = function(waNumber) {
+    var pesan = buildPesanWaKKSelesai_(item);
+    var url = 'https://wa.me/' + waNumber + '?text=' + encodeURIComponent(pesan);
+    window.open(url, '_blank', 'noopener,noreferrer');
+  };
+
+  var waNumber = formatNomorWaIndonesia_(item.noHp);
+  if (waNumber) {
+    openWaWithNumber(waNumber);
+    return;
+  }
+
+  Swal.fire({
+    title: 'Masukkan Nomor WhatsApp',
+    html: '<div class="small text-muted mb-2">Data KK atas nama <strong>' + escapeHtml(item.namaKepala || '-') + '</strong> belum memiliki nomor WA/HP. Masukkan nomor tujuan di bawah ini:</div>',
+    input: 'tel',
+    inputPlaceholder: 'Contoh: 081234567890',
+    showCancelButton: true,
+    confirmButtonText: '<i class="bi bi-whatsapp me-1"></i> Kirim WA',
+    confirmButtonColor: '#198754',
+    cancelButtonText: 'Batal',
+    inputValidator: function(val) {
+      if (!formatNomorWaIndonesia_(val)) {
+        return 'Masukkan nomor WA/HP yang valid (8–15 digit angka).';
+      }
+    }
+  }).then(function(res) {
+    if (res.isConfirmed && res.value) {
+      var manualNum = formatNomorWaIndonesia_(res.value);
+      if (manualNum) openWaWithNumber(manualNum);
+    }
+  });
+}
+
 function ubahStatusKKModal(idData, currentStatus) {
   Swal.fire({
     title: 'Ubah Status Pengajuan KK',
@@ -2493,13 +2601,32 @@ function ubahStatusKKModal(idData, currentStatus) {
     cancelButtonText: 'Batal'
   }).then(function(result) {
     if (result.isConfirmed && result.value) {
+      var targetStatus = result.value;
+      var existingItem = (allKKList || []).find(function(x) { return x.idData === idData; });
       Swal.showLoading();
       google.script.run
         .withSuccessHandler(function(res) {
           Swal.close();
           if (res && res.success) {
-            Swal.fire('Berhasil', res.message, 'success');
             loadDataPengajuanKK();
+            if (targetStatus === 'SELESAI') {
+              var waItem = Object.assign({}, existingItem || { idData: idData }, { status: 'SELESAI' });
+              Swal.fire({
+                icon: 'success',
+                title: 'Berhasil',
+                text: res.message + ' Kirim notifikasi WhatsApp ke pemohon sekarang?',
+                showCancelButton: true,
+                confirmButtonText: '<i class="bi bi-whatsapp me-1"></i> Kirim Pesan WA',
+                confirmButtonColor: '#198754',
+                cancelButtonText: 'Nanti Saja'
+              }).then(function(act) {
+                if (act.isConfirmed) {
+                  kirimWaKKSelesai(idData, waItem);
+                }
+              });
+            } else {
+              Swal.fire('Berhasil', res.message, 'success');
+            }
           } else {
             if (handleAuthFailureIfExpired_(res)) return;
             Swal.fire('Gagal', (res && res.message) || 'Gagal mengubah status', 'error');
@@ -2509,7 +2636,7 @@ function ubahStatusKKModal(idData, currentStatus) {
           Swal.close();
           Swal.fire('Error Server', err.toString(), 'error');
         })
-        .updateStatusKK(currentToken, idData, result.value);
+        .updateStatusKK(currentToken, idData, targetStatus);
     }
   });
 }
@@ -2523,6 +2650,18 @@ function openDetailKKModal(idData) {
 
   var modalBody = document.getElementById('detailKKContent');
   if (!modalBody) return;
+
+  var isSelesai = (item.status || '').toString().toUpperCase().trim() === 'SELESAI';
+  var waActionHtml = isSelesai
+    ? `
+      <div class="col-12 mt-3 pt-3 border-top d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div class="small text-muted"><i class="bi bi-check-circle-fill text-success me-1"></i>Berkas berstatus <strong>SELESAI</strong> dan siap diberitahukan ke pemohon.</div>
+        <button type="button" class="btn btn-success btn-sm fw-semibold" onclick="kirimWaKKSelesai('${escapeHtml(item.idData)}')">
+          <i class="bi bi-whatsapp me-1"></i> Kirim Info WA (KK Siap Diambil)
+        </button>
+      </div>
+    `
+    : '';
 
   modalBody.innerHTML = `
     <div class="row g-3">
@@ -2550,6 +2689,7 @@ function openDetailKKModal(idData) {
           <div>${escapeHtml(item.alamat || '-')}</div>
         </div>
       </div>
+      ${waActionHtml}
     </div>
   `;
 

@@ -1,11 +1,5382 @@
+
+Gemini
+Percakapan baru
+Koleksi
+Gambar
+Dijadwalkan
+Sesuaikan
+
+Selengkapnya
+Notebook baru
+KTP PROJECT
+Pembuatan API WhatsApp
+Cara Membuat AI Agent
+Pelaporan Sitrab
+Mengatasi Antigravity Error
+Pengertian dan Cara Kerja API
+PROJECT AK-1
+PROJEC APPS JUALANKU
+Penolakan Unduh Video
+Sketsa Beranda Web
+Bantuan LubukBaja Connect
+Biaya Pembuatan Aplikasi Google Apps Script
+Menghubungkan Google Script ke Domain .co.id
+Pembuatan Aplikasi Web Kartu AK1
+Pembuatan Iklan Produk Durasi 10 Detik
+AKTE KEMATIAN PROJECT
+Permintaan Edit Foto Bersih
+Ide Nama Aplikasi Kecamatan Lubuk Baja
+Pembuatan Aplikasi Web Kependudukan
+Edit Latar Pas Foto
+Woman in Lingerie Reclining
+Ubah Foto Jadi Pakaian Adat Jawa
+Permintaan Gambar Tidak Dapat Diproses
+Image Description Mismatch Analysis
+Permintaan Gambar yang Ditolak
+Ubah Foto Jadi Model Kolam Renang
+Foto fashion artistik seorang wanita mengenakan bikini tali putih sederhana, dengan sosok kencang, pinggang mungil, dan kaki panjang yang indah. Berlututlah di pasir dengan nyaman di dekat garis pantai di mana ombak dapat mengelilingi Anda dengan lembut. Jaga postur Anda tegak tetapi santai, letakkan tangan Anda di paha atau pasir untuk keseimbangan. Lihatlah ke samping untuk ekspresi yang jujur, alami, atau senyum ke arah kamera untuk getaran yang menyenangkan. Pose ini memuji sosok, menyoroti pengaturan, dan membuat hal-hal tetap berdasar dan mudah dijangkau. Latar belakang adalah gelombang pirus dan pasir putih yang halus. Pencahayaan yang lembut dan ceria menciptakan suasana editorial yang mewah. Pastikan wajah, gaya rambut, dan warna kulit sesuai dengan foto referensi dengan benar agar akurat.
+Foto fashion artistik seorang wanita mengenakan bikini tali putih sederhana, dengan sosok kencang, pinggang mungil, dan kaki panjang yang indah. Berlututlah di pasir dengan nyaman di dekat garis pantai di mana ombak dapat mengelilingi Anda dengan lembut. Jaga postur Anda tegak tetapi santai, letakkan tangan Anda di paha atau pasir untuk keseimbangan. Lihatlah ke samping untuk ekspresi yang jujur, alami, atau senyum ke arah kamera untuk getaran yang menyenangkan. Pose ini memuji sosok, menyoroti pengaturan, dan membuat hal-hal tetap berdasar dan mudah dijangkau. Latar belakang adalah gelombang pirus dan pasir putih yang halus. Pencahayaan yang lembut dan ceria menciptakan suasana editorial yang mewah. Pastikan wajah, gaya rambut, dan warna kulit sesuai dengan foto referensi dengan benar agar akurat.
+Image Generation Refusal
+Image Comparison and Transformation Inquiry
+edit use tanktop
+Percakapan dengan Gemini
+bagaimana trigger nya
+
+Ada dua fungsi pembersihan harian di database.gs yang perlu dipasangi pemicu (trigger) otomatis di Google Apps Script, yaitu autoCleanupChatHarian dan cleanupOldActivityLogs.   
+database_gs.txt
+
+Daftar Trigger yang Perlu Dibuat
+Nama Fungsi	Tujuan	Jadwal Disarankan
+autoCleanupChatHarian	Menghapus riwayat Live Chat hari sebelumnya di sheet CHAT_MESSAGES	Setiap hari, pukul 00.00 – 01.00
+cleanupOldActivityLogs	Menghapus catatan log hari sebelumnya di sheet ACTIVITY_LOG	
+Setiap hari, pukul 00.00 – 01.00 
+database_gs.txt
+
+(Untuk pembersihan token sesi di Auth.gs, tidak perlu trigger terpisah karena sudah berjalan otomatis saat proses login.)
+
+Langkah Memasang Trigger di Google Apps Script
+Buka proyek Google Apps Script Bapak.
+
+Di bilah menu sebelah kiri, klik ikon Pemicu (Triggers) yang bergambar jam weker.
+
+Klik tombol biru + Tambahkan Pemicu (+ Add Trigger) di pojok kanan bawah.
+
+Isi pengaturan untuk Trigger ke-1 (Live Chat) sebagai berikut:
+
+Pilih fungsi yang akan dijalankan: autoCleanupChatHarian   
+database_gs.txt
+
+Pilih deployment yang akan dijalankan: Head
+
+Pilih sumber acara: Berdasarkan waktu (Time-driven)
+
+Pilih jenis pemicu berdasarkan waktu: Timer harian (Day timer)
+
+Pilih waktu: Tengah malam hingga 01.00 (Midnight to 1am)
+
+Setelan notifikasi kegagalan: Beri tahu saya setiap hari (Notify me daily)
+
+Klik Simpan (Save). Jika muncul jendela permintaan izin (Authorization), klik Tinjau izin → pilih akun Google Bapak → Lanjutan (Advanced) → Buka proyek → Izinkan.
+
+Klik lagi + Tambahkan Pemicu (+ Add Trigger) untuk Trigger ke-2 (Log Aktivitas) dengan pengaturan yang sama, hanya ganti bagian Pilih fungsi yang akan dijalankan menjadi cleanupOldActivityLogs, lalu klik Simpan.   
+database_gs.txt
+
+2 Hal Penting untuk Dicek Setelahnya
+Pastikan zona waktu proyek WIB: Klik ikon Setelan Proyek (Project Settings) bergambar gerigi di menu kiri, pastikan Zona waktu (Time zone) sudah tersetel ke (GMT+07:00) Waktu Indonesia Barat / Jakarta agar trigger benar-benar berjalan tengah malam WIB.
+
+Cek hasil eksekusi besok pagi: Buka menu Eksekusi (Executions) di sisi kiri; jika ada baris bertipe Pemicu waktu (Time-driven) dengan status Selesai (Completed) untuk kedua fungsi tersebut, berarti pembersihan otomatis sudah berjalan lancar.
+
+pemicu / trigger fungsi apa ya ?
+
+Trigger (pemicu) di Google Apps Script adalah penjadwal otomatis—ibarat alarm—yang membuat server Google menjalankan fungsi tertentu secara rutin di latar belakang, tanpa perlu ada admin yang membuka aplikasi atau menekan tombol apa pun.
+
+Di aplikasi YANUM Lubuk Baja ini, fungsi trigger tersebut adalah menjaga agar Google Sheets tidak menumpuk dan tetap ringan dipakai setiap hari:
+
+Membersihkan Live Chat (autoCleanupChatHarian): Setiap tengah malam, riwayat chat hari sebelumnya di sheet CHAT_MESSAGES otomatis dihapus sehingga pagi harinya loket selalu mulai dari antrean chat yang bersih.
+
+Membersihkan Log Aktivitas (cleanupOldActivityLogs): Setiap tengah malam, catatan log hari sebelumnya di sheet ACTIVITY_LOG otomatis dibersihkan agar tidak membengkak hingga ribuan baris dan memperlambat Spreadsheet.
+
+Berjalan saat kantor tutup: Karena dieksekusi pukul 00.00–01.00 WIB, proses penghapusan tidak akan mengganggu kecepatan layanan saat jam kerja loket.   
+database_gs.txt
+
+Jika trigger ini tidak dipasang, aplikasi tetap bisa berjalan normal. Pembersihan chat sebenarnya masih punya cadangan otomatis saat ada yang membuka chat di pagi hari, tetapi riwayat ACTIVITY_LOG tidak akan terhapus otomatis sehingga admin harus menekan tombol Bersihkan Log secara manual dari waktu ke waktu.   
+database_gs.txt
+
+ini sudah saya pasang
+
+Pengaturan pemicu untuk autoCleanupChatHarian sudah 100% tepat dan terbukti berjalan lancar—zona waktu sudah sesuai (GMT+07:00), dan eksekusi otomatis dini hari tadi (29 Des 2026, 00.40.47) tercatat sukses dengan tingkat error 0%.   
+image_82369c.png
++ 1
+
+Karena di daftar baru terpasang 1 pemicu (autoCleanupChatHarian), Bapak tinggal menambahkan 1 pemicu lagi agar riwayat ACTIVITY_LOG juga ikut bersih otomatis setiap tengah malam:   
+database_gs.txt
++ 1
+
+Di halaman Pemicu, klik tombol + Tambahkan Pemicu di pojok kanan bawah.
+
+Pada bagian Pilih fungsi yang ingin dijalankan, pilih cleanupOldActivityLogs.   
+database_gs.txt
+
+Samakan pengaturan lainnya dengan pemicu pertama (Head → Dipicu oleh waktu → Timer hari → Tengah malam s.d. 01.00 → Beri tahu saya setiap hari), lalu klik Simpan.   
+image_823395.png
+
+Setelah tersimpan, pastikan keterangan di pojok kanan atas berubah menjadi Menampilkan 2 pemicu (autoCleanupChatHarian dan cleanupOldActivityLogs). Jika keduanya sudah terpasang, perawatan otomatis harian aplikasi sudah tuntas sepenuhnya.   
+database_gs.txt
++ 1
+
+kira-kira berapa sel data di dalam 1 sheet ketika sudah mulai penurunan performa aplikasi
+
+Untuk arsitektur Google Apps Script + Google Sheets seperti aplikasi YANUM Lubuk Baja ini, penurunan performa awal mulai terasa di kisaran 45.000 – 50.000 sel dalam 1 sheet (saat batas memori cache terlewati), lalu mulai terasa cukup lambat di kisaran 100.000 – 200.000 sel—jauh sebelum menyentuh batas maksimal Google Sheets sebesar 10 juta sel per file Spreadsheet.
+
+Tahapan Penurunan Performa per Jumlah Sel (1 Sheet)
+Zona Performa	Jumlah Sel (1 Sheet)	Perkiraan Baris (DATA_PENGAJUAN 22 Kolom)	Perkiraan Baris (DATA_KEMATIAN 35 Kolom)	Dampak ke Kecepatan Aplikasi
+Optimal (Cepat)	Di bawah 40.000 sel	Di bawah 1.800 baris	Di bawah 1.100 baris	Data muat penuh di cache, respon stabil 1 – 2 detik
+Mulai Menurun (Transisi)	45.000 – 80.000 sel	2.000 – 3.500 baris	1.300 – 2.200 baris	Batas cache (~1 MB) terlampaui; setiap buka tabel & cari publik langsung baca Sheet (2,5 – 4,5 detik)
+Terasa Lambat	100.000 – 200.000 sel	4.500 – 9.000 baris	3.000 – 5.700 baris	Buka tabel, filter awal, dan Dashboard terasa jeda 5 – 10 detik
+Berat / Rawan Timeout	Di atas 300.000 sel	Di atas 14.000 baris	Di atas 8.500 baris	
+Berisiko menyentuh batas tunggu browser/GAS (30–60 detik), terutama saat memuat Dashboard & export massal 
+database_gs.txt
+
+Mengapa Mulai Melambat Jauh Sebelum 10 Juta Sel?
+Batas CacheService di database.gs (~1 MB): Sistem chunking cache menampung maksimal 12 potongan × 85 KB (sekitar 1,02 MB JSON). Begitu DATA_PENGAJUAN melewati sekitar 2.000 baris atau DATA_KEMATIAN melewati 1.100 baris, cacheSetJson_() otomatis melewati penyimpanan cache sehingga aplikasi selalu membaca ulang langsung dari Google Sheets.
+
+Pembacaan penuh dengan getDisplayValues(): Setiap kali cache kosong atau setelah ada data baru disimpan, backend membaca seluruh sel terisi sekaligus dan meminta Google Sheets memformat tiap sel menjadi teks. Makin banyak sel, makin lama proses konversi ini.
+
+Dashboard membaca 4 sheet sekaligus: Fungsi getDashboardBundle() memindai DATA_PENGAJUAN, DATA_KK, DATA_KEMATIAN, dan DATA_PINDAH dalam satu panggilan, sehingga total beban di Dashboard adalah gabungan sel dari keempat sheet tersebut.
+
+Pengiriman & render di browser: Semakin banyak baris aktif, semakin besar ukuran JSON yang dikirim ke browser operator dan semakin berat proses perenderan tabel di app.js.   
+app.js
++ 1
+
+Patokan Praktis agar Aplikasi Tetap Kencang (1–2 Detik)
+Jaga baris aktif di bawah 1.500 – 2.000 baris per sheet (sekitar 35.000 – 45.000 sel). Dengan rata-rata pelayanan kecamatan puluhan berkas per hari, angka ini biasanya baru tercapai setelah 2 – 4 bulan operasional.
+
+Rutin pakai menu Backup & Hapus Data setiap akhir bulan atau per triwulan khusus berkas berstatus SUDAH DIAMBIL. Fungsi deleteDataByFilter() di database.gs sudah menggunakan deleteRows() (menghapus baris fisiknya, bukan sekadar mengosongkan isi), sehingga jumlah sel langsung menyusut bersih kembali.   
+database_gs.txt
+
+Jangan sisakan ribuan baris kosong atau rumus berat (seperti VLOOKUP/QUERY lintas sheet) di dalam sheet database, karena sel kosong berlebih dan rumus aktif ikut memperlambat setiap kali Apps Script membuka Spreadsheet.
+
+halaman pengajuan KK tambah field no wa/hp
+
+Field NO. WHATSAPP / HP sudah ditambahkan secara menyeluruh untuk halaman Pengajuan KK di ketiga file (index.html, app.js, dan database.gs) agar langsung terhubung dari formulir sampai Google Sheet dan Export Excel.
+
+File Siap Unggah / Tempel
+index.html (unggah ke GitHub — versi aset sudah dinaikkan ke ?v=2.5):
+
+Ikon HTML
+index
+ HTML 
+app.js (unggah ke GitHub):
+
+Ikon JS
+app
+ JS 
+database_gs.txt (buka → Ctrl + A → Ctrl + C → tempel menggantikan isi database.gs di Google Apps Script):
+
+Ikon TXT
+database_gs
+ TXT 
+Ringkasan Perubahan
+Form Tambah KK & Modal Edit KK (index.html & app.js):
+
+Menambahkan input NO. WHATSAPP / HP (kkNoHp wajib 8–15 digit angka saat tambah baru; editKKNoHp bersifat opsional di modal edit agar data KK lama yang belum punya nomor HP tetap bisa diedit tanpa terblokir).
+
+Menambahkan kolom NO. WA / HP di tabel Daftar Pengajuan KK, baris No. HP / WA di modal Detail KK, dukungan pencarian lewat kotak Cari No KK / Nama / No HP, serta kolom NO HP / WA pada Export Excel KK.
+
+Backend & Google Sheet DATA_KK (database.gs):
+
+Bapak tidak perlu menggeser kolom lama di sheet DATA_KK. Fungsi buildKkColMap_() dan ensureKkCol_() akan otomatis mendeteksi kolom NO_HP (atau NO_WA), dan jika belum ada akan otomatis membuatkan header NO_HP di ujung kanan sheet saat data pertama disimpan/diedit.
+
+Angka disimpan dengan tanda petik (') agar angka 0 di depan (08...) tidak hilang di Google Sheets, dan cache KK_LIST otomatis menyegarkan data lama agar field noHp langsung terbaca.
+
+Langkah Pembaruan
+GitHub: Unggah index.html dan app.js terbaru lalu tunggu status Pages deployment selesai.
+
+Google Apps Script: Tempel isi database_gs.txt ke file database.gs, tekan Ctrl + S, lalu klik Terapkan → Kelola deployment → ikon Pensil → pilih "Versi baru" → Terapkan (agar URL /exec tidak berubah).
+
+Muat ulang browser dengan Ctrl + Shift + R, lalu coba simpan 1 data Pengajuan KK baru dan cek apakah kolom NO_HP otomatis muncul dan terisi di sheet DATA_KK.
+
+menambahkan tombol wa pada halaman KK untuk mengirim pesan bahwa kk sudah siap jika statusnya sudah selesai akan muncul bagi operator
+
+Tombol WA untuk mengirim notifikasi Kartu Keluarga siap diambil sudah ditambahkan ke halaman Pengajuan KK di app.js dan index.html (tidak perlu ubah database.gs).
+
+File Siap Unggah ke GitHub
+app.js:
+
+Ikon JS
+app
+ JS 
+index.html (lebar kolom Aksi KK disesuaikan & versi aset dinaikkan ke ?v=2.6):
+
+Ikon HTML
+index
+ HTML 
+Cara Kerja Tombol WA di Halaman KK
+Muncul otomatis saat status SELESAI: Di kolom AKSI tabel Daftar Pengajuan KK (dan di bagian bawah modal View Detail KK), tombol hijau WA otomatis tampil untuk Operator maupun Administrator hanya pada data berstatus SELESAI. Saat status masih PROSES atau sudah SUDAH DIAMBIL, tombol WA otomatis tersembunyi.
+
+Penawaran langsung setelah ubah status: Saat Operator mengubah status berkas KK menjadi SELESAI lewat tombol Status, muncul pilihan "Kirim Pesan WA" agar bisa langsung mengirim pesan dalam satu klik.
+
+Format nomor & pesan otomatis: Nomor HP 08... otomatis dikonversi ke format internasional 628... lalu membuka WhatsApp (wa.me) dengan teks resmi berisi ID Pengajuan, No. KK (disamarkan 8 digit tengah demi privasi jika salah ketik nomor), Nama Kepala Keluarga, Jenis Pengajuan, jadwal pengambilan (Senin–Jumat, 08.00–15.30 WIB), alamat Kantor Camat Lubuk Baja, dan keterangan layanan GRATIS.
+
+Cadangan untuk data KK lama tanpa No. HP: Jika berkas lama belum memiliki nomor WA/HP, tombol tetap muncul bergaya garis hijau; saat diklik akan muncul kotak input cepat untuk mengetik nomor WA tujuan secara manual.
+
+Langkah Pembaruan
+Unggah app.js dan index.html di atas ke repositori GitHub.
+
+Tunggu proses deploy GitHub Pages selesai, lalu muat ulang halaman dengan Ctrl + Shift + R.
+
+Uji dengan mengubah status salah satu pengajuan KK menjadi SELESAI lalu klik tombol WA untuk memeriksa tampilan pesan di WhatsApp.
+
+https://repositoryrunning.github.io/YanumLbj/?mode=operator
+
+kenapa tak bisa masuk halaman login dasboard
+
+Penyebabnya ada kesalahan sintaks (SyntaxError) di file app.js versi sebelumnya pada fungsi buildPesanWaKKSelesai_: bagian .join('\n') terpotong menjadi baris baru sungguhan di dalam tanda kutip. Akibatnya seluruh skrip app.js gagal dijalankan oleh browser, fungsi initAppSession() tidak berjalan, dan halaman ?mode=operator tertahan di tampilan publik tanpa berpindah ke form login.   
+app.js
+
+Mohon maaf atas kekeliruan di file sebelumnya, Pak. Masalahnya sudah diperbaiki dan seluruh baris app.js sudah dicek ulang (0 error sintaks).
+
+Cara 1: Unggah Ulang app.js Versi Perbaikan (Paling Aman)
+Unduh file berikut lalu unggah menggantikan app.js di repositori GitHub:
+
+Ikon JS
+app
+ JS 
+Cara 2: Perbaikan Cepat 1 Baris Langsung di GitHub (5 Detik)
+Jika tidak ingin mengunggah ulang seluruh file:
+
+Buka app.js di GitHub lalu klik ikon Pensil (Edit).
+
+Tekan Ctrl + F dan cari buildPesanWaKKSelesai_.
+
+Di akhir fungsi tersebut (sekitar baris 2538), ubah bagian yang terpotong:
+
+JavaScript
+  ].join('
+');
+menjadi satu baris:
+
+JavaScript
+  ].join('\n');
+Klik Commit changes.
+
+Verifikasi
+Tunggu 30–60 detik sampai status Deployments → github-pages di GitHub hijau, lalu buka kembali [https://repositoryrunning.github.io/YanumLbj/?mode=operator](https://repositoryrunning.github.io/YanumLbj/?mode=operator) dan tekan Ctrl + Shift + R (atau buka di mode samaran/Incognito). Halaman Login ADMIN YANUM LBJ akan langsung tampil normal.
+
+ok sudah bisa
+
+Mantap, Pak! Syukur sudah bisa masuk kembali dengan normal.
+
+Silakan sekalian dicoba input No. WA/HP dan tombol kirim WA di halaman Pengajuan KK saat statusnya diubah ke SELESAI. Kalau ada yang kurang pas—misalnya redaksi pesan WA-nya mau disesuaikan lagi—tinggal kabari saja.
+
+ubah design tombol di halaman pengajuan kk
+
+Desain tombol aksi di tabel Daftar Pengajuan Kartu Keluarga (KK) sudah disamakan dengan gaya grup tombol ikon outline (btn-group btn-group-sm) seperti pada contoh gambar dan halaman Pengajuan KTP/Akte Kematian.   
+image_1e2d5a.png
+
+File Siap Unggah ke GitHub
+app.js:
+
+Ikon JS
+app
+ JS 
+index.html (lebar header kolom AKSI KK dirapikan & versi aset dinaikkan ke ?v=2.7):
+
+Ikon HTML
+index
+ HTML 
+Susunan Tombol Aksi Baru di Halaman KK
+Biru muda (bi-eye): Lihat Detail KK.
+
+Kuning (bi-pencil-square / bi-lock-fill): Ubah Status KK (otomatis terkunci untuk Operator saat status SUDAH DIAMBIL).
+
+Hijau (bi-whatsapp): Kirim pesan WhatsApp notifikasi KK siap diambil (otomatis muncul hanya saat status SELESAI).
+
+Biru (bi-gear): Edit / Koreksi Data KK (tampil untuk Admin, atau Operator jika hak akses edit KK diaktifkan).
+
+Merah (bi-trash): Hapus Data KK (khusus Administrator).   
+image_1e2d5a.png
+
+Unggah kedua file di atas ke repositori GitHub, tunggu deploy GitHub Pages selesai, lalu tekan Ctrl + Shift + R di browser untuk melihat perubahan tampilannya.
+
+tambahkan tombol reset di halaman pengajuan ktp dan pengajuan kk
+
+Tombol Reset Form sudah ditambahkan pada form Pengajuan KTP dan Pengajuan KK di index.html dan app.js (tidak perlu mengubah database.gs).
+
+File Siap Unggah ke GitHub
+index.html (tombol Reset Form ditambahkan di sebelah tombol Simpan KTP & KK, versi aset dinaikkan ke ?v=2.8):
+
+Ikon HTML
+index
+ HTML 
+app.js (penambahan fungsi resetFormKTP() dan resetFormKK()):
+
+Ikon JS
+app
+ JS 
+Perubahan yang Diterapkan
+Halaman Pengajuan KTP: Tombol Reset Form (resetFormKTP()) di samping tombol Simpan Pengajuan KTP akan mengosongkan seluruh kolom input dan otomatis mengisi kembali Tanggal Pengajuan ke tanggal hari ini (WIB).
+
+Halaman Pengajuan KK: Tombol Reset Form (resetFormKK()) di samping tombol Simpan Pengajuan KK bekerja dengan cara yang sama, mereset seluruh isian form sambil tetap mempertahankan Tanggal Pengajuan hari ini (WIB).
+
+Unggah kedua file tersebut ke repositori GitHub, tunggu proses deploy GitHub Pages selesai, lalu muat ulang halaman dengan Ctrl + Shift + R.
+
+bagaimana cara menambah google autheticator pada saat login
+
+Untuk menambahkan Google Authenticator (2FA / TOTP) pada proses login aplikasi berbasis Google Apps Script + Google Sheets + HTML/JavaScript, Anda tidak perlu server tambahan atau API berbayar. Google Apps Script sudah memiliki fungsi bawaan Utilities.computeHmacSignature yang bisa menjalankan algoritma TOTP (RFC 6238)—standar resmi yang digunakan oleh Google Authenticator.
+
+Alur Kerja Login dengan Google Authenticator
+Tahap 1 (Aktivasi sekali per akun): User membuka menu keamanan akun → sistem membuat Secret Key (Base32) → ditampilkan sebagai QR Code (otpauth://totp/...) → user memindai QR tersebut lewat aplikasi Google Authenticator di HP lalu memasukkan 6 digit kode pertama untuk mengaktifkan 2FA.
+
+Tahap 2 (Saat Login):
+
+User mengisi Username & Password di form login (handleLogin).   
+app.js
+
+Backend (Auth.gs) memverifikasi password. Jika akun mengaktifkan 2FA, server belum memberikan token sesi login, melainkan membuat tempToken sementara (berlaku 3 menit di CacheService) dan mengembalikan { success: true, require2FA: true, tempToken }.
+
+Frontend menampilkan kotak input 6 digit kode OTP (bisa langsung memakai modal SweetAlert2).
+
+Server memvalidasi kode 6 digit terhadap TOTP_SECRET milik user. Jika cocok, barulah token sesi asli (ktp_token) diterbitkan dan user masuk ke Dashboard.
+
+1. Tambah Kolom di Google Sheets (USERS)
+Pada sheet USERS (saat ini berisi ID_USER, NAMA_LENGKAP, USERNAME, PASSWORD_HASH, SALT, ROLE, CREATED_AT), tambahkan 2 kolom di paling kanan:
+
+Kolom H (TOTP_SECRET): Menyimpan secret key Base32 (misal 16–32 karakter huruf A-Z & angka 2-7).
+
+Kolom I (TOTP_ENABLED): Bernilai TRUE jika 2FA sudah diverifikasi dan aktif, atau FALSE jika belum aktif.
+
+2. Tambahkan Mesin TOTP di Backend (Auth.gs)
+Tambahkan fungsi helper TOTP murni berikut di file Auth.gs pada Google Apps Script:
+
+JavaScript
+// ==========================================================
+// HELPER TOTP (GOOGLE AUTHENTICATOR - RFC 6238)
+// ==========================================================
+var TOTP_ALPHABET_ = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+
+function generateTotpSecret_(length) {
+  var len = length || 20; // 20 karakter Base32 = 100-bit entropy
+  var secret = '';
+  for (var i = 0; i < len; i++) {
+    var uuidByte = Utilities.computeDigest(
+      Utilities.DigestAlgorithm.SHA_256,
+      Utilities.getUuid() + ':' + Date.now() + ':' + i
+    )[0] & 0xff;
+    secret += TOTP_ALPHABET_.charAt(uuidByte % 32);
+  }
+  return secret;
+}
+
+function base32ToSignedBytes_(base32) {
+  var clean = String(base32 || '').toUpperCase().replace(/[^A-Z2-7]/g, '');
+  var bits = '';
+  for (var i = 0; i < clean.length; i++) {
+    var val = TOTP_ALPHABET_.indexOf(clean.charAt(i));
+    bits += ('00000' + val.toString(2)).slice(-5);
+  }
+  var bytes = [];
+  for (var j = 0; j + 8 <= bits.length; j += 8) {
+    var b = parseInt(bits.substring(j, j + 8), 2);
+    bytes.push(b > 127 ? b - 256 : b); // GAS butuh signed byte (-128..127)
+  }
+  return bytes;
+}
+
+function generateTotpCode_(secretBase32, counter) {
+  var keyBytes = base32ToSignedBytes_(secretBase32);
+  var msgBytes = [0, 0, 0, 0, 0, 0, 0, 0];
+  var c = counter;
+  for (var i = 7; i >= 0; i--) {
+    var b = c & 0xff;
+    msgBytes[i] = b > 127 ? b - 256 : b;
+    c = Math.floor(c / 256);
+  }
+
+  var hmac = Utilities.computeHmacSignature(
+    Utilities.MacAlgorithm.HMAC_SHA_1,
+    msgBytes,
+    keyBytes
+  );
+
+  var offset = hmac[hmac.length - 1] & 0x0f;
+  var binCode =
+    ((hmac[offset] & 0x7f) << 24) |
+    ((hmac[offset + 1] & 0xff) << 16) |
+    ((hmac[offset + 2] & 0xff) << 8) |
+    (hmac[offset + 3] & 0xff);
+
+  return ('000000' + (binCode % 1000000)).slice(-6);
+}
+
+// Verifikasi kode 6 digit dengan toleransi +-1 interval (30 detik) untuk selisih jam HP
+function verifyTotpCode_(secretBase32, inputCode, windowStep) {
+  var code = String(inputCode || '').replace(/\D/g, '').trim();
+  if (code.length !== 6 || !secretBase32) return false;
+
+  var step = (typeof windowStep === 'number') ? windowStep : 1;
+  var currentCounter = Math.floor(Date.now() / 1000 / 30);
+
+  for (var w = -step; w <= step; w++) {
+    if (generateTotpCode_(secretBase32, currentCounter + w) === code) {
+      return true;
+    }
+  }
+  return false;
+}
+3. Modifikasi Alur loginAdmin & Tambah Endpoint 2FA (Auth.gs)
+Tambahkan 4 fungsi utama di backend:
+
+Ubah akhir fungsi loginAdmin(username, password):
+Setelah password dinyatakan cocok, cek kolom TOTP_ENABLED (kolom I / indeks 8) dan TOTP_SECRET (kolom H / indeks 7):
+
+JavaScript
+var totpSecret = (row[7] || '').toString().trim();
+var totpEnabled = (row[8] || '').toString().toUpperCase().trim() === 'TRUE';
+
+if (totpEnabled && totpSecret) {
+  var tempToken = '2FA-' + Utilities.getUuid();
+  var pendingData = {
+    idUser: row[0],
+    nama: row[1],
+    username: row[2],
+    role: (row[5] || '').toString().toUpperCase().trim(),
+    secret: totpSecret,
+    attempts: 0
+  };
+  // Berlaku 3 menit (180 detik)
+  CacheService.getScriptCache().put(tempToken, JSON.stringify(pendingData), 180);
+  return {
+    success: true,
+    require2FA: true,
+    tempToken: tempToken,
+    message: 'Masukkan 6 digit kode Google Authenticator.'
+  };
+}
+// Jika 2FA belum aktif, lanjutkan proses pembuatan token sesi seperti biasa
+Fungsi verifikasi tahap kedua verifyLogin2FA(tempToken, otpCode):
+
+JavaScript
+function verifyLogin2FA(tempToken, otpCode) {
+  var cache = CacheService.getScriptCache();
+  var raw = cache.get(tempToken);
+  if (!raw) {
+    return { success: false, message: 'Sesi verifikasi 2FA kadaluarsa. Silakan login ulang.' };
+  }
+
+  var data = JSON.parse(raw);
+  data.attempts = (data.attempts || 0) + 1;
+  if (data.attempts > 5) {
+    cache.remove(tempToken);
+    return { success: false, message: 'Terlalu banyak percobaan salah. Silakan login ulang.' };
+  }
+
+  if (!verifyTotpCode_(data.secret, otpCode, 1)) {
+    cache.put(tempToken, JSON.stringify(data), 180);
+    return { success: false, message: 'Kode Authenticator salah. Sisa percobaan: ' + (5 - data.attempts) };
+  }
+
+  // Kode cocok -> hapus tempToken & buat token sesi login asli
+  cache.remove(tempToken);
+  var sessionToken = createSession_(data); // panggil fungsi pembuat token yang sudah ada di Auth.gs
+  return {
+    success: true,
+    token: sessionToken,
+    user: { idUser: data.idUser, nama: data.nama, username: data.username, role: data.role }
+  };
+}
+Fungsi aktivasi 2FA di menu akun (initSetup2FA(token) & confirmSetup2FA(token, otpCode)):
+
+initSetup2FA(token) membuat secret = generateTotpSecret_(20), menyimpannya sementara di CacheService (jangan langsung set TOTP_ENABLED = TRUE sebelum user berhasil memasukkan kode pertama), lalu mengembalikan URI standar Google Authenticator:
+
+JavaScript
+var issuer = 'YANUM Lubuk Baja';
+var otpAuthUrl = 'otpauth://totp/' + encodeURIComponent(issuer + ':' + session.username) +
+  '?secret=' + secret + '&issuer=' + encodeURIComponent(issuer) + '&digits=6&period=30';
+confirmSetup2FA(token, otpCode) memverifikasi 6 digit dari HP user. Jika valid, baru tulis secret ke kolom H dan TRUE ke kolom I pada sheet USERS.
+
+Fungsi reset2FAUser(token, idUser) (Khusus Administrator):
+Mengosongkan kolom TOTP_SECRET dan mengubah TOTP_ENABLED menjadi FALSE jika HP operator hilang atau aplikasi terhapus.
+
+Penting untuk GitHub Pages: Daftarkan nama fungsi baru (verifyLogin2FA, initSetup2FA, confirmSetup2FA, reset2FAUser) pada router doPost di Google Apps Script dan pada api.js agar bisa dipanggil dari frontend GitHub Pages.
+
+4. Perubahan di Frontend (app.js)
+Pada fungsi handleLogin di app.js, cukup tambahkan cabang pengecekan res.require2FA sebelum memanggil showAdminView():   
+app.js
+
+JavaScript
+// Di dalam .withSuccessHandler(function(res) { ... }) milik handleLogin:
+if (res && res.success && res.require2FA) {
+  promptVerify2FA(res.tempToken);
+  return;
+}
+Lalu buat popup verifikasi 6 digit menggunakan SweetAlert2 yang sudah terpasang di aplikasi:   
+index.html
+
+JavaScript
+function promptVerify2FA(tempToken) {
+  Swal.fire({
+    title: 'Verifikasi Google Authenticator',
+    html: '<div class="small text-muted mb-2">Masukkan 6 digit kode dari aplikasi <strong>Google Authenticator</strong> di HP Anda:</div>',
+    input: 'text',
+    inputAttributes: {
+      maxlength: 6,
+      inputmode: 'numeric',
+      autocomplete: 'one-time-code',
+      style: 'text-align:center; letter-spacing:8px; font-size:1.5rem; font-weight:bold;'
+    },
+    showCancelButton: true,
+    confirmButtonText: 'Verifikasi & Masuk',
+    cancelButtonText: 'Batal',
+    allowOutsideClick: false,
+    preConfirm: function(code) {
+      var clean = (code || '').replace(/\D/g, '');
+      if (clean.length !== 6) {
+        Swal.showValidationMessage('Kode harus tepat 6 digit angka.');
+        return false;
+      }
+      return clean;
+    }
+  }).then(function(result) {
+    if (!result.isConfirmed || !result.value) return;
+
+    Swal.fire({ title: 'Memverifikasi Kode...', allowOutsideClick: false, didOpen: function() { Swal.showLoading(); } });
+    google.script.run
+      .withSuccessHandler(function(res) {
+        Swal.close();
+        if (res && res.success) {
+          currentToken = res.token;
+          currentUser = res.user;
+          sessionStorage.setItem('ktp_token', currentToken);
+          sessionStorage.setItem('ktp_user', JSON.stringify(currentUser));
+          document.getElementById('adminNavName').innerText = currentUser.nama;
+          document.getElementById('adminRoleBadge').innerText = currentUser.role;
+          showAdminView();
+        } else {
+          Swal.fire('Verifikasi Gagal', (res && res.message) || 'Kode OTP tidak valid.', 'error');
+        }
+      })
+      .withFailureHandler(function(err) {
+        Swal.close();
+        Swal.fire('Error Server', err.toString(), 'error');
+      })
+      .verifyLogin2FA(tempToken, result.value);
+  });
+}
+Untuk menampilkan QR Code saat setup di halaman Ganti Password / Keamanan Akun, gunakan pustaka QR lokal di browser (seperti qrcodejs atau qrious dari CDN) agar Secret Key tidak pernah dikirim ke layanan generator QR pihak ketiga di internet.
+
+Hal Penting Sebelum Mengaktifkan 2FA
+Buat QR Code di sisi browser (client-side): Jangan mengirim otpauth://... yang berisi secret key ke API pembuat gambar QR eksternal (seperti quickchart.io), karena secret key bersifat rahasia setara password. Gunakan library JS seperti qrcode.min.js untuk merender QR langsung di browser.
+
+Siapkan akses pemulihan (Recovery): Pastikan Administrator punya tombol Reset 2FA di menu Kelola User untuk membantu operator yang ganti HP. Untuk akun Administrator utama, simpan salinan Secret Key (kode manual) di tempat aman atau bisa reset manual langsung dari Google Sheets (ubah kolom TOTP_ENABLED menjadi FALSE).
+
+Anti-replay OTP: Opsional namun disarankan—simpan kombinasi username + otpCode yang baru saja dipakai ke CacheService selama 60 detik agar kode yang sama tidak bisa dipakai ulang dua kali dalam jendela 30 detik.
+
+Jika Anda ingin saya langsung pasangkan fitur Google Authenticator lengkap ini ke aplikasi YANUM (termasuk menu aktivasi QR Code di akun & tombol Reset 2FA di Kelola User), silakan unggah file Auth.gs, Code.gs (jika ada router doPost), dan api.js Anda.
+
+function loginAdmin(username, password) {
+
+try {
+
+var cleanUser = (typeof username === 'string') ? username.trim().toLowerCase() : '';
+
+var rawPass = (typeof password === 'string') ? password : '';
+
+
+
+if (!cleanUser || !rawPass) {
+
+return { success: false, message: 'Username dan password wajib diisi.' };
+
+}
+
+if (cleanUser.length > 50 || rawPass.length > 128) {
+
+return { success: false, message: 'Format username atau password tidak valid.' };
+
+}
+
+
+
+// Rate Limiter: maksimal 5 kali gagal login dalam 15 menit
+
+var cache = CacheService.getScriptCache();
+
+var failKey = 'LOGIN_FAIL_' + cleanUser;
+
+var attempts = parseInt(cache.get(failKey) || '0', 10);
+
+if (attempts >= LOGIN_MAX_ATTEMPTS_) {
+
+return {
+
+success: false,
+
+message: 'Terlalu banyak percobaan login gagal. Coba lagi dalam 15 menit.'
+
+};
+
+}
+
+
+
+var userSheet = getSheet_('USERS');
+
+var users = userSheet.getDataRange().getDisplayValues();
+
+if (users.length <= 1) {
+
+if (typeof setupInitialAdmin_ === 'function') {
+
+setupInitialAdmin_();
+
+users = userSheet.getDataRange().getDisplayValues();
+
+} else {
+
+return { success: false, message: 'Username atau password salah.' };
+
+}
+
+}
+
+
+
+var foundUser = null;
+
+for (var i = 1; i < users.length; i++) {
+
+var rowUser = (users[i][2] || '').toString().trim().toLowerCase();
+
+if (rowUser && rowUser === cleanUser) {
+
+foundUser = {
+
+idUser: (users[i][0] || '').toString().trim(),
+
+nama: (users[i][1] || '').toString().trim(),
+
+username: (users[i][2] || '').toString().trim(),
+
+hash: (users[i][3] || '').toString().trim(),
+
+salt: (users[i][4] || '').toString().trim(),
+
+role: (users[i][5] || '').toString().toUpperCase().trim()
+
+};
+
+break;
+
+}
+
+}
+
+
+
+// Tetap jalankan hashing dummy bila user tidak ditemukan (cegah timing side-channel)
+
+var isPasswordValid = false;
+
+if (foundUser && foundUser.hash && foundUser.salt) {
+
+var checkHash = hashPassword_(rawPass, foundUser.salt);
+
+isPasswordValid = constantTimeEqual_(checkHash, foundUser.hash);
+
+} else {
+
+hashPassword_(rawPass, 'dummy-salt-yanum-lbj');
+
+}
+
+
+
+if (!foundUser || !isPasswordValid) {
+
+var nextAttempts = attempts + 1;
+
+cache.put(failKey, String(nextAttempts), LOGIN_LOCK_SECONDS_);
+
+var sisa = Math.max(0, LOGIN_MAX_ATTEMPTS_ - nextAttempts);
+
+var msg = sisa > 0
+
+? 'Username atau password salah. Sisa percobaan: ' + sisa + 'x.'
+
+: 'Terlalu banyak percobaan login gagal. Akun dikunci sementara selama 15 menit.';
+
+return { success: false, message: msg };
+
+}
+
+
+
+cache.remove(failKey);
+
+cleanupExpiredTokens_(false);
+
+
+
+var now = new Date().getTime();
+
+var token = generateToken_();
+
+var sessionData = {
+
+token: token,
+
+userId: foundUser.idUser,
+
+nama: foundUser.nama,
+
+username: foundUser.username,
+
+role: foundUser.role,
+
+createdAt: now,
+
+lastActivityAt: now,
+
+expiredAt: now + SESSION_TTL_MS_
+
+};
+
+
+
+getSessionStore_().setProperty(token, JSON.stringify(sessionData));
+
+if (typeof logActivity_ === 'function') {
+
+logActivity_(foundUser.username, 'LOGIN', foundUser.idUser, 'Login sukses');
+
+}
+
+
+
+return {
+
+success: true,
+
+token: token,
+
+user: {
+
+idUser: foundUser.idUser,
+
+nama: foundUser.nama,
+
+username: foundUser.username,
+
+role: foundUser.role
+
+}
+
+};
+
+} catch (err) {
+
+console.error('loginAdmin error:', err);
+
+return {
+
+success: false,
+
+message: 'Terjadi kesalahan pada server saat proses login. Silakan coba lagi.'
+
+};
+
+}
+
+}
+
+Ubah akhir fungsi loginAdmin(username, password):
+
+Setelah password dinyatakan cocok, cek kolom TOTP_ENABLED (kolom I / indeks 8) dan TOTP_SECRET (kolom H / indeks 7):
+
+Berikut fungsi loginAdmin yang sudah disesuaikan dengan struktur Auth.gs Anda, lengkap dengan helper createUserSession_ dan verifyLogin2FA agar proses pembuatan token sesi, TTL, dan logActivity_ tetap konsisten.
+
+Ganti fungsi loginAdmin lama di Auth.gs dengan kode berikut:
+
+JavaScript
+function createUserSession_(userObj, logDetail) {
+  cleanupExpiredTokens_(false);
+
+  var now = new Date().getTime();
+  var token = generateToken_();
+  var sessionData = {
+    token: token,
+    userId: userObj.idUser,
+    nama: userObj.nama,
+    username: userObj.username,
+    role: userObj.role,
+    createdAt: now,
+    lastActivityAt: now,
+    expiredAt: now + SESSION_TTL_MS_
+  };
+
+  getSessionStore_().setProperty(token, JSON.stringify(sessionData));
+  if (typeof logActivity_ === 'function') {
+    logActivity_(userObj.username, 'LOGIN', userObj.idUser, logDetail || 'Login sukses');
+  }
+
+  return {
+    success: true,
+    token: token,
+    user: {
+      idUser: userObj.idUser,
+      nama: userObj.nama,
+      username: userObj.username,
+      role: userObj.role
+    }
+  };
+}
+
+function loginAdmin(username, password) {
+  try {
+    var cleanUser = (typeof username === 'string') ? username.trim().toLowerCase() : '';
+    var rawPass = (typeof password === 'string') ? password : '';
+
+    if (!cleanUser || !rawPass) {
+      return { success: false, message: 'Username dan password wajib diisi.' };
+    }
+    if (cleanUser.length > 50 || rawPass.length > 128) {
+      return { success: false, message: 'Format username atau password tidak valid.' };
+    }
+
+    // Rate Limiter: maksimal 5 kali gagal login dalam 15 menit
+    var cache = CacheService.getScriptCache();
+    var failKey = 'LOGIN_FAIL_' + cleanUser;
+    var attempts = parseInt(cache.get(failKey) || '0', 10);
+    if (attempts >= LOGIN_MAX_ATTEMPTS_) {
+      return {
+        success: false,
+        message: 'Terlalu banyak percobaan login gagal. Coba lagi dalam 15 menit.'
+      };
+    }
+
+    var userSheet = getSheet_('USERS');
+    var users = userSheet.getDataRange().getDisplayValues();
+    if (users.length <= 1) {
+      if (typeof setupInitialAdmin_ === 'function') {
+        setupInitialAdmin_();
+        users = userSheet.getDataRange().getDisplayValues();
+      } else {
+        return { success: false, message: 'Username atau password salah.' };
+      }
+    }
+
+    var foundUser = null;
+    for (var i = 1; i < users.length; i++) {
+      var rowUser = (users[i][2] || '').toString().trim().toLowerCase();
+      if (rowUser && rowUser === cleanUser) {
+        foundUser = {
+          idUser: (users[i][0] || '').toString().trim(),
+          nama: (users[i][1] || '').toString().trim(),
+          username: (users[i][2] || '').toString().trim(),
+          hash: (users[i][3] || '').toString().trim(),
+          salt: (users[i][4] || '').toString().trim(),
+          role: (users[i][5] || '').toString().toUpperCase().trim(),
+          totpSecret: (users[i][7] || '').toString().trim(),                      // Kolom H (indeks 7)
+          totpEnabled: (users[i][8] || '').toString().toUpperCase().trim() === 'TRUE' // Kolom I (indeks 8)
+        };
+        break;
+      }
+    }
+
+    // Tetap jalankan hashing dummy bila user tidak ditemukan (cegah timing side-channel)
+    var isPasswordValid = false;
+    if (foundUser && foundUser.hash && foundUser.salt) {
+      var checkHash = hashPassword_(rawPass, foundUser.salt);
+      isPasswordValid = constantTimeEqual_(checkHash, foundUser.hash);
+    } else {
+      hashPassword_(rawPass, 'dummy-salt-yanum-lbj');
+    }
+
+    if (!foundUser || !isPasswordValid) {
+      var nextAttempts = attempts + 1;
+      cache.put(failKey, String(nextAttempts), LOGIN_LOCK_SECONDS_);
+      var sisa = Math.max(0, LOGIN_MAX_ATTEMPTS_ - nextAttempts);
+      var msg = sisa > 0
+        ? 'Username atau password salah. Sisa percobaan: ' + sisa + 'x.'
+        : 'Terlalu banyak percobaan login gagal. Akun dikunci sementara selama 15 menit.';
+      return { success: false, message: msg };
+    }
+
+    cache.remove(failKey);
+
+    // Cek Google Authenticator (2FA) pada Kolom H (TOTP_SECRET) & Kolom I (TOTP_ENABLED)
+    if (foundUser.totpEnabled && foundUser.totpSecret) {
+      var tempToken = '2FA-' + Utilities.getUuid();
+      var pendingData = {
+        idUser: foundUser.idUser,
+        nama: foundUser.nama,
+        username: foundUser.username,
+        role: foundUser.role,
+        secret: foundUser.totpSecret,
+        attempts: 0
+      };
+      // Token sementara berlaku 3 menit (180 detik)
+      cache.put(tempToken, JSON.stringify(pendingData), 180);
+
+      return {
+        success: true,
+        require2FA: true,
+        tempToken: tempToken,
+        message: 'Masukkan 6 digit kode Google Authenticator.'
+      };
+    }
+
+    // Jika 2FA tidak aktif, langsung buat token sesi login seperti biasa
+    return createUserSession_(foundUser, 'Login sukses');
+  } catch (err) {
+    console.error('loginAdmin error:', err);
+    return {
+      success: false,
+      message: 'Terjadi kesalahan pada server saat proses login. Silakan coba lagi.'
+    };
+  }
+}
+
+function verifyLogin2FA(tempToken, otpCode) {
+  try {
+    var cleanTemp = (typeof tempToken === 'string') ? tempToken.trim() : '';
+    var cleanOtp = String(otpCode || '').replace(/\D/g, '').trim();
+
+    if (!cleanTemp || cleanOtp.length !== 6) {
+      return { success: false, message: 'Kode Authenticator harus terdiri dari 6 digit angka.' };
+    }
+
+    var cache = CacheService.getScriptCache();
+    var raw = cache.get(cleanTemp);
+    if (!raw) {
+      return { success: false, message: 'Sesi verifikasi 2FA telah berakhir. Silakan login ulang.' };
+    }
+
+    var pending = JSON.parse(raw);
+    pending.attempts = (pending.attempts || 0) + 1;
+
+    if (pending.attempts > 5) {
+      cache.remove(cleanTemp);
+      return { success: false, message: 'Terlalu banyak percobaan kode salah. Silakan login ulang.' };
+    }
+
+    if (!verifyTotpCode_(pending.secret, cleanOtp, 1)) {
+      cache.put(cleanTemp, JSON.stringify(pending), 180);
+      var sisa = Math.max(0, 5 - pending.attempts);
+      return {
+        success: false,
+        message: sisa > 0
+          ? 'Kode Google Authenticator salah. Sisa percobaan: ' + sisa + 'x.'
+          : 'Terlalu banyak percobaan kode salah. Silakan login ulang.'
+      };
+    }
+
+    // Cegah pemakaian ulang (replay) kode OTP yang sama dalam 90 detik
+    var usedKey = '2FA_USED_' + pending.username.toLowerCase() + '_' + cleanOtp;
+    if (cache.get(usedKey)) {
+      return { success: false, message: 'Kode ini baru saja digunakan. Tunggu kode 6 digit berikutnya.' };
+    }
+    cache.put(usedKey, '1', 90);
+    cache.remove(cleanTemp);
+
+    return createUserSession_(pending, 'Login sukses (2FA)');
+  } catch (err) {
+    console.error('verifyLogin2FA error:', err);
+    return {
+      success: false,
+      message: 'Terjadi kesalahan pada server saat verifikasi 2FA.'
+    };
+  }
+}
+Poin Penting Setelah Menempel Kode Ini
+Pastikan blok Helper TOTP (generateTotpSecret_, base32ToSignedBytes_, generateTotpCode_, verifyTotpCode_) dari langkah sebelumnya sudah ditempel di file Auth.gs yang sama.
+
+Pastikan header TOTP_SECRET berada di Kolom H dan TOTP_ENABLED berada di Kolom I pada sheet USERS.
+
+Daftarkan action verifyLogin2FA di doPost (Apps Script) serta di api.js (GitHub Pages), lalu lakukan Deploy → Manage deployments → Edit → New version di Apps Script.
+
+Jika Anda ingin sekalian dibuatkan kode lengkap untuk aktivasi QR Code 2FA di akun user dan tombol Reset 2FA di menu Kelola User, silakan kirim isi api.js dan bagian router doPost Anda.
+
+function handleLogin(e) {
+
+if (e) {
+
+e.preventDefault();
+
+e.stopPropagation();
+
+}
+
+
+
+var uEl = document.getElementById('loginUsername');
+
+var pEl = document.getElementById('loginPassword');
+
+if (!uEl || !pEl) return false;
+
+
+
+var u = uEl.value.trim();
+
+var p = pEl.value;
+
+
+
+if (!u || !p) {
+
+Swal.fire('Peringatan', 'Silakan isi username dan password.', 'warning');
+
+return false;
+
+}
+
+
+
+Swal.fire({
+
+title: 'Memeriksa Kredensial...',
+
+allowOutsideClick: false,
+
+didOpen: function() { Swal.showLoading(); }
+
+});
+
+
+
+google.script.run
+
+.withSuccessHandler(function(res) {
+
+Swal.close();
+
+if (res && res.success) {
+
+currentToken = res.token;
+
+currentUser = res.user;
+
+
+
+sessionStorage.setItem('ktp_token', currentToken);
+
+sessionStorage.setItem('ktp_user', JSON.stringify(currentUser));
+
+
+
+var nameEl = document.getElementById('adminNavName');
+
+var roleEl = document.getElementById('adminRoleBadge');
+
+if (nameEl) nameEl.innerText = currentUser.nama;
+
+if (roleEl) roleEl.innerText = currentUser.role;
+
+
+showAdminView();
+
+} else {
+
+Swal.fire('Login Gagal', (res && res.message) || 'Username atau password salah', 'error');
+
+}
+
+})
+
+.withFailureHandler(function(err) {
+
+Swal.close();
+
+Swal.fire('Error Server', err.toString(), 'error');
+
+})
+
+.loginAdmin(u, p);
+
+
+
+return false;
+
+}
+
+Pada fungsi handleLogin di app.js, cukup tambahkan cabang pengecekan res.require2FA sebelum memanggil showAdminView()
+
+Ganti fungsi handleLogin(e) lama di app.js dengan kode lengkap berikut (sudah dilengkapi completeAdminLogin_ dan popup promptVerify2FA untuk input 6 digit OTP):
+
+JavaScript
+function completeAdminLogin_(res) {
+  currentToken = res.token;
+  currentUser = res.user;
+
+  sessionStorage.setItem('ktp_token', currentToken);
+  sessionStorage.setItem('ktp_user', JSON.stringify(currentUser));
+
+  var pEl = document.getElementById('loginPassword');
+  if (pEl) pEl.value = '';
+
+  var nameEl = document.getElementById('adminNavName');
+  var roleEl = document.getElementById('adminRoleBadge');
+  if (nameEl) nameEl.innerText = currentUser.nama;
+  if (roleEl) roleEl.innerText = currentUser.role;
+
+  showAdminView();
+}
+
+function handleLogin(e) {
+  if (e) {
+    e.preventDefault();
+    e.stopPropagation();
+  }
+
+  var uEl = document.getElementById('loginUsername');
+  var pEl = document.getElementById('loginPassword');
+  if (!uEl || !pEl) return false;
+
+  var u = uEl.value.trim();
+  var p = pEl.value;
+
+  if (!u || !p) {
+    Swal.fire('Peringatan', 'Silakan isi username dan password.', 'warning');
+    return false;
+  }
+
+  Swal.fire({
+    title: 'Memeriksa Kredensial...',
+    allowOutsideClick: false,
+    didOpen: function() { Swal.showLoading(); }
+  });
+
+  google.script.run
+    .withSuccessHandler(function(res) {
+      Swal.close();
+      if (res && res.success) {
+        // Cabang pengecekan Google Authenticator (2FA)
+        if (res.require2FA && res.tempToken) {
+          promptVerify2FA(res.tempToken);
+          return;
+        }
+        completeAdminLogin_(res);
+      } else {
+        Swal.fire('Login Gagal', (res && res.message) || 'Username atau password salah', 'error');
+      }
+    })
+    .withFailureHandler(function(err) {
+      Swal.close();
+      Swal.fire('Error Server', err.toString(), 'error');
+    })
+    .loginAdmin(u, p);
+
+  return false;
+}
+
+function promptVerify2FA(tempToken) {
+  Swal.fire({
+    title: 'Verifikasi 2 Langkah',
+    html: '<div class="small text-muted mb-2">Masukkan 6 digit kode dari aplikasi <strong>Google Authenticator</strong> di HP Anda:</div>',
+    input: 'text',
+    inputPlaceholder: '000000',
+    inputAttributes: {
+      maxlength: 6,
+      inputmode: 'numeric',
+      autocomplete: 'one-time-code',
+      style: 'text-align:center; letter-spacing:8px; font-size:1.5rem; font-weight:700;'
+    },
+    showCancelButton: true,
+    confirmButtonText: '<i class="bi bi-shield-check me-1"></i> Verifikasi & Masuk',
+    cancelButtonText: 'Batal',
+    confirmButtonColor: '#0d6efd',
+    allowOutsideClick: false,
+    didOpen: function() {
+      var inp = Swal.getInput();
+      if (inp) {
+        inp.addEventListener('input', function() {
+          this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6);
+        });
+      }
+    },
+    preConfirm: function(code) {
+      var clean = String(code || '').replace(/\D/g, '');
+      if (clean.length !== 6) {
+        Swal.showValidationMessage('Kode Authenticator harus tepat 6 digit angka.');
+        return false;
+      }
+      return clean;
+    }
+  }).then(function(result) {
+    if (!result.isConfirmed || !result.value) return;
+
+    Swal.fire({
+      title: 'Memverifikasi Kode 2FA...',
+      allowOutsideClick: false,
+      didOpen: function() { Swal.showLoading(); }
+    });
+
+    google.script.run
+      .withSuccessHandler(function(res) {
+        Swal.close();
+        if (res && res.success && res.token && res.user) {
+          completeAdminLogin_(res);
+        } else {
+          var errMsg = (res && res.message) || 'Kode Google Authenticator tidak valid.';
+          var canRetry = errMsg.toLowerCase().indexOf('sisa percobaan') > -1 ||
+                         errMsg.toLowerCase().indexOf('baru saja digunakan') > -1;
+
+          Swal.fire({
+            icon: 'error',
+            title: 'Verifikasi Gagal',
+            text: errMsg,
+            confirmButtonText: canRetry ? 'Coba Lagi' : 'Login Ulang'
+          }).then(function() {
+            if (canRetry) {
+              promptVerify2FA(tempToken);
+            }
+          });
+        }
+      })
+      .withFailureHandler(function(err) {
+        Swal.close();
+        Swal.fire('Error Server', err.toString(), 'error');
+      })
+      .verifyLogin2FA(tempToken, result.value);
+  });
+}
+Hal yang Perlu Dipastikan Agar Jalan di GitHub Pages
+Di api.js: Pastikan fungsi verifyLogin2FA sudah terdaftar di daftar fungsi jembatan google.script.run (atau jika api.js memakai Proxy otomatis, cukup pastikan doPost di Apps Script sudah menambahkan verifyLogin2FA ke dalam daftar handler yang diizinkan).
+
+Di index.html: Naikkan angka versi skrip (misal app.js?v=2.9) setiap kali mengubah app.js agar browser tidak memuat versi cache lama.
+
+Kalau mau sekalian dicek atau ditambahkan ke api.js dan router doPost Anda, silakan kirim isi kedua bagian tersebut.
+
+// ==========================================================
+
+// BACKEND JSON API ROUTER UNTUK FRONTEND GITHUB PAGES
+
+// ==========================================================
+
+function getAllowedActions_() {
+
+return {
+
+// 1. Autentikasi & User
+
+loginAdmin: loginAdmin,
+
+logoutAdmin: logoutAdmin,
+
+changeOwnPassword: changeOwnPassword,
+
+getUserList: getUserList,
+
+simpanUser: simpanUser,
+
+updateUserProfile: updateUserProfile,
+
+resetPasswordUser: resetPasswordUser,
+
+deleteUser: deleteUser,
+
+
+
+// 2. Dashboard, Laporan Bulanan & Stok Blangko
+
+getDashboardBundle: getDashboardBundle,
+
+getLaporanBulananDashboard: getLaporanBulananDashboard,
+
+getStokBlangkoSummary: getStokBlangkoSummary,
+
+simpanBlangkoMasuk: simpanBlangkoMasuk,
+
+hapusRiwayatBlangko: hapusRiwayatBlangko,
+
+
+
+// 3. Pengajuan KTP & Laporan PDF
+
+simpanPengajuan: simpanPengajuan,
+
+getAllPengajuanData: getAllPengajuanData,
+
+updateStatusAwal: updateStatusAwal,
+
+updatePengajuan2: updatePengajuan2,
+
+updateKoreksiAdminKTP: updateKoreksiAdminKTP,
+
+deletePengajuan: deletePengajuan,
+
+searchPublicData: searchPublicData,
+
+exportDataKeExcel: exportDataKeExcel,
+
+getLaporanKtpPdfData: getLaporanKtpPdfData,
+
+
+
+// 4. Pengajuan KK
+
+simpanPengajuanKK: simpanPengajuanKK,
+
+getDataPengajuanKK: getDataPengajuanKK,
+
+updateStatusKK: updateStatusKK,
+
+updateSeluruhDataKK: updateSeluruhDataKK,
+
+deletePengajuanKK: deletePengajuanKK,
+
+generateExcelFromKKRows: generateExcelFromKKRows,
+
+
+
+// 5. Akte Kematian
+
+simpanPengajuanKematian: simpanPengajuanKematian,
+
+getDataPengajuanKematian: getDataPengajuanKematian,
+
+updateStatusKematian1: updateStatusKematian1,
+
+updateStatusKematian2: updateStatusKematian2,
+
+updateKoreksiAdminKematian: updateKoreksiAdminKematian,
+
+deletePengajuanKematian: deletePengajuanKematian,
+
+searchPublicDataKematian: searchPublicDataKematian,
+
+generateExcelFromKematianRows: generateExcelFromKematianRows,
+
+
+
+// 6. Surat Pindah
+
+simpanPengajuanPindah: simpanPengajuanPindah,
+
+getAdminPengajuanPindah: getAdminPengajuanPindah,
+
+updatePengajuanPindah: updatePengajuanPindah,
+
+deletePengajuanPindah: deletePengajuanPindah,
+
+generateExcelFromPindahRows: generateExcelFromPindahRows,
+
+
+
+// 7. Live Chat
+
+getLiveChatStatus: getLiveChatStatus,
+
+setLiveChatStatus: setLiveChatStatus,
+
+checkJamKerjaLiveChat: checkJamKerjaLiveChat,
+
+sendChatMessage: sendChatMessage,
+
+getChatMessagesByRoom: getChatMessagesByRoom,
+
+getActiveChatRooms: getActiveChatRooms,
+
+endLiveChatSession: endLiveChatSession,
+
+
+
+// 8. Log Aktivitas, Backup & Pengaturan
+
+getActivityLogs: getActivityLogs,
+
+clearAllActivityLogs: clearAllActivityLogs,
+
+previewBackupDeleteData: previewBackupDeleteData,
+
+backupDataByFilterToExcel: backupDataByFilterToExcel,
+
+deleteDataByFilter: deleteDataByFilter,
+
+getPublicAnnouncement: getPublicAnnouncement,
+
+savePublicAnnouncement: savePublicAnnouncement,
+
+getOperatorEditPermissions: getOperatorEditPermissions,
+
+saveOperatorEditPermissions: saveOperatorEditPermissions,
+
+getPublicUpdateInfoByQuery: getPublicUpdateInfoByQuery
+
+};
+
+}
+
+
+
+// Daftar 7 endpoint yang murni boleh diakses publik tanpa token
+
+var PUBLIC_ACTIONS_ = {
+
+loginAdmin: true,
+
+searchPublicData: true,
+
+searchPublicDataKematian: true,
+
+getPublicAnnouncement: true,
+
+getPublicUpdateInfoByQuery: true,
+
+getLiveChatStatus: true,
+
+checkJamKerjaLiveChat: true
+
+};
+
+
+
+// Daftar 3 endpoint Live Chat yang bersifat ganda (Warga publik & Operator bertoken)
+
+var DUAL_CHAT_ACTIONS_ = {
+
+sendChatMessage: true,
+
+getChatMessagesByRoom: true,
+
+endLiveChatSession: true
+
+};
+
+
+
+function isMissingTokenAtRouter_(action, args) {
+
+if (PUBLIC_ACTIONS_[action]) return false;
+
+
+
+if (DUAL_CHAT_ACTIONS_[action]) {
+
+if (action === 'sendChatMessage') {
+
+var senderType = String(args[1] || '').toUpperCase().trim();
+
+var chatToken = args[4];
+
+return senderType !== 'WARGA' && (!chatToken || typeof chatToken !== 'string' || !chatToken.trim());
+
+}
+
+if (action === 'getChatMessagesByRoom') {
+
+var isOperator = args[1] === true;
+
+var readToken = args[2];
+
+return isOperator && (!readToken || typeof readToken !== 'string' || !readToken.trim());
+
+}
+
+if (action === 'endLiveChatSession') {
+
+var actorType = String(args[1] || '').toUpperCase().trim();
+
+var endToken = args[2];
+
+return actorType !== 'WARGA' && (!endToken || typeof endToken !== 'string' || !endToken.trim());
+
+}
+
+}
+
+
+
+// 48 endpoint Admin/Operator lainnya wajib membawa token di args[0]
+
+var token = args[0];
+
+return !token || typeof token !== 'string' || !token.trim();
+
+}
+
+
+
+function doPost(e) {
+
+try {
+
+if (!e || !e.postData || typeof e.postData.contents !== 'string' || !e.postData.contents) {
+
+return apiJsonResponse_({ __apiError: true, message: 'Body request kosong.' });
+
+}
+
+
+
+// Batasi ukuran payload (maks 5 MB) untuk mencegah spam/DoS
+
+if (e.postData.contents.length > 5 * 1024 * 1024) {
+
+return apiJsonResponse_({ __apiError: true, message: 'Ukuran request terlalu besar.' });
+
+}
+
+
+
+var payload;
+
+try {
+
+payload = JSON.parse(e.postData.contents);
+
+} catch (parseErr) {
+
+return apiJsonResponse_({ __apiError: true, message: 'Format JSON tidak valid.' });
+
+}
+
+
+
+if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+
+return apiJsonResponse_({ __apiError: true, message: 'Struktur payload tidak valid.' });
+
+}
+
+
+
+var action = String(payload.action || '').trim();
+
+var args = Array.isArray(payload.args) ? payload.args : [];
+
+
+
+if (args.length > 10) {
+
+return apiJsonResponse_({ __apiError: true, message: 'Jumlah parameter tidak valid.' });
+
+}
+
+
+
+var allowed = getAllowedActions_();
+
+if (!Object.prototype.hasOwnProperty.call(allowed, action) || typeof allowed[action] !== 'function') {
+
+return apiJsonResponse_({ __apiError: true, message: 'Endpoint tidak diizinkan.' });
+
+}
+
+
+
+// Lapis pengaman token di pintu masuk router
+
+if (isMissingTokenAtRouter_(action, args)) {
+
+return apiJsonResponse_({
+
+success: false,
+
+authExpired: true,
+
+message: 'Sesi login tidak ditemukan atau telah berakhir. Silakan login kembali.'
+
+});
+
+}
+
+
+
+var result = allowed[action].apply(null, args);
+
+return apiJsonResponse_(result);
+
+} catch (err) {
+
+console.error('doPost API Error:', err && err.stack ? err.stack : err);
+
+return apiJsonResponse_({
+
+__apiError: true,
+
+message: 'Terjadi kesalahan internal pada server. Silakan coba lagi.'
+
+});
+
+}
+
+}
+
+
+
+function apiJsonResponse_(data) {
+
+return ContentService
+
+.createTextOutput(JSON.stringify(data === undefined ? null : data))
+
+.setMimeType(ContentService.MimeType.JSON);
+
+}
+
+
+
+function doGet() {
+
+return apiJsonResponse_({ status: 'OK', message: 'API YANUM Lubuk Baja Aktif!' });
+
+}
+
+Code.gs
+
+Berikut Code.gs yang sudah diperbarui untuk mendukung Google Authenticator (verifyLogin2FA didaftarkan pada getAllowedActions_() dan PUBLIC_ACTIONS_):
+
+JavaScript
+// ==========================================================
+// BACKEND JSON API ROUTER UNTUK FRONTEND GITHUB PAGES
+// ==========================================================
+function getAllowedActions_() {
+  var actions = {
+    // 1. Autentikasi & User
+    loginAdmin: loginAdmin,
+    verifyLogin2FA: verifyLogin2FA,
+    logoutAdmin: logoutAdmin,
+    changeOwnPassword: changeOwnPassword,
+    getUserList: getUserList,
+    simpanUser: simpanUser,
+    updateUserProfile: updateUserProfile,
+    resetPasswordUser: resetPasswordUser,
+    deleteUser: deleteUser,
+
+    // 2. Dashboard, Laporan Bulanan & Stok Blangko
+    getDashboardBundle: getDashboardBundle,
+    getLaporanBulananDashboard: getLaporanBulananDashboard,
+    getStokBlangkoSummary: getStokBlangkoSummary,
+    simpanBlangkoMasuk: simpanBlangkoMasuk,
+    hapusRiwayatBlangko: hapusRiwayatBlangko,
+
+    // 3. Pengajuan KTP & Laporan PDF
+    simpanPengajuan: simpanPengajuan,
+    getAllPengajuanData: getAllPengajuanData,
+    updateStatusAwal: updateStatusAwal,
+    updatePengajuan2: updatePengajuan2,
+    updateKoreksiAdminKTP: updateKoreksiAdminKTP,
+    deletePengajuan: deletePengajuan,
+    searchPublicData: searchPublicData,
+    exportDataKeExcel: exportDataKeExcel,
+    getLaporanKtpPdfData: getLaporanKtpPdfData,
+
+    // 4. Pengajuan KK
+    simpanPengajuanKK: simpanPengajuanKK,
+    getDataPengajuanKK: getDataPengajuanKK,
+    updateStatusKK: updateStatusKK,
+    updateSeluruhDataKK: updateSeluruhDataKK,
+    deletePengajuanKK: deletePengajuanKK,
+    generateExcelFromKKRows: generateExcelFromKKRows,
+
+    // 5. Akte Kematian
+    simpanPengajuanKematian: simpanPengajuanKematian,
+    getDataPengajuanKematian: getDataPengajuanKematian,
+    updateStatusKematian1: updateStatusKematian1,
+    updateStatusKematian2: updateStatusKematian2,
+    updateKoreksiAdminKematian: updateKoreksiAdminKematian,
+    deletePengajuanKematian: deletePengajuanKematian,
+    searchPublicDataKematian: searchPublicDataKematian,
+    generateExcelFromKematianRows: generateExcelFromKematianRows,
+
+    // 6. Surat Pindah
+    simpanPengajuanPindah: simpanPengajuanPindah,
+    getAdminPengajuanPindah: getAdminPengajuanPindah,
+    updatePengajuanPindah: updatePengajuanPindah,
+    deletePengajuanPindah: deletePengajuanPindah,
+    generateExcelFromPindahRows: generateExcelFromPindahRows,
+
+    // 7. Live Chat
+    getLiveChatStatus: getLiveChatStatus,
+    setLiveChatStatus: setLiveChatStatus,
+    checkJamKerjaLiveChat: checkJamKerjaLiveChat,
+    sendChatMessage: sendChatMessage,
+    getChatMessagesByRoom: getChatMessagesByRoom,
+    getActiveChatRooms: getActiveChatRooms,
+    endLiveChatSession: endLiveChatSession,
+
+    // 8. Log Aktivitas, Backup & Pengaturan
+    getActivityLogs: getActivityLogs,
+    clearAllActivityLogs: clearAllActivityLogs,
+    previewBackupDeleteData: previewBackupDeleteData,
+    backupDataByFilterToExcel: backupDataByFilterToExcel,
+    deleteDataByFilter: deleteDataByFilter,
+    getPublicAnnouncement: getPublicAnnouncement,
+    savePublicAnnouncement: savePublicAnnouncement,
+    getOperatorEditPermissions: getOperatorEditPermissions,
+    saveOperatorEditPermissions: saveOperatorEditPermissions,
+    getPublicUpdateInfoByQuery: getPublicUpdateInfoByQuery
+  };
+
+  // Endpoint pengaturan 2FA opsional (aktif otomatis bila fungsinya sudah ditambahkan di Auth.gs)
+  if (typeof get2FAStatus === 'function') actions.get2FAStatus = get2FAStatus;
+  if (typeof initSetup2FA === 'function') actions.initSetup2FA = initSetup2FA;
+  if (typeof confirmSetup2FA === 'function') actions.confirmSetup2FA = confirmSetup2FA;
+  if (typeof disableOwn2FA === 'function') actions.disableOwn2FA = disableOwn2FA;
+  if (typeof reset2FAUser === 'function') actions.reset2FAUser = reset2FAUser;
+
+  return actions;
+}
+
+// Daftar endpoint yang boleh diakses sebelum memiliki token sesi login
+var PUBLIC_ACTIONS_ = {
+  loginAdmin: true,
+  verifyLogin2FA: true,
+  searchPublicData: true,
+  searchPublicDataKematian: true,
+  getPublicAnnouncement: true,
+  getPublicUpdateInfoByQuery: true,
+  getLiveChatStatus: true,
+  checkJamKerjaLiveChat: true
+};
+
+// Daftar 3 endpoint Live Chat yang bersifat ganda (Warga publik & Operator bertoken)
+var DUAL_CHAT_ACTIONS_ = {
+  sendChatMessage: true,
+  getChatMessagesByRoom: true,
+  endLiveChatSession: true
+};
+
+function isMissingTokenAtRouter_(action, args) {
+  if (PUBLIC_ACTIONS_[action]) return false;
+
+  if (DUAL_CHAT_ACTIONS_[action]) {
+    if (action === 'sendChatMessage') {
+      var senderType = String(args[1] || '').toUpperCase().trim();
+      var chatToken = args[4];
+      return senderType !== 'WARGA' && (!chatToken || typeof chatToken !== 'string' || !chatToken.trim());
+    }
+    if (action === 'getChatMessagesByRoom') {
+      var isOperator = args[1] === true;
+      var readToken = args[2];
+      return isOperator && (!readToken || typeof readToken !== 'string' || !readToken.trim());
+    }
+    if (action === 'endLiveChatSession') {
+      var actorType = String(args[1] || '').toUpperCase().trim();
+      var endToken = args[2];
+      return actorType !== 'WARGA' && (!endToken || typeof endToken !== 'string' || !endToken.trim());
+    }
+  }
+
+  // Endpoint Admin/Operator lainnya wajib membawa token di args[0]
+  var token = args[0];
+  return !token || typeof token !== 'string' || !token.trim();
+}
+
+function doPost(e) {
+  try {
+    if (!e || !e.postData || typeof e.postData.contents !== 'string' || !e.postData.contents) {
+      return apiJsonResponse_({ __apiError: true, message: 'Body request kosong.' });
+    }
+
+    // Batasi ukuran payload (maks 5 MB) untuk mencegah spam/DoS
+    if (e.postData.contents.length > 5 * 1024 * 1024) {
+      return apiJsonResponse_({ __apiError: true, message: 'Ukuran request terlalu besar.' });
+    }
+
+    var payload;
+    try {
+      payload = JSON.parse(e.postData.contents);
+    } catch (parseErr) {
+      return apiJsonResponse_({ __apiError: true, message: 'Format JSON tidak valid.' });
+    }
+
+    if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+      return apiJsonResponse_({ __apiError: true, message: 'Struktur payload tidak valid.' });
+    }
+
+    var action = String(payload.action || '').trim();
+    var args = Array.isArray(payload.args) ? payload.args : [];
+
+    if (args.length > 10) {
+      return apiJsonResponse_({ __apiError: true, message: 'Jumlah parameter tidak valid.' });
+    }
+
+    var allowed = getAllowedActions_();
+    if (!Object.prototype.hasOwnProperty.call(allowed, action) || typeof allowed[action] !== 'function') {
+      return apiJsonResponse_({ __apiError: true, message: 'Endpoint tidak diizinkan.' });
+    }
+
+    // Lapis pengaman token di pintu masuk router
+    if (isMissingTokenAtRouter_(action, args)) {
+      return apiJsonResponse_({
+        success: false,
+        authExpired: true,
+        message: 'Sesi login tidak ditemukan atau telah berakhir. Silakan login kembali.'
+      });
+    }
+
+    var result = allowed[action].apply(null, args);
+    return apiJsonResponse_(result);
+  } catch (err) {
+    console.error('doPost API Error:', err && err.stack ? err.stack : err);
+    return apiJsonResponse_({
+      __apiError: true,
+      message: 'Terjadi kesalahan internal pada server. Silakan coba lagi.'
+    });
+  }
+}
+
+function apiJsonResponse_(data) {
+  return ContentService
+    .createTextOutput(JSON.stringify(data === undefined ? null : data))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doGet() {
+  return apiJsonResponse_({ status: 'OK', message: 'API YANUM Lubuk Baja Aktif!' });
+}
+Perubahan Utama & Langkah Lanjutan
+verifyLogin2FA di PUBLIC_ACTIONS_: Diperlukan karena saat verifikasi OTP, user belum memiliki token sesi login (ktp_token) dan hanya membawa tempToken yang divalidasi langsung di CacheService dalam verifyLogin2FA.
+
+Endpoint Setup/Reset 2FA aman dari error: Pengecekan typeof ... === 'function' memastikan Code.gs tidak akan error meskipun fungsi setup QR (initSetup2FA, confirmSetup2FA, dll.) belum dipasang di Auth.gs.
+
+Deploy Ulang GAS: Setelah menyimpan Auth.gs dan Code.gs, klik Deploy → Manage deployments → Edit (ikon pensil) → Version: New version → Deploy.
+
+Silakan kirim isi api.js jika ingin dicek apakah verifyLogin2FA perlu didaftarkan manual di sana, atau beri tahu jika ingin langsung lanjut menambahkan menu aktivasi QR Code Google Authenticator & tombol Reset 2FA di halaman Admin.
+
+// ==========================================================
+
+// MODUL AUTENTIKASI, HASHING & MANAJEMEN SESI (Auth.gs)
+
+// ==========================================================
+
+
+
+var SESSION_PREFIX_ = 'TKN-';
+
+var SESSION_TTL_MS_ = 12 * 60 * 60 * 1000; // Maksimal 12 Jam sejak login
+
+var SESSION_IDLE_MS_ = 30 * 60 * 1000; // Maksimal 30 Menit tanpa aktivitas di server
+
+var SESSION_TOUCH_INTERVAL_MS_ = 2 * 60 * 1000; // Update lastActivityAt maks tiap 2 menit
+
+var LOGIN_MAX_ATTEMPTS_ = 5;
+
+var LOGIN_LOCK_SECONDS_ = 900; // 15 Menit
+
+var CLEANUP_THROTTLE_SECONDS_ = 3600; // Bersihkan token kedaluwarsa maks 1x/jam
+
+var TOKEN_REGEX_ = /^TKN-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?:[0-9a-f]{32})?$/i;
+
+
+
+function getSessionStore_() {
+
+return PropertiesService.getScriptProperties();
+
+}
+
+
+
+function isValidTokenFormat_(token) {
+
+return typeof token === 'string' && TOKEN_REGEX_.test(token);
+
+}
+
+
+
+function hashPassword_(password, salt) {
+
+var raw = String(password || '') + String(salt || '');
+
+var signature = Utilities.computeDigest(
+
+Utilities.DigestAlgorithm.SHA_256,
+
+raw,
+
+Utilities.Charset.UTF_8
+
+);
+
+return signature.map(function(byte) {
+
+var v = (byte < 0 ? byte + 256 : byte).toString(16);
+
+return v.length === 1 ? '0' + v : v;
+
+}).join('');
+
+}
+
+
+
+function constantTimeEqual_(a, b) {
+
+if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) {
+
+return false;
+
+}
+
+var diff = 0;
+
+for (var i = 0; i < a.length; i++) {
+
+diff |= (a.charCodeAt(i) ^ b.charCodeAt(i));
+
+}
+
+return diff === 0;
+
+}
+
+
+
+function generateToken_() {
+
+return SESSION_PREFIX_ + Utilities.getUuid() + Utilities.getUuid().replace(/-/g, '');
+
+}
+
+
+
+function cleanupExpiredTokens_(force) {
+
+try {
+
+var cache = CacheService.getScriptCache();
+
+if (!force && cache.get('LAST_TKN_CLEANUP_')) {
+
+return;
+
+}
+
+cache.put('LAST_TKN_CLEANUP_', '1', CLEANUP_THROTTLE_SECONDS_);
+
+
+
+var props = getSessionStore_();
+
+var all = props.getProperties();
+
+var now = new Date().getTime();
+
+
+
+for (var key in all) {
+
+if (key.indexOf(SESSION_PREFIX_) === 0) {
+
+try {
+
+var s = JSON.parse(all[key]);
+
+var exp = s ? (s.expiredAt || s.expires || 0) : 0;
+
+var lastAct = s ? (s.lastActivityAt || 0) : 0;
+
+var isIdleExpired = lastAct > 0 && (now - lastAct > SESSION_IDLE_MS_);
+
+
+
+if (!s || now > exp || isIdleExpired) {
+
+props.deleteProperty(key);
+
+}
+
+} catch (e) {
+
+props.deleteProperty(key);
+
+}
+
+}
+
+}
+
+} catch (e) {}
+
+}
+
+
+
+function revokeUserSessions_(userId) {
+
+if (!userId) return;
+
+try {
+
+var props = getSessionStore_();
+
+var all = props.getProperties();
+
+
+
+for (var key in all) {
+
+if (key.indexOf(SESSION_PREFIX_) === 0) {
+
+try {
+
+var s = JSON.parse(all[key]);
+
+if (s && s.userId === userId) {
+
+props.deleteProperty(key);
+
+}
+
+} catch (e) {
+
+props.deleteProperty(key);
+
+}
+
+}
+
+}
+
+} catch (e) {}
+
+}
+
+
+
+function validateSession_(token) {
+
+if (!isValidTokenFormat_(token)) {
+
+return null;
+
+}
+
+try {
+
+var props = getSessionStore_();
+
+var sessionRaw = props.getProperty(token);
+
+if (!sessionRaw) return null;
+
+
+
+var session = JSON.parse(sessionRaw);
+
+var now = new Date().getTime();
+
+var exp = session ? (session.expiredAt || session.expires || 0) : 0;
+
+var lastAct = session ? (session.lastActivityAt || 0) : 0;
+
+
+
+if (!session || now > exp || (lastAct > 0 && (now - lastAct > SESSION_IDLE_MS_))) {
+
+props.deleteProperty(token);
+
+return null;
+
+}
+
+
+
+// Perbarui lastActivityAt maksimal setiap 2 menit agar hemat I/O
+
+if (!lastAct || (now - lastAct > SESSION_TOUCH_INTERVAL_MS_)) {
+
+session.lastActivityAt = now;
+
+try {
+
+props.setProperty(token, JSON.stringify(session));
+
+} catch (ignore) {}
+
+}
+
+
+
+session.role = (session.role || '').toString().toUpperCase().trim();
+
+return session;
+
+} catch (e) {
+
+try {
+
+getSessionStore_().deleteProperty(token);
+
+} catch (ignore) {}
+
+return null;
+
+}
+
+}
+
+
+
+function createUserSession_(userObj, logDetail) {
+
+cleanupExpiredTokens_(false);
+
+
+
+var now = new Date().getTime();
+
+var token = generateToken_();
+
+var sessionData = {
+
+token: token,
+
+userId: userObj.idUser,
+
+nama: userObj.nama,
+
+username: userObj.username,
+
+role: userObj.role,
+
+createdAt: now,
+
+lastActivityAt: now,
+
+expiredAt: now + SESSION_TTL_MS_
+
+};
+
+
+
+getSessionStore_().setProperty(token, JSON.stringify(sessionData));
+
+if (typeof logActivity_ === 'function') {
+
+logActivity_(userObj.username, 'LOGIN', userObj.idUser, logDetail || 'Login sukses');
+
+}
+
+
+
+return {
+
+success: true,
+
+token: token,
+
+user: {
+
+idUser: userObj.idUser,
+
+nama: userObj.nama,
+
+username: userObj.username,
+
+role: userObj.role
+
+}
+
+};
+
+}
+
+
+
+function loginAdmin(username, password) {
+
+try {
+
+var cleanUser = (typeof username === 'string') ? username.trim().toLowerCase() : '';
+
+var rawPass = (typeof password === 'string') ? password : '';
+
+
+
+if (!cleanUser || !rawPass) {
+
+return { success: false, message: 'Username dan password wajib diisi.' };
+
+}
+
+if (cleanUser.length > 50 || rawPass.length > 128) {
+
+return { success: false, message: 'Format username atau password tidak valid.' };
+
+}
+
+
+
+// Rate Limiter: maksimal 5 kali gagal login dalam 15 menit
+
+var cache = CacheService.getScriptCache();
+
+var failKey = 'LOGIN_FAIL_' + cleanUser;
+
+var attempts = parseInt(cache.get(failKey) || '0', 10);
+
+if (attempts >= LOGIN_MAX_ATTEMPTS_) {
+
+return {
+
+success: false,
+
+message: 'Terlalu banyak percobaan login gagal. Coba lagi dalam 15 menit.'
+
+};
+
+}
+
+
+
+var userSheet = getSheet_('USERS');
+
+var users = userSheet.getDataRange().getDisplayValues();
+
+if (users.length <= 1) {
+
+if (typeof setupInitialAdmin_ === 'function') {
+
+setupInitialAdmin_();
+
+users = userSheet.getDataRange().getDisplayValues();
+
+} else {
+
+return { success: false, message: 'Username atau password salah.' };
+
+}
+
+}
+
+
+
+var foundUser = null;
+
+for (var i = 1; i < users.length; i++) {
+
+var rowUser = (users[i][2] || '').toString().trim().toLowerCase();
+
+if (rowUser && rowUser === cleanUser) {
+
+foundUser = {
+
+idUser: (users[i][0] || '').toString().trim(),
+
+nama: (users[i][1] || '').toString().trim(),
+
+username: (users[i][2] || '').toString().trim(),
+
+hash: (users[i][3] || '').toString().trim(),
+
+salt: (users[i][4] || '').toString().trim(),
+
+role: (users[i][5] || '').toString().toUpperCase().trim(),
+
+totpSecret: (users[i][7] || '').toString().trim(), // Kolom H (indeks 7)
+
+totpEnabled: (users[i][8] || '').toString().toUpperCase().trim() === 'TRUE' // Kolom I (indeks 8)
+
+};
+
+break;
+
+}
+
+}
+
+
+
+// Tetap jalankan hashing dummy bila user tidak ditemukan (cegah timing side-channel)
+
+var isPasswordValid = false;
+
+if (foundUser && foundUser.hash && foundUser.salt) {
+
+var checkHash = hashPassword_(rawPass, foundUser.salt);
+
+isPasswordValid = constantTimeEqual_(checkHash, foundUser.hash);
+
+} else {
+
+hashPassword_(rawPass, 'dummy-salt-yanum-lbj');
+
+}
+
+
+
+if (!foundUser || !isPasswordValid) {
+
+var nextAttempts = attempts + 1;
+
+cache.put(failKey, String(nextAttempts), LOGIN_LOCK_SECONDS_);
+
+var sisa = Math.max(0, LOGIN_MAX_ATTEMPTS_ - nextAttempts);
+
+var msg = sisa > 0
+
+? 'Username atau password salah. Sisa percobaan: ' + sisa + 'x.'
+
+: 'Terlalu banyak percobaan login gagal. Akun dikunci sementara selama 15 menit.';
+
+return { success: false, message: msg };
+
+}
+
+
+
+cache.remove(failKey);
+
+
+
+// Cek Google Authenticator (2FA) pada Kolom H (TOTP_SECRET) & Kolom I (TOTP_ENABLED)
+
+if (foundUser.totpEnabled && foundUser.totpSecret) {
+
+var tempToken = '2FA-' + Utilities.getUuid();
+
+var pendingData = {
+
+idUser: foundUser.idUser,
+
+nama: foundUser.nama,
+
+username: foundUser.username,
+
+role: foundUser.role,
+
+secret: foundUser.totpSecret,
+
+attempts: 0
+
+};
+
+// Token sementara berlaku 3 menit (180 detik)
+
+cache.put(tempToken, JSON.stringify(pendingData), 180);
+
+
+
+return {
+
+success: true,
+
+require2FA: true,
+
+tempToken: tempToken,
+
+message: 'Masukkan 6 digit kode Google Authenticator.'
+
+};
+
+}
+
+
+
+// Jika 2FA tidak aktif, langsung buat token sesi login seperti biasa
+
+return createUserSession_(foundUser, 'Login sukses');
+
+} catch (err) {
+
+console.error('loginAdmin error:', err);
+
+return {
+
+success: false,
+
+message: 'Terjadi kesalahan pada server saat proses login. Silakan coba lagi.'
+
+};
+
+}
+
+}
+
+
+
+function verifyLogin2FA(tempToken, otpCode) {
+
+try {
+
+var cleanTemp = (typeof tempToken === 'string') ? tempToken.trim() : '';
+
+var cleanOtp = String(otpCode || '').replace(/\D/g, '').trim();
+
+
+
+if (!cleanTemp || cleanOtp.length !== 6) {
+
+return { success: false, message: 'Kode Authenticator harus terdiri dari 6 digit angka.' };
+
+}
+
+
+
+var cache = CacheService.getScriptCache();
+
+var raw = cache.get(cleanTemp);
+
+if (!raw) {
+
+return { success: false, message: 'Sesi verifikasi 2FA telah berakhir. Silakan login ulang.' };
+
+}
+
+
+
+var pending = JSON.parse(raw);
+
+pending.attempts = (pending.attempts || 0) + 1;
+
+
+
+if (pending.attempts > 5) {
+
+cache.remove(cleanTemp);
+
+return { success: false, message: 'Terlalu banyak percobaan kode salah. Silakan login ulang.' };
+
+}
+
+
+
+if (!verifyTotpCode_(pending.secret, cleanOtp, 1)) {
+
+cache.put(cleanTemp, JSON.stringify(pending), 180);
+
+var sisa = Math.max(0, 5 - pending.attempts);
+
+return {
+
+success: false,
+
+message: sisa > 0
+
+? 'Kode Google Authenticator salah. Sisa percobaan: ' + sisa + 'x.'
+
+: 'Terlalu banyak percobaan kode salah. Silakan login ulang.'
+
+};
+
+}
+
+
+
+// Cegah pemakaian ulang (replay) kode OTP yang sama dalam 90 detik
+
+var usedKey = '2FA_USED_' + pending.username.toLowerCase() + '_' + cleanOtp;
+
+if (cache.get(usedKey)) {
+
+return { success: false, message: 'Kode ini baru saja digunakan. Tunggu kode 6 digit berikutnya.' };
+
+}
+
+cache.put(usedKey, '1', 90);
+
+cache.remove(cleanTemp);
+
+
+
+return createUserSession_(pending, 'Login sukses (2FA)');
+
+} catch (err) {
+
+console.error('verifyLogin2FA error:', err);
+
+return {
+
+success: false,
+
+message: 'Terjadi kesalahan pada server saat verifikasi 2FA.'
+
+};
+
+}
+
+}
+
+
+
+function logoutAdmin(token) {
+
+if (isValidTokenFormat_(token)) {
+
+var props = getSessionStore_();
+
+var session = validateSession_(token);
+
+if (session && typeof logActivity_ === 'function') {
+
+logActivity_(session.username, 'LOGOUT', session.userId, 'User logout');
+
+}
+
+props.deleteProperty(token);
+
+}
+
+return { success: true };
+
+}
+
+// ==========================================================
+
+// HELPER TOTP (GOOGLE AUTHENTICATOR - RFC 6238)
+
+// ==========================================================
+
+var TOTP_ALPHABET_ = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+
+
+
+function generateTotpSecret_(length) {
+
+var len = length || 20; // 20 karakter Base32 = 100-bit entropy
+
+var secret = '';
+
+for (var i = 0; i < len; i++) {
+
+var uuidByte = Utilities.computeDigest(
+
+Utilities.DigestAlgorithm.SHA_256,
+
+Utilities.getUuid() + ':' + Date.now() + ':' + i
+
+)[0] & 0xff;
+
+secret += TOTP_ALPHABET_.charAt(uuidByte % 32);
+
+}
+
+return secret;
+
+}
+
+
+
+function base32ToSignedBytes_(base32) {
+
+var clean = String(base32 || '').toUpperCase().replace(/[^A-Z2-7]/g, '');
+
+var bits = '';
+
+for (var i = 0; i < clean.length; i++) {
+
+var val = TOTP_ALPHABET_.indexOf(clean.charAt(i));
+
+bits += ('00000' + val.toString(2)).slice(-5);
+
+}
+
+var bytes = [];
+
+for (var j = 0; j + 8 <= bits.length; j += 8) {
+
+var b = parseInt(bits.substring(j, j + 8), 2);
+
+bytes.push(b > 127 ? b - 256 : b); // GAS butuh signed byte (-128..127)
+
+}
+
+return bytes;
+
+}
+
+
+
+function generateTotpCode_(secretBase32, counter) {
+
+var keyBytes = base32ToSignedBytes_(secretBase32);
+
+var msgBytes = [0, 0, 0, 0, 0, 0, 0, 0];
+
+var c = counter;
+
+for (var i = 7; i >= 0; i--) {
+
+var b = c & 0xff;
+
+msgBytes[i] = b > 127 ? b - 256 : b;
+
+c = Math.floor(c / 256);
+
+}
+
+
+
+var hmac = Utilities.computeHmacSignature(
+
+Utilities.MacAlgorithm.HMAC_SHA_1,
+
+msgBytes,
+
+keyBytes
+
+);
+
+
+
+var offset = hmac[hmac.length - 1] & 0x0f;
+
+var binCode =
+
+((hmac[offset] & 0x7f) << 24) |
+
+((hmac[offset + 1] & 0xff) << 16) |
+
+((hmac[offset + 2] & 0xff) << 8) |
+
+(hmac[offset + 3] & 0xff);
+
+
+
+return ('000000' + (binCode % 1000000)).slice(-6);
+
+}
+
+
+
+// Verifikasi kode 6 digit dengan toleransi +-1 interval (30 detik) untuk selisih jam HP
+
+function verifyTotpCode_(secretBase32, inputCode, windowStep) {
+
+var code = String(inputCode || '').replace(/\D/g, '').trim();
+
+if (code.length !== 6 || !secretBase32) return false;
+
+
+
+var step = (typeof windowStep === 'number') ? windowStep : 1;
+
+var currentCounter = Math.floor(Date.now() / 1000 / 30);
+
+
+
+for (var w = -step; w <= step; w++) {
+
+if (generateTotpCode_(secretBase32, currentCounter + w) === code) {
+
+return true;
+
+}
+
+}
+
+return false;
+
+}
+
+
+
+Auth.gs
+
+Auth.gs yang Anda kirim sudah benar untuk verifikasi login 2FA, tetapi masih membutuhkan fungsi setup QR Code, cek status, nonaktifkan 2FA, dan reset 2FA oleh Administrator agar fitur Google Authenticator bisa diaktifkan dan dikelola langsung dari dashboard.
+
+Ketiga file lengkap (backend & frontend) sudah disiapkan agar langsung jalan end-to-end:
+
+File Siap Pakai
+Auth_gs.txt (salin seluruh isinya ke file Auth.gs di Google Apps Script):
+
+Ikon TXT
+Auth_gs
+ TXT 
+index.html (unggah ke GitHub — tambahan kartu Google Authenticator di menu Ganti Password, pustaka qrcode.min.js lokal browser, & versi aset ?v=2.9):
+
+Ikon HTML
+index
+ HTML 
+app.js (unggah ke GitHub — tambahan popup 6 digit OTP saat login, setup/nonaktifkan 2FA, dan tombol Reset 2FA di menu Kelola User):
+
+Ikon JS
+app
+// ==========================================================
+// 1. GLOBAL STATE & SESSION MANAGEMENT
+// ==========================================================
+var currentToken = null;
+var currentUser = null;
+
+// State Hak Akses Edit Data Operator
+var operatorEditPerms = {
+  ktp: false,
+  kematian: false,
+  kk: false,
+  pindah: false
+};
+
+function canUserEdit(serviceKey) {
+  if (!currentUser) return false;
+  var role = (currentUser.role || '').toString().toUpperCase().trim();
+  if (role === 'ADMINISTRATOR') return true;
+  if (role === 'OPERATOR') return operatorEditPerms[serviceKey] === true;
+  return false;
+}
+
+// State Pengajuan KTP
+var allDataList = [];
+var filteredDataList = [];
+var currentPage = 1;
+var pageSize = 10;
+var currentSortCol = null;
+var currentSortDir = 'asc';
+
+// State Pengajuan KK
+var allKKList = [];
+var filteredKKList = [];
+var currentKKPage = 1;
+var kkPageSize = 10;
+
+// State Akte Kematian
+var allKematianList = [];
+var filteredKematianList = [];
+var currentKmPage = 1;
+var kmPageSize = 10;
+
+// State Surat Pindah
+var allPindahList = [];
+var filteredPindahList = [];
+var currentPindahPage = 1;
+var pindahPageSize = 10;
+
+// State Polling & Live Chat
+var notifPollingInterval = null;
+var wargaRoomId = null;
+var wargaPollingTimer = null;
+var operatorPollingTimer = null;
+var activeOperatorRoomId = null;
+
+
+// ==========================================================
+// 2. HELPER UTILITY (FORMAT TANGGAL, MODAL & SANITASI)
+// ==========================================================
+function safeToggleDisplay(elementId, show) {
+  var el = document.getElementById(elementId);
+  if (!el) return;
+  if (show) {
+    el.classList.remove('d-none');
+    el.style.display = '';
+  } else {
+    el.classList.add('d-none');
+    el.style.display = 'none';
+  }
+}
+
+function safeHideModal(modalId) {
+  var m = document.getElementById(modalId);
+  if (!m) return;
+  var inst = bootstrap.Modal.getInstance(m);
+  if (inst) inst.hide();
+}
+
+function getTodayWIBString() {
+  try {
+    return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' }).format(new Date());
+  } catch (e) {
+    var wib = new Date(Date.now() + 7 * 60 * 60 * 1000);
+    return wib.toISOString().split('T')[0];
+  }
+}
+
+function escapeHtml(text) {
+  if (text === null || text === undefined) return '';
+  return text.toString()
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+
+function encodeJsParam(val) {
+  return encodeURIComponent((val === null || val === undefined) ? '' : val.toString())
+    .replace(/'/g, '%27')
+    .replace(/"/g, '%22');
+}
+
+function generateSecureRoomId() {
+  if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+    return 'ROOM-' + window.crypto.randomUUID();
+  }
+  if (window.crypto && window.crypto.getRandomValues) {
+    var arr = new Uint8Array(12);
+    window.crypto.getRandomValues(arr);
+    var hex = Array.from(arr, function(b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+    return 'ROOM-' + hex;
+  }
+  return 'ROOM-' + Date.now() + '-' + Math.random().toString(36).substring(2, 12);
+}
+
+function downloadBase64Excel(base64, mimeType, fileName) {
+  var byteChars = atob(base64);
+  var byteNumbers = new Array(byteChars.length);
+  for (var i = 0; i < byteChars.length; i++) {
+    byteNumbers[i] = byteChars.charCodeAt(i);
+  }
+  var blob = new Blob([new Uint8Array(byteNumbers)], {
+    type: mimeType || 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+  });
+  var blobUrl = URL.createObjectURL(blob);
+  var link = document.createElement('a');
+  link.href = blobUrl;
+  link.download = fileName || 'Export_Data.xlsx';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  setTimeout(function() { URL.revokeObjectURL(blobUrl); }, 5000);
+}
+
+function parseDateStrToTime(str) {
+  if (!str || str === '-' || str === 'null' || str === 'undefined') return 0;
+  try {
+    str = str.toString().trim();
+    var spaceParts = str.split('T');
+    if (spaceParts.length === 1) spaceParts = str.split(' ');
+    var dateOnly = spaceParts[0];
+    var timePart = (spaceParts.length > 1 && spaceParts[1].indexOf(':') > -1)
+      ? spaceParts[1].split('.')[0].replace('Z', '')
+      : '00:00:00';
+    var tParts = timePart.split(':');
+    var hh = parseInt(tParts[0], 10) || 0;
+    var mm = parseInt(tParts[1], 10) || 0;
+    var ss = parseInt(tParts[2], 10) || 0;
+
+    if (dateOnly.indexOf('-') > -1) {
+      var p = dateOnly.split('-');
+      if (p.length === 3) {
+        if (p[0].length === 4) {
+          return new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10), hh, mm, ss).getTime();
+        }
+        if (p[2].length === 4) {
+          return new Date(parseInt(p[2], 10), parseInt(p[1], 10) - 1, parseInt(p[0], 10), hh, mm, ss).getTime();
+        }
+      }
+    }
+    var d = new Date(str);
+    return isNaN(d.getTime()) ? 0 : d.getTime();
+  } catch (e) {
+    return 0;
+  }
+}
+
+function formatDisplayDate(val) {
+  if (!val || val === '-' || val === 'null' || val === 'undefined') return '-';
+  val = val.toString().trim();
+  var dateOnly = val.split('T')[0].split(' ')[0];
+  if (dateOnly.indexOf('-') > -1) {
+    var p = dateOnly.split('-');
+    if (p.length === 3 && p[0].length === 4) {
+      return p[2] + '-' + p[1] + '-' + p[0];
+    }
+    if (p.length === 3 && p[0].length === 2 && p[2].length === 4) {
+      return dateOnly;
+    }
+  }
+  return val;
+}
+
+function formatToInputDate(val) {
+  if (!val || val === '-' || val === 'null' || val === 'undefined') return '';
+  val = val.toString().trim();
+  var dateOnly = val.split('T')[0].split(' ')[0];
+  if (dateOnly.indexOf('-') > -1) {
+    var p = dateOnly.split('-');
+    if (p.length === 3) {
+      if (p[0].length === 2 && p[2].length === 4) return p[2] + '-' + p[1] + '-' + p[0];
+      if (p[0].length === 4) return p[0] + '-' + p[1] + '-' + p[2];
+    }
+  }
+  return '';
+}
+
+function renderBadgeStatus(status) {
+  var st = (status || '').toUpperCase().trim();
+  if (st === 'MENUNGGU') return '<span class="badge bg-warning text-dark"><i class="bi bi-clock me-1"></i>MENUNGGU</span>';
+  if (st === 'PROSES') return '<span class="badge bg-primary"><i class="bi bi-gear-wide-connected me-1"></i>PROSES</span>';
+  if (st === 'DITOLAK') return '<span class="badge bg-danger"><i class="bi bi-x-circle me-1"></i>DITOLAK</span>';
+  if (st === 'SELESAI') return '<span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>SELESAI</span>';
+  if (st === 'SUDAH DI AMBIL' || st === 'SUDAH DIAMBIL') return '<span class="badge bg-secondary"><i class="bi bi-hand-thumbs-up me-1"></i>SUDAH DIAMBIL</span>';
+  return `<span class="badge bg-secondary">${escapeHtml(status)}</span>`;
+}
+
+function togglePasswordVisibility(inputId, btn) {
+  var input = document.getElementById(inputId);
+  if (!input) return;
+  var icon = btn ? btn.querySelector('i') : null;
+  if (input.type === 'password') {
+    input.type = 'text';
+    if (icon) icon.className = 'bi bi-eye-slash';
+  } else {
+    input.type = 'password';
+    if (icon) icon.className = 'bi bi-eye';
+  }
+}
+
+
+// ==========================================================
+// 3. NAVIGASI TAMPILAN & SIDEBAR MENU
+// ==========================================================
+function showAdminView() {
+  safeToggleDisplay('viewPublic', false);
+  safeToggleDisplay('viewLogin', false);
+  safeToggleDisplay('viewAdmin', true);
+  safeToggleDisplay('liveChatWidget', false);
+
+  buildSidebarMenu();
+
+  var toggleWrap = document.getElementById('adminLiveChatToggleWrapper');
+  if (toggleWrap) {
+    var isAdmin = currentUser && (currentUser.role || '').toUpperCase().trim() === 'ADMINISTRATOR';
+    toggleWrap.classList.toggle('d-none', !isAdmin);
+    toggleWrap.classList.toggle('d-flex', isAdmin);
+  }
+
+  if (typeof updateChatSoundButtonUI === 'function') updateChatSoundButtonUI();
+  startAdminIdleMonitor();
+
+  navigateAdminSection('dashboard');
+  startNotifPolling(true);
+}
+
+function showLoginView() {
+  if (typeof stopAdminIdleMonitor === 'function') stopAdminIdleMonitor();
+  if (notifPollingInterval) {
+    clearInterval(notifPollingInterval);
+    notifPollingInterval = null;
+  }
+  if (typeof closeOperatorChatModal === 'function') closeOperatorChatModal();
+
+  safeToggleDisplay('viewPublic', false);
+  safeToggleDisplay('viewAdmin', false);
+  safeToggleDisplay('viewLogin', true);
+  safeToggleDisplay('liveChatWidget', false);
+}
+
+function showPublicView() {
+  if (typeof stopAdminIdleMonitor === 'function') stopAdminIdleMonitor();
+  safeToggleDisplay('viewAdmin', false);
+  safeToggleDisplay('viewLogin', false);
+  safeToggleDisplay('viewPublic', true);
+
+  var toggleWrap = document.getElementById('adminLiveChatToggleWrapper');
+  if (toggleWrap) {
+    toggleWrap.classList.add('d-none');
+    toggleWrap.classList.remove('d-flex');
+  }
+
+  if (notifPollingInterval) {
+    clearInterval(notifPollingInterval);
+    notifPollingInterval = null;
+  }
+  closeOperatorChatModal();
+
+  if (typeof loadPublicAnnouncement === 'function') {
+    loadPublicAnnouncement();
+  }
+
+  if (typeof syncPublicLiveChatVisibility === 'function') {
+    syncPublicLiveChatVisibility();
+  } else {
+    safeToggleDisplay('liveChatWidget', true);
+  }
+}
+
+function toggleSidebar() {
+  var sidebar = document.getElementById('sidebar');
+  if (!sidebar) return;
+  if (window.innerWidth <= 768) sidebar.classList.toggle('show-mobile');
+  else sidebar.classList.toggle('collapsed');
+}
+
+function buildSidebarMenu() {
+  var role = (currentUser && currentUser.role) ? currentUser.role.toString().toUpperCase().trim() : '';
+  var isSuper = (role === 'ADMINISTRATOR');
+  var menuContainer = document.getElementById('adminSidebarMenu');
+  if (!menuContainer) return;
+
+  var menu = `
+    <li class="nav-item">
+      <a href="javascript:void(0)" class="nav-link active" onclick="navigateAdminSection('dashboard', this)">
+        <i class="bi bi-speedometer2"></i><span class="sidebar-text">Dashboard</span>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a href="javascript:void(0)" class="nav-link" onclick="navigateAdminSection('dataPengajuan', this)">
+        <i class="bi bi-card-heading"></i><span class="sidebar-text">Pengajuan KTP</span>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a href="javascript:void(0)" class="nav-link" onclick="navigateAdminSection('pengajuanKematian', this)">
+        <i class="bi bi-file-earmark-medical"></i><span class="sidebar-text">Akte Kematian</span>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a href="javascript:void(0)" class="nav-link" onclick="navigateAdminSection('pengajuanKK', this)">
+        <i class="bi bi-people"></i><span class="sidebar-text">Pengajuan KK</span>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a href="javascript:void(0)" class="nav-link" onclick="navigateAdminSection('pengajuanPindah', this)">
+        <i class="bi bi-box-arrow-right"></i><span class="sidebar-text">Surat Pindah</span>
+      </a>
+    </li>
+  `;
+
+  if (isSuper) {
+    menu += `
+      <li class="nav-item">
+        <a href="javascript:void(0)" class="nav-link" onclick="navigateAdminSection('userManagement', this)">
+          <i class="bi bi-person-gear"></i><span class="sidebar-text">Kelola User</span>
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="javascript:void(0)" class="nav-link" onclick="navigateAdminSection('hakAksesEdit', this)">
+          <i class="bi bi-sliders2-vertical"></i><span class="sidebar-text">Hak Akses Edit</span>
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="javascript:void(0)" class="nav-link" onclick="navigateAdminSection('backupCleanup', this)">
+          <i class="bi bi-database-gear"></i><span class="sidebar-text">Backup &amp; Hapus</span>
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="javascript:void(0)" class="nav-link" onclick="navigateAdminSection('activityLog', this)">
+          <i class="bi bi-journal-text"></i><span class="sidebar-text">Log Aktivitas</span>
+        </a>
+      </li>
+    `;
+  }
+
+  menu += `
+    <li class="nav-item">
+      <a href="javascript:void(0)" id="navGantiPassword" class="nav-link" onclick="navigateAdminSection('gantiPassword', this)">
+        <i class="bi bi-shield-lock"></i><span class="sidebar-text">Ganti Password</span>
+      </a>
+    </li>
+    <li class="nav-item mt-3">
+      <a href="javascript:void(0)" class="nav-link text-danger" onclick="handleLogout()">
+        <i class="bi bi-box-arrow-left"></i><span class="sidebar-text">Logout</span>
+      </a>
+    </li>
+  `;
+  menuContainer.innerHTML = menu;
+}
+
+function navigateAdminSection(sectionName, element) {
+  if (element) {
+    document.querySelectorAll('#adminSidebarMenu .nav-link').forEach(function(el) {
+      el.classList.remove('active');
+    });
+    element.classList.add('active');
+  }
+
+  if (window.innerWidth <= 768) {
+    var sb = document.getElementById('sidebar');
+    if (sb) sb.classList.remove('show-mobile');
+  }
+
+  safeToggleDisplay('adminSectionDashboard', false);
+  safeToggleDisplay('adminSectionDataPengajuan', false);
+  safeToggleDisplay('adminSectionPengajuanKK', false);
+  safeToggleDisplay('adminSectionAkteKematian', false);
+  safeToggleDisplay('adminSectionPengajuanPindah', false);
+  safeToggleDisplay('adminSectionUserManagement', false);
+  safeToggleDisplay('adminSectionActivityLog', false);
+  safeToggleDisplay('adminSectionBackupCleanup', false);
+  safeToggleDisplay('secHakAksesEdit', false);
+  safeToggleDisplay('adminSectionGantiPassword', false);
+
+  if (sectionName === 'dashboard') {
+    safeToggleDisplay('adminSectionDashboard', true);
+    loadDashboardBundle();
+  } else if (sectionName === 'dataPengajuan') {
+    safeToggleDisplay('adminSectionDataPengajuan', true);
+    var tglEl = document.getElementById('pTglPengajuan');
+    if (tglEl && !tglEl.value) tglEl.value = getTodayWIBString();
+    loadAllPengajuanData();
+  } else if (sectionName === 'pengajuanKK') {
+    safeToggleDisplay('adminSectionPengajuanKK', true);
+    var tglKK = document.getElementById('kkTglPengajuan');
+    if (tglKK && !tglKK.value) tglKK.value = getTodayWIBString();
+    loadDataPengajuanKK();
+  } else if (sectionName === 'pengajuanKematian') {
+    safeToggleDisplay('adminSectionAkteKematian', true);
+    var tglKm = document.getElementById('kmTglPengajuan');
+    if (tglKm && !tglKm.value) tglKm.value = getTodayWIBString();
+    loadDataKematian();
+  } else if (sectionName === 'pengajuanPindah') {
+    safeToggleDisplay('adminSectionPengajuanPindah', true);
+    var tglPnd = document.getElementById('pndTglPengajuan');
+    if (tglPnd && !tglPnd.value) tglPnd.value = getTodayWIBString();
+    loadDataPengajuanPindah();
+  } else if (sectionName === 'userManagement') {
+    safeToggleDisplay('adminSectionUserManagement', true);
+    loadUserList();
+  } else if (sectionName === 'hakAksesEdit') {
+    var rolePermCheck = (currentUser && currentUser.role) ? currentUser.role.toString().toUpperCase().trim() : '';
+    if (rolePermCheck !== 'ADMINISTRATOR') {
+      Swal.fire('Akses Ditolak', 'Halaman ini hanya dapat diakses oleh Administrator.', 'error');
+      navigateAdminSection('dashboard');
+      return;
+    }
+    safeToggleDisplay('secHakAksesEdit', true);
+    if (typeof loadOperatorEditPermissionsUI === 'function') loadOperatorEditPermissionsUI();
+  } else if (sectionName === 'backupCleanup') {
+    var roleCheck = (currentUser && currentUser.role) ? currentUser.role.toString().toUpperCase().trim() : '';
+    if (roleCheck !== 'ADMINISTRATOR') {
+      Swal.fire('Akses Ditolak', 'Halaman ini hanya dapat diakses oleh Administrator.', 'error');
+      navigateAdminSection('dashboard');
+      return;
+    }
+    safeToggleDisplay('adminSectionBackupCleanup', true);
+    resetBackupPreviewState();
+  } else if (sectionName === 'activityLog') {
+    safeToggleDisplay('adminSectionActivityLog', true);
+    loadActivityLogs();
+  } else if (sectionName === 'gantiPassword') {
+    safeToggleDisplay('adminSectionGantiPassword', true);
+    var navName = document.getElementById('adminNavName');
+    var navRole = document.getElementById('adminRoleBadge');
+    var gpName = document.getElementById('gpAccountName');
+    var gpRole = document.getElementById('gpAccountRole');
+    if (gpName && navName) gpName.innerText = navName.innerText || '-';
+    if (gpRole && navRole) gpRole.innerText = navRole.innerText || 'USER';
+    if (typeof resetFormGantiPassword === 'function') resetFormGantiPassword();
+    if (typeof load2FAStatusUI === 'function') load2FAStatusUI();
+  }
+}
+
+
+// ==========================================================
+// 4. AUTENTIKASI (LOGIN & LOGOUT)
+// ==========================================================
+function completeAdminLogin_(res) {
+  currentToken = res.token;
+  currentUser = res.user;
+
+  sessionStorage.setItem('ktp_token', currentToken);
+  sessionStorage.setItem('ktp_user', JSON.stringify(currentUser));
+
+  var pEl = document.getElementById('loginPassword');
+  if (pEl) pEl.value = '';
+
+  var nameEl = document.getElementById('adminNavName');
+  var roleEl = document.getElementById('adminRoleBadge');
+  if (nameEl) nameEl.innerText = currentUser.nama;
+  if (roleEl) roleEl.innerText = currentUser.role;
+
+  showAdminView();
+}
+
+function handleLogin(e) {
+  if (e) {
+    e.preventDefault();
+    e.stopPropagation();
+  }
+
+  var uEl = document.getElementById('loginUsername');
+  var pEl = document.getElementById('loginPassword');
+  if (!uEl || !pEl) return false;
+
+  var u = uEl.value.trim();
+  var p = pEl.value;
+
+  if (!u || !p) {
+    Swal.fire('Peringatan', 'Silakan isi username dan password.', 'warning');
+    return false;
+  }
+
+  Swal.fire({
+    title: 'Memeriksa Kredensial...',
+    allowOutsideClick: false,
+    didOpen: function() { Swal.showLoading(); }
+  });
+
+  google.script.run
+    .withSuccessHandler(function(res) {
+      Swal.close();
+      if (res && res.success) {
+        if (res.require2FA && res.tempToken) {
+          promptVerify2FA(res.tempToken);
+          return;
+        }
+        completeAdminLogin_(res);
+      } else {
+        Swal.fire('Login Gagal', (res && res.message) || 'Username atau password salah', 'error');
+      }
+    })
+    .withFailureHandler(function(err) {
+      Swal.close();
+      Swal.fire('Error Server', err.toString(), 'error');
+    })
+    .loginAdmin(u, p);
+
+  return false;
+}
+
+function promptVerify2FA(tempToken) {
+  Swal.fire({
+    title: 'Verifikasi 2 Langkah',
+    html: '<div class="small text-muted mb-2">Masukkan 6 digit kode dari aplikasi <strong>Google Authenticator</strong> di HP Anda:</div>',
+    input: 'text',
+    inputPlaceholder: '000000',
+    inputAttributes: {
+      maxlength: 6,
+      inputmode: 'numeric',
+      autocomplete: 'one-time-code',
+      style: 'text-align:center; letter-spacing:8px; font-size:1.5rem; font-weight:700;'
+    },
+    showCancelButton: true,
+    confirmButtonText: '<i class="bi bi-shield-check me-1"></i> Verifikasi &amp; Masuk',
+    cancelButtonText: 'Batal',
+    confirmButtonColor: '#0d6efd',
+    allowOutsideClick: false,
+    didOpen: function() {
+      var inp = Swal.getInput();
+      if (inp) {
+        inp.addEventListener('input', function() {
+          this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6);
+        });
+      }
+    },
+    preConfirm: function(code) {
+      var clean = String(code || '').replace(/\D/g, '');
+      if (clean.length !== 6) {
+        Swal.showValidationMessage('Kode Authenticator harus tepat 6 digit angka.');
+        return false;
+      }
+      return clean;
+    }
+  }).then(function(result) {
+    if (!result.isConfirmed || !result.value) return;
+
+    Swal.fire({
+      title: 'Memverifikasi Kode 2FA...',
+      allowOutsideClick: false,
+      didOpen: function() { Swal.showLoading(); }
+    });
+
+    google.script.run
+      .withSuccessHandler(function(res) {
+        Swal.close();
+        if (res && res.success && res.token && res.user) {
+          completeAdminLogin_(res);
+        } else {
+          var errMsg = (res && res.message) || 'Kode Google Authenticator tidak valid.';
+          var canRetry = errMsg.toLowerCase().indexOf('sisa percobaan') > -1 ||
+                         errMsg.toLowerCase().indexOf('baru saja digunakan') > -1;
+
+          Swal.fire({
+            icon: 'error',
+            title: 'Verifikasi Gagal',
+            text: errMsg,
+            confirmButtonText: canRetry ? 'Coba Lagi' : 'Login Ulang'
+          }).then(function() {
+            if (canRetry) {
+              promptVerify2FA(tempToken);
+            }
+          });
+        }
+      })
+      .withFailureHandler(function(err) {
+        Swal.close();
+        Swal.fire('Error Server', err.toString(), 'error');
+      })
+      .verifyLogin2FA(tempToken, result.value);
+  });
+}
+
+// ==========================================================
+// 4B. AUTO-LOGOUT OTOMATIS SAAT IDLE 20 MENIT (ADMIN/OPERATOR)
+// ==========================================================
+var ADMIN_IDLE_LIMIT_MS = 20 * 60 * 1000;
+var ADMIN_WARN_SECONDS = 30;
+var lastAdminActivityAt = Date.now();
+var adminIdleCheckTimer = null;
+var adminWarnCountdownTimer = null;
+var isIdleWarningOpen = false;
+var idleListenersAttached = false;
+
+function recordAdminActivity() {
+  if (!currentToken || isIdleWarningOpen) return;
+  lastAdminActivityAt = Date.now();
+}
+
+function startAdminIdleMonitor() {
+  if (!currentToken) return;
+  lastAdminActivityAt = Date.now();
+  isIdleWarningOpen = false;
+
+  if (!idleListenersAttached) {
+    ['mousemove', 'mousedown', 'keydown', 'scroll', 'touchstart', 'click'].forEach(function(evt) {
+      document.addEventListener(evt, recordAdminActivity, { passive: true });
+    });
+    idleListenersAttached = true;
+  }
+
+  if (adminIdleCheckTimer) clearInterval(adminIdleCheckTimer);
+  adminIdleCheckTimer = setInterval(checkAdminIdleStatus, 5000);
+}
+
+function stopAdminIdleMonitor() {
+  if (adminIdleCheckTimer) {
+    clearInterval(adminIdleCheckTimer);
+    adminIdleCheckTimer = null;
+  }
+  if (adminWarnCountdownTimer) {
+    clearInterval(adminWarnCountdownTimer);
+    adminWarnCountdownTimer = null;
+  }
+  isIdleWarningOpen = false;
+}
+
+function checkAdminIdleStatus() {
+  if (!currentToken || isIdleWarningOpen) return;
+
+  var idleDuration = Date.now() - lastAdminActivityAt;
+  if (idleDuration >= ADMIN_IDLE_LIMIT_MS) {
+    showIdleLogoutWarning();
+  }
+}
+
+function showIdleLogoutWarning() {
+  if (!currentToken || isIdleWarningOpen) return;
+  isIdleWarningOpen = true;
+
+  var sisaDetik = ADMIN_WARN_SECONDS;
+
+  Swal.fire({
+    icon: 'warning',
+    title: 'Peringatan Sesi Tidak Aktif',
+    html:
+      '<div class="small">' +
+      'Tidak ada aktivitas terdeteksi selama <strong>20 menit</strong>.<br>' +
+      'Demi keamanan data, Anda akan logout otomatis dalam ' +
+      '<strong id="idleCountdownText" class="text-danger fs-5">' + sisaDetik + '</strong> detik.' +
+      '</div>',
+    showCancelButton: true,
+    confirmButtonText: '<i class="bi bi-arrow-clockwise me-1"></i> Tetap Login',
+    cancelButtonText: 'Logout Sekarang',
+    confirmButtonColor: '#0d6efd',
+    cancelButtonColor: '#dc3545',
+    allowOutsideClick: false,
+    allowEscapeKey: false,
+    didOpen: function() {
+      var countEl = document.getElementById('idleCountdownText');
+      if (adminWarnCountdownTimer) clearInterval(adminWarnCountdownTimer);
+
+      adminWarnCountdownTimer = setInterval(function() {
+        sisaDetik--;
+        if (countEl) countEl.innerText = Math.max(0, sisaDetik);
+
+        if (sisaDetik <= 0) {
+          clearInterval(adminWarnCountdownTimer);
+          adminWarnCountdownTimer = null;
+          Swal.close();
+          executeAutoLogout();
+        }
+      }, 1000);
+    },
+    willClose: function() {
+      if (adminWarnCountdownTimer) {
+        clearInterval(adminWarnCountdownTimer);
+        adminWarnCountdownTimer = null;
+      }
+    }
+  }).then(function(result) {
+    if (result.isConfirmed) {
+      isIdleWarningOpen = false;
+      lastAdminActivityAt = Date.now();
+    } else if (result.dismiss === Swal.DismissReason.cancel) {
+      executeAutoLogout();
+    }
+  });
+}
+
+function executeAutoLogout() {
+  stopAdminIdleMonitor();
+
+  if (currentToken) {
+    try {
+      google.script.run.logoutAdmin(currentToken);
+    } catch (e) {}
+  }
+
+  currentToken = null;
+  currentUser = null;
+  operatorEditPerms = { ktp: false, kematian: false, kk: false, pindah: false };
+  if (typeof lastUnreadChatTotal !== 'undefined') lastUnreadChatTotal = null;
+  if (typeof lastConvMsgCountMap !== 'undefined') lastConvMsgCountMap = {};
+
+  sessionStorage.removeItem('ktp_token');
+  sessionStorage.removeItem('ktp_user');
+
+  var urlMode = '';
+  try {
+    urlMode = (new URLSearchParams(window.location.search).get('mode') || '').toLowerCase().trim();
+  } catch (e) {}
+
+  if (urlMode === 'operator' || (typeof APP_MODE !== 'undefined' && APP_MODE === 'operator')) {
+    showLoginView();
+  } else {
+    showPublicView();
+  }
+
+  Swal.fire({
+    icon: 'info',
+    title: 'Sesi Berakhir Otomatis',
+    text: 'Anda telah logout secara otomatis karena tidak ada aktivitas selama 20 menit.',
+    confirmButtonText: 'Mengerti'
+  });
+}
+
+function handleLogout() {
+  Swal.fire({
+    title: 'Konfirmasi Logout',
+    text: 'Apakah Anda yakin ingin keluar dari Admin Panel?',
+    icon: 'question',
+    showCancelButton: true,
+    confirmButtonText: 'Ya, Keluar'
+  }).then(function(result) {
+    if (result.isConfirmed) {
+      if (currentToken) google.script.run.logoutAdmin(currentToken);
+      currentToken = null;
+      currentUser = null;
+      operatorEditPerms = { ktp: false, kematian: false, kk: false, pindah: false };
+
+      lastUnreadChatTotal = null;
+      lastConvMsgCountMap = {};
+
+      sessionStorage.removeItem('ktp_token');
+      sessionStorage.removeItem('ktp_user');
+
+      var urlMode = '';
+      try {
+        urlMode = (new URLSearchParams(window.location.search).get('mode') || '').toLowerCase().trim();
+      } catch (e) {}
+
+      if (urlMode === 'operator' || (typeof APP_MODE !== 'undefined' && APP_MODE === 'operator')) {
+        showLoginView();
+      } else {
+        showPublicView();
+      }
+    }
+  });
+}
+
+
+var isAuthRedirecting = false;
+
+function handleAuthFailureIfExpired_(res) {
+  if (!res || res.success !== false) return false;
+  var msg = (res.message || '').toString().toLowerCase();
+  var isExpired = (
+    res.authExpired === true ||
+    msg.indexOf('token') > -1 ||
+    msg.indexOf('sesi') > -1 ||
+    msg.indexOf('unauthorized') > -1 ||
+    msg.indexOf('login ulang') > -1 ||
+    msg.indexOf('login kembali') > -1 ||
+    msg.indexOf('kadaluarsa') > -1 ||
+    msg.indexOf('kedaluwarsa') > -1
+  );
+  if (!isExpired) return false;
+
+  if (isAuthRedirecting) return true;
+  isAuthRedirecting = true;
+
+  if (typeof stopAdminIdleMonitor === 'function') stopAdminIdleMonitor();
+  currentToken = null;
+  currentUser = null;
+  operatorEditPerms = { ktp: false, kematian: false, kk: false, pindah: false };
+  if (typeof lastUnreadChatTotal !== 'undefined') lastUnreadChatTotal = null;
+  if (typeof lastConvMsgCountMap !== 'undefined') lastConvMsgCountMap = {};
+
+  sessionStorage.removeItem('ktp_token');
+  sessionStorage.removeItem('ktp_user');
+
+  showLoginView();
+
+  Swal.fire({
+    icon: 'warning',
+    title: 'Sesi Berakhir',
+    text: res.message || 'Sesi login Anda telah berakhir. Silakan login kembali.',
+    confirmButtonText: 'Login Ulang'
+  }).then(function() {
+    isAuthRedirecting = false;
+  });
+
+  return true;
+}
+
+
+// ==========================================================
+// 5. PENCARIAN PUBLIK (KTP & AKTE KEMATIAN)
+// ==========================================================
+var activePublicTab = 'KTP';
+
+function switchPublicTab(tabName) {
+  activePublicTab = tabName;
+  safeToggleDisplay('publicResultContainer', false);
+}
+
+function handlePublicSearch(type) {
+  var searchType = type || activePublicTab;
+  var inputId = (searchType === 'KTP') ? 'publicSearchInputKTP' : 'publicSearchInputKematian';
+  var kwEl = document.getElementById(inputId);
+  var kw = kwEl ? kwEl.value.trim() : '';
+
+  if (kw.length < 4) {
+    Swal.fire('Perhatian', 'Masukkan minimal 4 karakter (Nama atau NIK) untuk mencari data.', 'warning');
+    return;
+  }
+
+  safeToggleDisplay('publicSearchLoading', true);
+  safeToggleDisplay('publicResultContainer', false);
+
+  if (searchType === 'KTP') {
+    google.script.run
+      .withSuccessHandler(function(res) {
+        safeToggleDisplay('publicSearchLoading', false);
+        if (res && !res.success && res.message) {
+          Swal.fire('Info', res.message, 'warning');
+          return;
+        }
+        renderPublicKTPResult(res, kw);
+      })
+      .withFailureHandler(function(err) {
+        safeToggleDisplay('publicSearchLoading', false);
+        Swal.fire('Error', err.toString(), 'error');
+      })
+      .searchPublicData(kw);
+  } else {
+    google.script.run
+      .withSuccessHandler(function(res) {
+        safeToggleDisplay('publicSearchLoading', false);
+        if (res && !res.success && res.message) {
+          Swal.fire('Info', res.message, 'warning');
+          return;
+        }
+        renderPublicKematianResult(res, kw);
+      })
+      .withFailureHandler(function(err) {
+        safeToggleDisplay('publicSearchLoading', false);
+        Swal.fire('Error', err.toString(), 'error');
+      })
+      .searchPublicDataKematian(kw);
+  }
+}
+
+function buildPublicTrackingCardsHtml(dataList, serviceType) {
+  var isKematian = (serviceType === 'kematian');
+
+  if (!dataList || dataList.length === 0) {
+    var jenisTeks = isKematian ? 'Akte Kematian' : 'KTP';
+    return (
+      '<div class="yanum-track-empty">' +
+        '<i class="bi bi-search"></i>' +
+        '<div class="fw-semibold text-dark mb-1">Data pengajuan ' + jenisTeks + ' tidak ditemukan</div>' +
+        '<div class="small">Pastikan Nama atau 16 digit NIK sudah sesuai, atau berkas sudah berstatus diambil.</div>' +
+      '</div>'
+    );
+  }
+
+  var serviceTitle = isKematian ? 'Pengajuan Akte Kematian' : 'Pengajuan KTP';
+  var serviceIcon  = isKematian ? 'bi-file-earmark-medical' : 'bi-person-vcard';
+  var nameLabel    = isKematian ? 'NAMA ALMARHUM' : 'NAMA PEMOHON';
+  var nikLabel     = isKematian ? 'NIK MENINGGAL' : 'NIK';
+  var serviceClass = isKematian ? 'service-kematian' : 'service-ktp';
+
+  var html = '<div class="yanum-track-list">';
+
+  dataList.forEach(function(item) {
+    var rawStatus = (item.status || 'MENUNGGU').toString().toUpperCase().replace(/\s+/g, ' ').trim();
+    if (rawStatus === 'DI TOLAK') rawStatus = 'DITOLAK';
+
+    var statusKey = 'menunggu';
+    var statusLabel = 'MENUNGGU';
+    if (rawStatus === 'PROSES') {
+      statusKey = 'proses';
+      statusLabel = 'PROSES';
+    } else if (rawStatus === 'SELESAI') {
+      statusKey = 'selesai';
+      statusLabel = 'SELESAI';
+    } else if (rawStatus === 'DITOLAK') {
+      statusKey = 'ditolak';
+      statusLabel = 'DITOLAK';
+    }
+
+    var namaVal = escapeHtml(isKematian ? (item.namaMeninggal || item.nama || '-') : (item.nama || '-'));
+    var nikVal  = escapeHtml(isKematian ? (item.nikMeninggal || item.nik || '-') : (item.nik || '-'));
+    var tglVal  = escapeHtml(formatDisplayDate(item.tglPengajuan));
+
+    var bottomSection = '';
+    if (statusKey === 'ditolak') {
+      bottomSection =
+        '<div class="yanum-track-rejected">' +
+          '<i class="bi bi-x-circle-fill"></i>' +
+          '<span>Pengajuan belum dapat diproses (<strong>Ditolak</strong>). Silakan konfirmasi kelengkapan berkas melalui loket pelayanan atau Live Chat.</span>' +
+        '</div>';
+    } else {
+      var step1Class = (statusKey === 'menunggu') ? 'is-active' : 'is-done';
+      var line1Class = (statusKey === 'proses' || statusKey === 'selesai') ? 'is-done' : '';
+      var step2Class = (statusKey === 'proses') ? 'is-active' : (statusKey === 'selesai' ? 'is-done' : '');
+      var line2Class = (statusKey === 'selesai') ? 'is-done' : '';
+      var step3Class = (statusKey === 'selesai') ? 'is-active' : '';
+
+      var dot1Icon = (step1Class === 'is-done') ? '<i class="bi bi-check-lg"></i>' : '';
+      var dot2Icon = (step2Class === 'is-done') ? '<i class="bi bi-check-lg"></i>' : '';
+      var dot3Icon = (step3Class === 'is-active') ? '<i class="bi bi-check-lg"></i>' : '';
+
+      var readyNote = (statusKey === 'selesai')
+        ? '<div class="yanum-track-ready-note"><i class="bi bi-check-circle-fill"></i> Berkas telah selesai dan siap diambil di loket pelayanan Kecamatan Lubuk Baja.</div>'
+        : '';
+
+      bottomSection =
+        '<div class="yanum-track-progress">' +
+          '<div class="yanum-stepper">' +
+            '<div class="yanum-step ' + step1Class + '">' +
+              '<div class="yanum-step-dot">' + dot1Icon + '</div>' +
+              '<div class="yanum-step-label">Menunggu</div>' +
+            '</div>' +
+            '<div class="yanum-step-line ' + line1Class + '"></div>' +
+            '<div class="yanum-step ' + step2Class + '">' +
+              '<div class="yanum-step-dot">' + dot2Icon + '</div>' +
+              '<div class="yanum-step-label">Proses</div>' +
+            '</div>' +
+            '<div class="yanum-step-line ' + line2Class + '"></div>' +
+            '<div class="yanum-step ' + step3Class + '">' +
+              '<div class="yanum-step-dot">' + dot3Icon + '</div>' +
+              '<div class="yanum-step-label">Selesai</div>' +
+            '</div>' +
+          '</div>' +
+          readyNote +
+        '</div>';
+    }
+
+    html +=
+      '<div class="yanum-track-card ' + serviceClass + ' status-' + statusKey + '">' +
+        '<div class="yanum-track-header">' +
+          '<div class="yanum-track-title-wrap">' +
+            '<span class="yanum-track-icon"><i class="bi ' + serviceIcon + '"></i></span>' +
+            '<span class="yanum-track-title">' + serviceTitle + '</span>' +
+          '</div>' +
+          '<span class="yanum-track-status is-' + statusKey + '">' +
+            '<span class="yanum-track-status-dot"></span>' +
+            statusLabel +
+          '</span>' +
+        '</div>' +
+        '<div class="yanum-track-body">' +
+          '<div class="yanum-field-name">' +
+            '<div class="yanum-field-label">' + nameLabel + '</div>' +
+            '<div class="yanum-field-value">' + namaVal + '</div>' +
+          '</div>' +
+          '<div>' +
+            '<div class="yanum-field-label"><i class="bi bi-person-vcard"></i> ' + nikLabel + '</div>' +
+            '<div class="yanum-field-value">' + nikVal + '</div>' +
+          '</div>' +
+          '<div>' +
+            '<div class="yanum-field-label"><i class="bi bi-calendar4-event"></i> TGL PENGAJUAN</div>' +
+            '<div class="yanum-field-value">' + tglVal + '</div>' +
+          '</div>' +
+        '</div>' +
+        bottomSection +
+      '</div>';
+  });
+
+  html += '</div>';
+  return html;
+}
+
+function renderPublicKTPResult(res, kw) {
+  var container = document.getElementById('publicResultContainer');
+  if (!container) return;
+
+  var list = (res && res.success && Array.isArray(res.data)) ? res.data : [];
+  container.innerHTML = buildPublicTrackingCardsHtml(list, 'ktp');
+  safeToggleDisplay('publicResultContainer', true);
+}
+
+function renderPublicKematianResult(res, kw) {
+  var container = document.getElementById('publicResultContainer');
+  if (!container) return;
+
+  var list = (res && res.success && Array.isArray(res.data)) ? res.data : [];
+  container.innerHTML = buildPublicTrackingCardsHtml(list, 'kematian');
+  safeToggleDisplay('publicResultContainer', true);
+}
+
+function resetPublicSearch(type) {
+  if (type === 'KTP') {
+    var el = document.getElementById('publicSearchInputKTP');
+    if (el) el.value = '';
+  } else {
+    var el2 = document.getElementById('publicSearchInputKematian');
+    if (el2) el2.value = '';
+  }
+  safeToggleDisplay('publicResultContainer', false);
+}
+
+
+// ==========================================================
+// 6. DASHBOARD & STATISTIK REALTIME
+// ==========================================================
+var isDashboardBundleLoading = false;
+
+function loadDashboardStats() {
+  loadDashboardBundle();
+}
+
+function loadDashboardBundle() {
+  if (!currentToken || isDashboardBundleLoading) return;
+  isDashboardBundleLoading = true;
+
+  if (typeof initLaporanBulananFilters === 'function') initLaporanBulananFilters();
+  if (typeof toggleAdminAnnouncementCard === 'function') toggleAdminAnnouncementCard(true);
+
+  var bulan = (document.getElementById('lapFilterBulan') || {}).value || 'ALL';
+  var tahun = (document.getElementById('lapFilterTahun') || {}).value || new Date().getFullYear().toString();
+
+  var lastUpEl = document.getElementById('dashLastUpdated');
+  var loadingLap = document.getElementById('lapBulananLoading');
+  var btnCetak = document.getElementById('btnCetakLaporanBulanan');
+
+  if (lastUpEl) lastUpEl.innerText = 'Memuat data...';
+  if (loadingLap) loadingLap.classList.remove('d-none');
+  if (btnCetak) btnCetak.disabled = true;
+
+  google.script.run
+    .withSuccessHandler(function(bundle) {
+      isDashboardBundleLoading = false;
+      if (loadingLap) loadingLap.classList.add('d-none');
+
+      if (!bundle || !bundle.success) {
+        if (handleAuthFailureIfExpired_(bundle)) return;
+        if (lastUpEl) lastUpEl.innerText = 'Gagal memuat';
+        return;
+      }
+
+      if (bundle.stats) {
+        var resp = bundle.stats;
+        var tglEl = document.getElementById('dashTodayDate');
+        if (tglEl) tglEl.innerText = resp.todayDate || 'Hari ini';
+        if (lastUpEl) lastUpEl.innerText = resp.lastUpdated || '-';
+
+        var h = resp.harian || { totalHarian: 0, ktp: 0, cetakKtp: 0, cetakBlangko: 0, kk: 0, kematian: 0, pindah: 0 };
+
+        var elTotal = document.getElementById('statTodayTotal');
+        var elKTP = document.getElementById('statTodayKTP');
+        var elCetakKTP = document.getElementById('statTodayCetakKTP');
+        var elCetakBlangko = document.getElementById('statTodayCetakBlangko');
+        var elKK = document.getElementById('statTodayKK');
+        var elKem = document.getElementById('statTodayKematian');
+        var elPnd = document.getElementById('statTodayPindah');
+
+        if (elTotal) elTotal.innerText = h.totalHarian || 0;
+        if (elKTP) elKTP.innerText = h.ktp || 0;
+        if (elCetakKTP) elCetakKTP.innerText = h.cetakKtp || 0;
+        if (elCetakBlangko) elCetakBlangko.innerText = h.cetakBlangko || 0;
+        if (elKK) elKK.innerText = h.kk || 0;
+        if (elKem) elKem.innerText = h.kematian || 0;
+        if (elPnd) elPnd.innerText = h.pindah || 0;
+      }
+
+      if (bundle.laporan) {
+        lastLaporanBulananData = bundle.laporan;
+        if (typeof syncLaporanYearOptions === 'function') {
+          syncLaporanYearOptions(bundle.laporan.availableYears || [], bundle.laporan.period.year);
+        }
+        if (typeof renderLaporanBulananUI === 'function') {
+          renderLaporanBulananUI(bundle.laporan);
+        }
+        if (btnCetak) btnCetak.disabled = false;
+      }
+
+      if (bundle.stokBlangko && typeof renderStokBlangkoUI === 'function') {
+        renderStokBlangkoUI(bundle.stokBlangko);
+      }
+
+      if (bundle.announcement) {
+        if (typeof renderPublicBanner === 'function') renderPublicBanner(bundle.announcement);
+        if (typeof populateAnnouncementForm === 'function') populateAnnouncementForm(bundle.announcement);
+      }
+
+      if (typeof bundle.liveChatEnabled === 'boolean' && typeof updateLiveChatToggleUI === 'function') {
+        updateLiveChatToggleUI(bundle.liveChatEnabled);
+      }
+
+      if (bundle.editPermissions) {
+        operatorEditPerms = {
+          ktp: bundle.editPermissions.ktp === true,
+          kematian: bundle.editPermissions.kematian === true,
+          kk: bundle.editPermissions.kk === true,
+          pindah: bundle.editPermissions.pindah === true
+        };
+      }
+
+      if (bundle.chatRooms && typeof applyOperatorRoomsResponse === 'function') {
+        applyOperatorRoomsResponse(bundle.chatRooms);
+      }
+    })
+    .withFailureHandler(function(err) {
+      isDashboardBundleLoading = false;
+      if (loadingLap) loadingLap.classList.add('d-none');
+      if (lastUpEl) lastUpEl.innerText = 'Error: ' + err.toString();
+    })
+    .getDashboardBundle(currentToken, bulan, tahun);
+}
+
+
+// ==========================================================
+// 7. MODUL PENGAJUAN KTP
+// ==========================================================
+function cekNikAktifDiFrontend_(nikInput) {
+  var nikBersih = String(nikInput || '').replace(/\D/g, '').trim();
+  if (!nikBersih || !Array.isArray(allDataList)) return null;
+
+  var statusTerblokir = ['MENUNGGU', 'DITOLAK', 'PROSES', 'SELESAI'];
+  for (var i = 0; i < allDataList.length; i++) {
+    var item = allDataList[i];
+    if (!item) continue;
+    var nikRow = String(item.nik || '').replace(/\D/g, '').trim();
+    if (nikRow !== nikBersih) continue;
+
+    var statusAsli = String(item.status || 'MENUNGGU').toUpperCase().trim();
+    var statusNorm = statusAsli.replace(/\s+/g, '');
+    if (statusTerblokir.indexOf(statusNorm) !== -1) {
+      return {
+        idData: item.idData || '-',
+        nama: item.nama || '-',
+        status: statusAsli,
+        tglPengajuan: item.tglPengajuan || '-'
+      };
+    }
+  }
+  return null;
+}
+
+function resetFormKTP() {
+  var f = document.getElementById('formPengajuanBaru');
+  if (f) f.reset();
+  var tgl = document.getElementById('pTglPengajuan');
+  if (tgl) tgl.value = getTodayWIBString();
+}
+
+function handleSimpanPengajuan(e) {
+  if (e) e.preventDefault();
+  var form = {
+    nama: ((document.getElementById('pNama') || {}).value || '').trim(),
+    noKk: ((document.getElementById('pNoKk') || {}).value || '').trim(),
+    nik: ((document.getElementById('pNik') || {}).value || '').trim(),
+    kelurahan: (document.getElementById('pKelurahan') || {}).value || '',
+    alamat: ((document.getElementById('pAlamat') || {}).value || '').trim(),
+    rt: ((document.getElementById('pRt') || {}).value || '').trim(),
+    rw: ((document.getElementById('pRw') || {}).value || '').trim(),
+    noHp: ((document.getElementById('pNoHp') || {}).value || '').trim(),
+    email: ((document.getElementById('pEmail') || {}).value || '').trim(),
+    jnsPengajuan: (document.getElementById('pJnsPengajuan') || {}).value || '',
+    status: (document.getElementById('pStatus') || {}).value || '',
+    tglPengajuan: (document.getElementById('pTglPengajuan') || {}).value || ''
+  };
+
+  if (!/^\d{16}$/.test(form.nik)) {
+    Swal.fire('Validasi Gagal', 'NIK harus terdiri dari 16 digit angka.', 'warning');
+    return;
+  }
+
+  if (!/^\d{16}$/.test(form.noKk)) {
+    Swal.fire('Validasi Gagal', 'Nomor Kartu Keluarga (KK) harus terdiri dari 16 digit angka.', 'warning');
+    return;
+  }
+
+  var nikAktif = cekNikAktifDiFrontend_(form.nik);
+  if (nikAktif) {
+    Swal.fire({
+      icon: 'error',
+      title: 'Pengajuan Ditolak!',
+      html: `
+        <div class="text-start small">
+          <p class="mb-2">NIK <strong class="font-monospace">${escapeHtml(form.nik)}</strong> tidak dapat diajukan karena masih memiliki berkas aktif:</p>
+          <div class="p-2 bg-light border rounded mb-2">
+            <div><strong>ID Data:</strong> <span class="font-monospace">${escapeHtml(nikAktif.idData)}</span></div>
+            <div><strong>Nama:</strong> ${escapeHtml(nikAktif.nama)}</div>
+            <div><strong>Tgl Pengajuan:</strong> ${escapeHtml(nikAktif.tglPengajuan)}</div>
+            <div class="mt-1"><strong>Status:</strong> ${renderBadgeStatus(nikAktif.status)}</div>
+          </div>
+          <p class="mb-0 text-muted">Pengajuan baru hanya dapat dilakukan jika status sebelumnya sudah <strong>SUDAH DIAMBIL</strong>.</p>
+        </div>
+      `
+    });
+    return;
+  }
+
+  kirimSimpanPengajuanKTP(form, false);
+}
+
+function kirimSimpanPengajuanKTP(form, forceSave) {
+  Swal.fire({
+    title: forceSave ? 'Menyimpan Pengajuan Baru...' : 'Memeriksa & Menyimpan Data...',
+    allowOutsideClick: false,
+    didOpen: function() { Swal.showLoading(); }
+  });
+
+  google.script.run
+    .withSuccessHandler(function(res) {
+      Swal.close();
+      if (res && res.success) {
+        var idMatch = (res.message || '').match(/KTP-\d{8}-\d{4}/);
+        var savedId = idMatch ? idMatch[0] : '';
+        var savedItem = {
+          idData: savedId || '-',
+          nama: (form.nama || '').toUpperCase(),
+          noKk: form.noKk || '',
+          nik: form.nik || '',
+          noHp: form.noHp || '',
+          jnsPengajuan: form.jnsPengajuan || '',
+          tglPengajuan: formatDisplayDate(form.tglPengajuan || getTodayWIBString()),
+          ket: '',
+          createdBy: (currentUser && currentUser.nama) ? currentUser.nama : '-'
+        };
+
+        var f = document.getElementById('formPengajuanBaru');
+        if (f) f.reset();
+        var tgl = document.getElementById('pTglPengajuan');
+        if (tgl) tgl.value = getTodayWIBString();
+        loadAllPengajuanData();
+
+        Swal.fire({
+          icon: 'success',
+          title: 'Berhasil Disimpan',
+          text: res.message,
+          showCancelButton: true,
+          confirmButtonText: '<i class="bi bi-printer me-1"></i> Cetak Resi',
+          cancelButtonText: 'Tutup',
+          confirmButtonColor: '#0d6efd'
+        }).then(function(act) {
+          if (act.isConfirmed) {
+            printResiKTP(savedId, savedItem);
+          }
+        });
+      } else if (res && res.isBlocked) {
+        Swal.fire('Pengajuan Ditolak', res.message || 'NIK masih memiliki pengajuan aktif.', 'error');
+      } else if (res && res.isDuplicate && res.duplicateInfo) {
+        var info = res.duplicateInfo;
+        Swal.fire({
+          icon: 'warning',
+          title: 'NIK Sudah Pernah Mengajukan!',
+          html: `
+            <div class="text-start small">
+              <p class="mb-2">NIK <strong class="font-monospace">${escapeHtml(form.nik)}</strong> tercatat sudah pernah melakukan pengajuan KTP sebelumnya (<strong>${info.total} kali</strong>):</p>
+              <div class="p-2 bg-light border rounded mb-2">
+                <div><strong>ID Terakhir:</strong> <span class="font-monospace">${escapeHtml(info.idData)}</span></div>
+                <div><strong>Nama:</strong> ${escapeHtml(info.nama)}</div>
+                <div><strong>Tgl Pengajuan:</strong> ${escapeHtml(info.tglPengajuan)}</div>
+                <div><strong>Jenis:</strong> ${escapeHtml(info.jnsPengajuan)}</div>
+                <div class="mt-1"><strong>Status:</strong> ${renderBadgeStatus(info.status)}</div>
+              </div>
+              <p class="mb-0 text-muted">Apakah Anda tetap ingin menyimpan pengajuan baru untuk NIK ini?</p>
+            </div>
+          `,
+          showCancelButton: true,
+          confirmButtonText: 'Ya, Tetap Simpan',
+          cancelButtonText: 'Batal',
+          confirmButtonColor: '#0d6efd',
+          cancelButtonColor: '#6c757d'
+        }).then(function(confirmRes) {
+          if (confirmRes.isConfirmed) {
+            kirimSimpanPengajuanKTP(form, true);
+          }
+        });
+      } else {
+        if (handleAuthFailureIfExpired_(res)) return;
+        Swal.fire('Gagal', (res && res.message) || 'Gagal menyimpan', 'error');
+      }
+    })
+    .withFailureHandler(function(err) {
+      Swal.close();
+      Swal.fire('Error', err.toString(), 'error');
+    })
+    .simpanPengajuan(currentToken, form, !!forceSave);
+}
+
+function loadAllPengajuanData() {
+  var infoEl = document.getElementById('paginationInfo');
+  if (infoEl) infoEl.innerText = 'Memuat data...';
+
+  if (typeof fetchOperatorEditPermissions === 'function') {
+    fetchOperatorEditPermissions(function() {
+      if (allDataList.length > 0) renderAdminTable();
+    });
+  }
+
+  google.script.run
+    .withSuccessHandler(function(res) {
+      if (!res || !res.success) {
+        if (handleAuthFailureIfExpired_(res)) return;
+        if (infoEl) infoEl.innerText = 'Gagal memuat: ' + ((res && res.message) || 'Error');
+        return;
+      }
+
+      allDataList = res.data || [];
+      allDataList.sort(function(a, b) {
+        var timeA = parseDateStrToTime(a.createdAt || a.tglPengajuan);
+        var timeB = parseDateStrToTime(b.createdAt || b.tglPengajuan);
+        if (timeB !== timeA) return timeB - timeA;
+        return (b.idData || '').toString().localeCompare((a.idData || '').toString());
+      });
+
+      syncFilterJenisKtpOptions();
+      filteredDataList = allDataList.slice();
+      currentPage = 1;
+      applyFilters();
+    })
+    .withFailureHandler(function(err) {
+      if (infoEl) infoEl.innerText = 'Error: ' + err.toString();
+    })
+    .getAllPengajuanData(currentToken);
+}
+
+function syncFilterJenisKtpOptions() {
+  var sel = document.getElementById('filterJenisPengajuan');
+  if (!sel) return;
+
+  var currentVal = sel.value;
+  var jenisList = [];
+  var addUnique = function(val) {
+    var v = (val || '').toString().trim();
+    if (!v || v.toUpperCase() === 'KTP BARU') return;
+    var exists = jenisList.some(function(x) { return x.toUpperCase() === v.toUpperCase(); });
+    if (!exists) jenisList.push(v);
+  };
+
+  var srcSelect = document.getElementById('pJnsPengajuan');
+  if (srcSelect && srcSelect.options) {
+    for (var i = 0; i < srcSelect.options.length; i++) {
+      addUnique(srcSelect.options[i].value);
+    }
+  }
+
+  sel.innerHTML = '<option value="">Semua Jenis</option>' +
+    jenisList.map(function(v) {
+      return '<option value="' + escapeHtml(v) + '">' + escapeHtml(v) + '</option>';
+    }).join('');
+
+  if (currentVal && currentVal.toUpperCase() !== 'KTP BARU') {
+    sel.value = currentVal;
+  }
+}
+
+function applyFilters() {
+  var kw = ((document.getElementById('searchInput') || {}).value || '').toLowerCase().trim();
+  var st = ((document.getElementById('filterStatus') || {}).value || '').trim();
+  var kel = ((document.getElementById('filterKelurahan') || {}).value || '').trim();
+  var jns = ((document.getElementById('filterJenisPengajuan') || {}).value || '').trim();
+  var sDate = ((document.getElementById('filterStartDate') || {}).value || '').trim();
+  var eDate = ((document.getElementById('filterEndDate') || {}).value || '').trim();
+
+  if (sDate && eDate && sDate > eDate) {
+    Swal.fire('Validasi', 'Tanggal awal tidak boleh lebih besar dari tanggal akhir.', 'warning');
+    return;
+  }
+
+  filteredDataList = (allDataList || []).filter(function(r) {
+    if (!r) return false;
+    var nikStr = (r.nik || '').toString().toLowerCase();
+    var namaStr = (r.nama || '').toString().toLowerCase();
+    var noKkStr = (r.noKk || '').toString().toLowerCase();
+
+    if (kw && nikStr.indexOf(kw) === -1 && namaStr.indexOf(kw) === -1 && noKkStr.indexOf(kw) === -1) {
+      return false;
+    }
+    if (st && (r.status || '').toUpperCase().trim() !== st.toUpperCase()) return false;
+    if (kel && (r.kelurahan || '').toUpperCase().trim() !== kel.toUpperCase()) return false;
+    if (jns && (r.jnsPengajuan || '').toUpperCase().trim() !== jns.toUpperCase()) return false;
+
+    if (sDate || eDate) {
+      var rowTime = parseDateStrToTime(r.tglPengajuan || r.createdAt);
+      if (sDate) {
+        var sp = sDate.split('-');
+        var startTime = new Date(parseInt(sp[0], 10), parseInt(sp[1], 10) - 1, parseInt(sp[2], 10), 0, 0, 0).getTime();
+        if (rowTime < startTime) return false;
+      }
+      if (eDate) {
+        var ep = eDate.split('-');
+        var endTime = new Date(parseInt(ep[0], 10), parseInt(ep[1], 10) - 1, parseInt(ep[2], 10), 23, 59, 59).getTime();
+        if (rowTime > endTime) return false;
+      }
+    }
+    return true;
+  });
+
+  currentPage = 1;
+  renderAdminTable();
+}
+
+function resetFilters() {
+  if (document.getElementById('searchInput')) document.getElementById('searchInput').value = '';
+  if (document.getElementById('filterStatus')) document.getElementById('filterStatus').value = '';
+  if (document.getElementById('filterKelurahan')) document.getElementById('filterKelurahan').value = '';
+  if (document.getElementById('filterJenisPengajuan')) document.getElementById('filterJenisPengajuan').value = '';
+  if (document.getElementById('filterStartDate')) document.getElementById('filterStartDate').value = '';
+  if (document.getElementById('filterEndDate')) document.getElementById('filterEndDate').value = '';
+
+  filteredDataList = (allDataList || []).slice();
+  currentPage = 1;
+  renderAdminTable();
+}
+
+function sortData(colKey) {
+  if (currentSortCol === colKey) {
+    currentSortDir = (currentSortDir === 'asc' ? 'desc' : 'asc');
+  } else {
+    currentSortCol = colKey;
+    currentSortDir = 'asc';
+  }
+
+  ['idData', 'nama', 'nik', 'noKk', 'kelurahan', 'jnsPengajuan', 'status', 'tglPengajuan', 'tglPengambilan', 'jumlahBlangko'].forEach(function(col) {
+    var icon = document.getElementById('sortIcon_' + col);
+    if (icon) icon.className = 'bi bi-arrow-down-up small text-muted';
+  });
+
+  var activeIcon = document.getElementById('sortIcon_' + colKey);
+  if (activeIcon) {
+    activeIcon.className = (currentSortDir === 'asc' ? 'bi bi-sort-down small text-primary fw-bold' : 'bi bi-sort-up small text-primary fw-bold');
+  }
+
+  filteredDataList.sort(function(a, b) {
+    var valA = a[colKey] || '';
+    var valB = b[colKey] || '';
+
+    if (colKey === 'tglPengajuan' || colKey === 'tglPengambilan') {
+      var timeA = parseDateStrToTime(valA);
+      var timeB = parseDateStrToTime(valB);
+      return currentSortDir === 'asc' ? timeA - timeB : timeB - timeA;
+    }
+
+    if (colKey === 'jumlahBlangko') {
+      var numA = parseInt(valA, 10) || 0;
+      var numB = parseInt(valB, 10) || 0;
+      return currentSortDir === 'asc' ? numA - numB : numB - numA;
+    }
+
+    return currentSortDir === 'asc'
+      ? valA.toString().localeCompare(valB.toString(), undefined, { numeric: true })
+      : valB.toString().localeCompare(valA.toString(), undefined, { numeric: true });
+  });
+
+  currentPage = 1;
+  renderAdminTable();
+}
+
+function renderAdminTable() {
+  var tbody = document.getElementById('tablePengajuanBody') ||
+              document.getElementById('adminTableBody') ||
+              document.getElementById('pengajuanTableBody') ||
+              document.querySelector('#adminSectionDataPengajuan tbody');
+  var infoEl = document.getElementById('paginationInfo');
+
+  if (!tbody) return;
+  tbody.innerHTML = '';
+
+  var total = filteredDataList.length;
+  if (total === 0) {
+    tbody.innerHTML = '<tr><td colspan="10" class="text-center text-muted py-4">Tidak ada data ditemukan.</td></tr>';
+    if (infoEl) infoEl.innerText = 'Menampilkan 0 data';
+    renderKtpPaginationNav(0);
+    return;
+  }
+
+  var start = (currentPage - 1) * pageSize;
+  var end = Math.min(start + pageSize, total);
+  var pageItems = filteredDataList.slice(start, end);
+
+  var role = (currentUser && currentUser.role) ? currentUser.role.toString().toUpperCase().trim() : '';
+  var isSuper = (role === 'ADMINISTRATOR');
+
+  tbody.innerHTML = pageItems.map(function(item) {
+    var st = (item.status || '').toUpperCase().trim();
+    var isSudahDiambil = (st === 'SUDAH DIAMBIL' || st === 'SUDAH DI AMBIL');
+    var lockEdit1 = !isSuper && (st === 'SELESAI' || isSudahDiambil);
+    var lockEdit2 = !isSuper && (st !== 'SELESAI');
+    var canEditKtp = isSuper || (canUserEdit('ktp') && !isSudahDiambil);
+    var titleEdit2 = !isSuper
+      ? (isSudahDiambil ? 'Terkunci: Berkas sudah DIAMBIL' : (st !== 'SELESAI' ? 'Terkunci: Status harus SELESAI terlebih dahulu' : 'Update Pengambilan'))
+      : 'Update Pengambilan';
+
+    var rawJmlCetak =
+      (item.jumlahBlangko !== undefined && item.jumlahBlangko !== null && item.jumlahBlangko !== '') ? item.jumlahBlangko :
+      (item.jmlBlangko !== undefined && item.jmlBlangko !== null && item.jmlBlangko !== '') ? item.jmlBlangko :
+      (item.jumlahCetak !== undefined && item.jumlahCetak !== null && item.jumlahCetak !== '') ? item.jumlahCetak :
+      (item.JUMLAH_BLANGKO !== undefined && item.JUMLAH_BLANGKO !== null && item.JUMLAH_BLANGKO !== '') ? item.JUMLAH_BLANGKO :
+      0;
+
+    return `
+      <tr>
+        <td class="font-monospace fw-bold">${escapeHtml(item.idData)}</td>
+        <td class="fw-bold">${escapeHtml(item.nama)}</td>
+        <td class="font-monospace">${escapeHtml(item.nik)}</td>
+        <td>${escapeHtml(item.kelurahan)}</td>
+        <td><span class="badge bg-info text-dark">${escapeHtml(item.jnsPengajuan)}</span></td>
+        <td>${renderBadgeStatus(item.status)}</td>
+        <td>${escapeHtml(item.tglPengajuan || '-')}</td>
+        <td class="text-center fw-semibold">${escapeHtml(String(rawJmlCetak))}</td>
+        <td class="text-nowrap">
+          <span class="badge bg-light text-navy border" title="Dibuat: ${escapeHtml(item.createdBy || '-')} | Diubah: ${escapeHtml(item.updatedBy || '-')}">
+            <i class="bi bi-person me-1 text-primary"></i>${escapeHtml(item.createdBy || '-')}
+          </span>
+        </td>
+        <td class="text-center">
+          <div class="btn-group btn-group-sm" role="group">
+            <button class="btn btn-outline-info" title="Lihat Detail" onclick="openDetailKTPModal('${escapeHtml(item.idData)}')">
+              <i class="bi bi-eye"></i>
+            </button>
+            <button class="btn btn-outline-warning" title="${lockEdit1 ? 'Terkunci: Status sudah SELESAI/DIAMBIL' : 'Edit Status Awal'}"
+              onclick="openEdit1Modal('${escapeHtml(item.idData)}', '${escapeHtml(item.status)}')" ${lockEdit1 ? 'disabled style="opacity: 0.45; cursor: not-allowed;"' : ''}>
+              <i class="bi bi-pencil-square"></i>
+            </button>
+            <button class="btn btn-outline-success" title="${titleEdit2}"
+              onclick="openEdit2Modal('${escapeHtml(item.idData)}')" ${lockEdit2 ? 'disabled style="opacity: 0.45; cursor: not-allowed;"' : ''}>
+              <i class="bi bi-check2-circle"></i>
+            </button>
+            ${canPrintResiItem_(item)
+              ? `<button class="btn btn-outline-secondary" title="Cetak Resi KTP" onclick="printResiKTP('${escapeHtml(item.idData)}')"><i class="bi bi-printer"></i></button>`
+              : `<button class="btn btn-outline-secondary" disabled title="Operator hanya bisa cetak status Menunggu / Proses" style="opacity:0.4; cursor:not-allowed;"><i class="bi bi-printer"></i></button>`
+            }
+            ${canEditKtp ? `
+            <button class="btn btn-outline-primary" title="${isSuper ? 'Koreksi Admin' : 'Edit Data KTP'}" onclick="openEditAllKTPModal('${escapeHtml(item.idData)}')">
+              <i class="bi bi-gear"></i>
+            </button>
+            ` : ''}
+            ${isSuper ? `
+            <button class="btn btn-outline-danger" title="Hapus Data" onclick="confirmDeleteData('${escapeHtml(item.idData)}')">
+              <i class="bi bi-trash"></i>
+            </button>
+            ` : ''}
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join('');
+
+  if (infoEl) {
+    infoEl.innerText = `Menampilkan ${start + 1} - ${end} dari ${total} data`;
+  }
+
+  renderKtpPaginationNav(Math.ceil(total / pageSize));
+}
+
+function renderKtpPaginationNav(totalPages) {
+  var nav = document.getElementById('ktpPaginationNav') || document.getElementById('paginationNav');
+  if (!nav) return;
+  if (totalPages === 0) totalPages = 1;
+
+  var prevDisabled = (currentPage <= 1) ? 'disabled' : '';
+  var nextDisabled = (currentPage >= totalPages) ? 'disabled' : '';
+
+  nav.innerHTML = `
+    <button type="button" class="btn btn-outline-secondary btn-sm" ${prevDisabled} onclick="changeKtpPage(${currentPage - 1})">
+      Sebelumnya
+    </button>
+    <button type="button" class="btn btn-outline-secondary btn-sm" ${nextDisabled} onclick="changeKtpPage(${currentPage + 1})">
+      Berikutnya
+    </button>
+  `;
+}
+
+function changeKtpPage(p) {
+  var totalPages = Math.ceil((filteredDataList || []).length / pageSize) || 1;
+  if (p < 1 || p > totalPages) return;
+  currentPage = p;
+  renderAdminTable();
+}
+function changePageSize(size) { pageSize = parseInt(size, 10) || 10; currentPage = 1; renderAdminTable(); }
+function changeKtpPageSize(size) { changePageSize(size); }
+
+function toggleEdit1BlangkoFields() {
+  var st = ((document.getElementById('edit1Status') || {}).value || '').toUpperCase().trim();
+  var wrap = document.getElementById('edit1BlangkoWrapper');
+  var jmlEl = document.getElementById('edit1JumlahBlangko');
+  var catWrap = document.getElementById('edit1CatatanWrapper');
+  var catEl = document.getElementById('edit1Catatan');
+
+  if (!wrap) return;
+
+  if (st === 'SELESAI') {
+    wrap.classList.remove('d-none');
+    if (jmlEl && (!jmlEl.value || parseInt(jmlEl.value, 10) < 1)) {
+      jmlEl.value = '1';
+    }
+    toggleEdit1CatatanField();
+  } else {
+    wrap.classList.add('d-none');
+    if (catWrap) catWrap.classList.add('d-none');
+    if (catEl) catEl.value = '';
+  }
+}
+
+function toggleEdit1CatatanField() {
+  var jmlEl = document.getElementById('edit1JumlahBlangko');
+  var catWrap = document.getElementById('edit1CatatanWrapper');
+  var catEl = document.getElementById('edit1Catatan');
+  if (!catWrap) return;
+
+  var jml = parseInt((jmlEl || {}).value, 10) || 0;
+  if (jml > 1) {
+    catWrap.classList.remove('d-none');
+  } else {
+    catWrap.classList.add('d-none');
+    if (catEl) catEl.value = '';
+  }
+}
+
+function openEdit1Modal(idData, status) {
+  var item = (allDataList || []).find(function(x) { return x.idData === idData; });
+  var idEl = document.getElementById('edit1IdData');
+  var stEl = document.getElementById('edit1Status');
+  var jmlEl = document.getElementById('edit1JumlahBlangko');
+  var catEl = document.getElementById('edit1Catatan');
+
+  if (idEl) idEl.value = idData;
+  if (stEl) stEl.value = (status === 'MENUNGGU' ? 'PROSES' : status);
+  if (jmlEl) jmlEl.value = (item && item.jumlahBlangko) ? item.jumlahBlangko : '1';
+  if (catEl) catEl.value = (item && item.catatan) ? item.catatan : '';
+
+  toggleEdit1BlangkoFields();
+
+  var m = document.getElementById('modalEdit1');
+  if (m) bootstrap.Modal.getOrCreateInstance(m).show();
+}
+
+function submitEdit1() {
+  var idData = (document.getElementById('edit1IdData') || {}).value;
+  var status = ((document.getElementById('edit1Status') || {}).value || '').toUpperCase().trim();
+  var jumlahBlangko = '';
+  var catatan = '';
+
+  if (status === 'SELESAI') {
+    var jmlVal = parseInt((document.getElementById('edit1JumlahBlangko') || {}).value, 10);
+    if (isNaN(jmlVal) || jmlVal < 1) {
+      Swal.fire('Validasi Gagal', 'Jumlah blangko wajib diisi minimal 1.', 'warning');
+      return;
+    }
+    jumlahBlangko = jmlVal;
+
+    if (jmlVal > 1) {
+      catatan = ((document.getElementById('edit1Catatan') || {}).value || '').trim().toUpperCase();
+      if (!catatan) {
+        Swal.fire('Catatan Wajib Diisi', 'Karena jumlah blangko lebih dari 1, silakan isi catatan alasannya terlebih dahulu.', 'warning');
+        var catInput = document.getElementById('edit1Catatan');
+        if (catInput) catInput.focus();
+        return;
+      }
+    }
+  }
+
+  var confirmText = 'Simpan perubahan status menjadi ' + status +
+    (status === 'SELESAI' ? ' (Jumlah Blangko: ' + jumlahBlangko + ')?' : '?');
+
+  Swal.fire({
+    title: 'Konfirmasi',
+    text: confirmText,
+    icon: 'question',
+    showCancelButton: true,
+    confirmButtonText: 'Ya, Simpan'
+  }).then(function(res) {
+    if (res.isConfirmed) {
+      Swal.showLoading();
+      google.script.run
+        .withSuccessHandler(function(response) {
+          Swal.close();
+          if (response && response.success) {
+            safeHideModal('modalEdit1');
+            Swal.fire('Berhasil', response.message, 'success');
+            loadAllPengajuanData();
+          } else {
+            if (handleAuthFailureIfExpired_(response)) return;
+            Swal.fire('Gagal', (response && response.message) || 'Gagal update status', 'error');
+          }
+        })
+        .withFailureHandler(function(err) {
+          Swal.close();
+          Swal.fire('Error Server', err.toString(), 'error');
+        })
+        .updateStatusAwal(currentToken, idData, status, jumlahBlangko, catatan);
+    }
+  });
+}
+
+function openEdit2Modal(idData) {
+  var item = allDataList.find(function(x) { return x.idData === idData; });
+  if (!item) {
+    Swal.fire('Error', 'Data tidak ditemukan.', 'error');
+    return;
+  }
+
+  var defDate = formatToInputDate(item.tglPengambilan);
+  var st = (item.status || 'MENUNGGU').toUpperCase().trim();
+  var role = (currentUser && currentUser.role) ? currentUser.role.toString().toUpperCase().trim() : '';
+  var isSuper = (role === 'ADMINISTRATOR');
+
+  var statusOptionsHtml = isSuper
+    ? `
+        <option value="MENUNGGU" ${st === 'MENUNGGU' ? 'selected' : ''}>MENUNGGU</option>
+        <option value="PROSES" ${st === 'PROSES' ? 'selected' : ''}>PROSES</option>
+        <option value="DITOLAK" ${st === 'DITOLAK' ? 'selected' : ''}>DITOLAK</option>
+        <option value="SELESAI" ${st === 'SELESAI' ? 'selected' : ''}>SELESAI</option>
+        <option value="SUDAH DIAMBIL" ${(st === 'SUDAH DIAMBIL' || st === 'SUDAH DI AMBIL') ? 'selected' : ''}>SUDAH DIAMBIL</option>
+      `
+    : `
+        <option value="SUDAH DIAMBIL" ${(st === 'SUDAH DIAMBIL' || st === 'SUDAH DI AMBIL') ? 'selected' : ''}>SUDAH DIAMBIL</option>
+      `;
+
+  Swal.fire({
+    title: 'Update Pengambilan (Edit 2)',
+    html: `
+      <div class="text-start small">
+        <div class="mb-2"><strong>ID:</strong> ${escapeHtml(item.idData)} - ${escapeHtml(item.nama)}</div>
+        <div class="mb-3">
+          <label class="fw-bold mb-1">Status Pengajuan</label>
+          <select id="swalEdit2Status" class="form-select">
+            ${statusOptionsHtml}
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="fw-bold mb-1">Tanggal Pengambilan</label>
+          <input type="date" id="swalEdit2Tgl" class="form-control" value="${defDate}">
+        </div>
+        <div class="mb-2">
+          <label class="fw-bold mb-1">Keterangan / Catatan</label>
+          <textarea id="swalEdit2Ket" class="form-control" rows="2">${escapeHtml(item.ket || '')}</textarea>
+        </div>
+      </div>
+    `,
+    showCancelButton: true,
+    confirmButtonText: 'Simpan Perubahan',
+    cancelButtonText: 'Batal',
+    focusConfirm: false,
+    preConfirm: function() {
+      var newStatus = document.getElementById('swalEdit2Status').value;
+      var newTgl = document.getElementById('swalEdit2Tgl').value;
+      var newKet = document.getElementById('swalEdit2Ket').value.trim();
+
+      if ((newStatus === 'SUDAH DIAMBIL' || newStatus === 'SUDAH DI AMBIL') && !newTgl) {
+        Swal.showValidationMessage('Tanggal pengambilan wajib diisi jika status "SUDAH DIAMBIL"!');
+        return false;
+      }
+      return { status: newStatus, tglAmbil: newTgl, ket: newKet };
+    }
+  }).then(function(result) {
+    if (result.isConfirmed && result.value) {
+      Swal.showLoading();
+      google.script.run
+        .withSuccessHandler(function(res) {
+          Swal.close();
+          if (res && res.success) {
+            Swal.fire('Berhasil', res.message, 'success');
+            loadAllPengajuanData();
+          } else {
+            if (handleAuthFailureIfExpired_(res)) return;
+            Swal.fire('Gagal', (res && res.message) || 'Gagal menyimpan.', 'error');
+          }
+        })
+        .withFailureHandler(function(err) {
+          Swal.close();
+          Swal.fire('Error', err.toString(), 'error');
+        })
+        .updatePengajuan2(currentToken, idData, result.value.status, result.value.tglAmbil, result.value.ket);
+    }
+  });
+}
+
+function toggleEditAllKtpBlangkoFields() {
+  var st = ((document.getElementById('editAllKtpStatus') || {}).value || '').toUpperCase().trim();
+  var wrap = document.getElementById('editAllKtpBlangkoWrapper');
+  var jmlEl = document.getElementById('editAllKtpJumlahBlangko');
+  var catWrap = document.getElementById('editAllKtpCatatanWrapper');
+  var catEl = document.getElementById('editAllKtpCatatan');
+
+  if (!wrap) return;
+
+  if (st === 'SELESAI' || st === 'SUDAH DIAMBIL' || st === 'SUDAH DI AMBIL') {
+    wrap.classList.remove('d-none');
+    if (jmlEl && (!jmlEl.value || parseInt(jmlEl.value, 10) < 1)) {
+      jmlEl.value = '1';
+    }
+    toggleEditAllKtpCatatanField();
+  } else {
+    wrap.classList.add('d-none');
+    if (catWrap) catWrap.classList.add('d-none');
+    if (catEl) catEl.value = '';
+  }
+}
+
+function toggleEditAllKtpCatatanField() {
+  var jmlEl = document.getElementById('editAllKtpJumlahBlangko');
+  var catWrap = document.getElementById('editAllKtpCatatanWrapper');
+  var catEl = document.getElementById('editAllKtpCatatan');
+  if (!catWrap) return;
+
+  var jml = parseInt((jmlEl || {}).value, 10) || 0;
+  if (jml > 1) {
+    catWrap.classList.remove('d-none');
+  } else {
+    catWrap.classList.add('d-none');
+    if (catEl) catEl.value = '';
+  }
+}
+
+function openEditAllKTPModal(idData) {
+  if (!canUserEdit('ktp')) {
+    Swal.fire('Akses Ditolak', 'Akses edit data KTP sedang dinonaktifkan oleh Administrator.', 'error');
+    return;
+  }
+
+  var item = (allDataList || []).find(function(x) { return x.idData === idData; });
+  if (!item) {
+    Swal.fire('Error', 'Data pengajuan KTP tidak ditemukan.', 'error');
+    return;
+  }
+
+  var role = (currentUser && currentUser.role) ? currentUser.role.toString().toUpperCase().trim() : '';
+  var st = (item.status || '').toUpperCase().trim();
+  if (role !== 'ADMINISTRATOR' && (st === 'SUDAH DIAMBIL' || st === 'SUDAH DI AMBIL')) {
+    Swal.fire('Terkunci', 'Data KTP berstatus SUDAH DIAMBIL terkunci untuk Operator.', 'warning');
+    return;
+  }
+
+  document.getElementById('editAllKtpIdData').value = item.idData;
+  document.getElementById('editAllKtpTglPengajuan').value = formatToInputDate(item.tglPengajuan || item.createdAt);
+  document.getElementById('editAllKtpNik').value = (item.nik || '').replace("'", "");
+  document.getElementById('editAllKtpNama').value = item.nama || '';
+  document.getElementById('editAllKtpNoKk').value = (item.noKk || '').replace("'", "");
+  document.getElementById('editAllKtpNoHp').value = (item.noHp || item.noWhatsapp || '').replace("'", "");
+  document.getElementById('editAllKtpEmail').value = item.email || '';
+  document.getElementById('editAllKtpKelurahan').value = item.kelurahan || 'BALOI INDAH';
+  document.getElementById('editAllKtpRt').value = (item.rt || '').replace("'", "");
+  document.getElementById('editAllKtpRw').value = (item.rw || '').replace("'", "");
+  document.getElementById('editAllKtpJnsPengajuan').value = item.jnsPengajuan || 'KTP PEMULA/SPTJM';
+  document.getElementById('editAllKtpAlamat').value = item.alamat || '';
+  document.getElementById('editAllKtpStatus').value = item.status || 'MENUNGGU';
+  document.getElementById('editAllKtpTglAmbil').value = formatToInputDate(item.tglPengambilan);
+  document.getElementById('editAllKtpKet').value = item.ket || '';
+
+  var jmlEl = document.getElementById('editAllKtpJumlahBlangko');
+  var catEl = document.getElementById('editAllKtpCatatan');
+  if (jmlEl) jmlEl.value = item.jumlahBlangko || '1';
+  if (catEl) catEl.value = item.catatan || '';
+  toggleEditAllKtpBlangkoFields();
+
+  var m = document.getElementById('modalEditAllKTP');
+  if (m) bootstrap.Modal.getOrCreateInstance(m).show();
+}
+
+function submitEditAllKTP() {
+  var idData = document.getElementById('editAllKtpIdData').value;
+  var nik = (document.getElementById('editAllKtpNik').value || '').trim();
+  var statusVal = ((document.getElementById('editAllKtpStatus') || {}).value || '').toUpperCase().trim();
+
+  if (!/^\d{16}$/.test(nik)) {
+    Swal.fire('Validasi', 'NIK harus terdiri dari 16 digit angka.', 'warning');
+    return;
+  }
+
+  var noKkEdit = ((document.getElementById('editAllKtpNoKk') || {}).value || '').trim();
+  if (!/^\d{16}$/.test(noKkEdit)) {
+    Swal.fire('Validasi', 'Nomor Kartu Keluarga (KK) harus terdiri dari 16 digit angka.', 'warning');
+    return;
+  }
+
+  var jmlBlangko = '';
+  var catatanBlangko = '';
+
+  if (statusVal === 'SELESAI' || statusVal === 'SUDAH DIAMBIL' || statusVal === 'SUDAH DI AMBIL') {
+    var parsedJml = parseInt((document.getElementById('editAllKtpJumlahBlangko') || {}).value, 10);
+    if (statusVal === 'SELESAI' && (isNaN(parsedJml) || parsedJml < 1)) {
+      Swal.fire('Validasi', 'Jumlah blangko wajib diisi minimal 1 jika status SELESAI.', 'warning');
+      return;
+    }
+    if (!isNaN(parsedJml) && parsedJml >= 1) {
+      jmlBlangko = parsedJml;
+      if (parsedJml > 1) {
+        catatanBlangko = ((document.getElementById('editAllKtpCatatan') || {}).value || '').trim().toUpperCase();
+        if (!catatanBlangko) {
+          Swal.fire('Validasi', 'Catatan wajib diisi jika jumlah blangko lebih dari 1.', 'warning');
+          return;
+        }
+      }
+    }
+  }
+
+  var payload = {
+    tglPengajuan: document.getElementById('editAllKtpTglPengajuan').value,
+    nik: nik,
+    nama: document.getElementById('editAllKtpNama').value.trim().toUpperCase(),
+    noKk: document.getElementById('editAllKtpNoKk').value.trim(),
+    noHp: document.getElementById('editAllKtpNoHp').value.trim(),
+    email: (document.getElementById('editAllKtpEmail').value || '').trim(),
+    kelurahan: document.getElementById('editAllKtpKelurahan').value,
+    rt: document.getElementById('editAllKtpRt').value.trim(),
+    rw: document.getElementById('editAllKtpRw').value.trim(),
+    jnsPengajuan: document.getElementById('editAllKtpJnsPengajuan').value,
+    alamat: document.getElementById('editAllKtpAlamat').value.trim().toUpperCase(),
+    status: statusVal,
+    tglAmbil: document.getElementById('editAllKtpTglAmbil').value,
+    jumlahBlangko: jmlBlangko,
+    catatan: catatanBlangko,
+    ket: (document.getElementById('editAllKtpKet').value || '').trim().toUpperCase()
+  };
+
+  Swal.fire({
+    title: 'Menyimpan Koreksi...',
+    allowOutsideClick: false,
+    didOpen: function() { Swal.showLoading(); }
+  });
+
+  google.script.run
+    .withSuccessHandler(function(res) {
+      Swal.close();
+      if (res && res.success) {
+        safeHideModal('modalEditAllKTP');
+        Swal.fire('Berhasil', res.message, 'success');
+        loadAllPengajuanData();
+      } else {
+        if (handleAuthFailureIfExpired_(res)) return;
+        Swal.fire('Gagal', (res && res.message) || 'Gagal menyimpan perubahan.', 'error');
+      }
+    })
+    .withFailureHandler(function(err) {
+      Swal.close();
+      Swal.fire('Error Server', err.toString(), 'error');
+    })
+    .updateKoreksiAdminKTP(currentToken, idData, payload);
+}
+
+function openDetailKTPModal(idData) {
+  var item = allDataList.find(function(x) { return x.idData === idData; });
+  if (!item) {
+    Swal.fire('Error', 'Data pengajuan KTP tidak ditemukan.', 'error');
+    return;
+  }
+
+  var modalBody = document.getElementById('detailKTPContent');
+  if (!modalBody) return;
+
+  var waktuModified = (item.updatedAt && item.updatedAt !== '-' && item.updatedAt !== 'null')
+    ? item.updatedAt
+    : ((item.createdAt && item.createdAt !== '-') ? item.createdAt : (item.tglPengajuan || '-'));
+
+  modalBody.innerHTML = `
+    <div class="row g-3">
+      <div class="col-md-6 border-end">
+        <table class="table table-sm table-borderless mb-0">
+          <tr><td class="text-muted fw-bold" style="width: 40%;">ID Pengajuan</td><td>: <span class="badge bg-primary font-monospace">${escapeHtml(item.idData)}</span></td></tr>
+          <tr><td class="text-muted fw-bold">NIK</td><td>: <span class="font-monospace fw-bold">${escapeHtml(item.nik)}</span></td></tr>
+          <tr><td class="text-muted fw-bold">Nama Lengkap</td><td>: <strong>${escapeHtml(item.nama)}</strong></td></tr>
+          <tr><td class="text-muted fw-bold">Nomor KK</td><td>: <span class="font-monospace">${escapeHtml(item.noKk)}</span></td></tr>
+          <tr><td class="text-muted fw-bold">No. HP / WA</td><td>: <span>${escapeHtml(item.noHp || '-')}</span></td></tr>
+          <tr><td class="text-muted fw-bold">Email</td><td>: <span>${escapeHtml(item.email || '-')}</span></td></tr>
+        </table>
+      </div>
+      <div class="col-md-6">
+        <table class="table table-sm table-borderless mb-0">
+          <tr><td class="text-muted fw-bold" style="width: 45%;">Jenis Pengajuan</td><td>: <span class="badge bg-info text-dark">${escapeHtml(item.jnsPengajuan)}</span></td></tr>
+          <tr><td class="text-muted fw-bold">Status Berkas</td><td>: ${renderBadgeStatus(item.status)}</td></tr>
+          <tr><td class="text-muted fw-bold">Tanggal Pengajuan</td><td>: ${escapeHtml(item.tglPengajuan || '-')}</td></tr>
+          <tr><td class="text-muted fw-bold">Tanggal Pengambilan</td><td>: ${escapeHtml(item.tglPengambilan || '-')}</td></tr>
+          <tr><td class="text-muted fw-bold">Tanggal Cetak</td><td>: ${escapeHtml(item.tglCetak || '-')}</td></tr>
+          <tr>
+            <td class="text-muted fw-bold">Jumlah Blangko</td>
+            <td>: ${item.jumlahBlangko
+              ? `<span class="badge ${parseInt(item.jumlahBlangko, 10) > 1 ? 'bg-danger' : 'bg-success'}">${escapeHtml(item.jumlahBlangko)} Blangko</span>`
+              : '-'}
+            </td>
+          </tr>
+          ${item.catatan ? `
+          <tr>
+            <td class="text-muted fw-bold align-top">Catatan Blangko</td>
+            <td class="align-top">: <span class="text-danger fw-semibold">${escapeHtml(item.catatan)}</span></td>
+          </tr>` : ''}
+          <tr>
+            <td class="text-muted fw-bold align-top">Dibuat Oleh</td>
+            <td class="align-top">:
+              <span class="badge bg-light text-secondary border">
+                <i class="bi bi-person-plus me-1 text-primary"></i>${escapeHtml(item.createdBy || '-')}
+              </span>
+              <span class="text-muted font-monospace small ms-1" style="font-size: 0.75rem;">
+                (${escapeHtml(item.createdAt || item.tglPengajuan || '-')})
+              </span>
+            </td>
+          </tr>
+          <tr>
+            <td class="text-muted fw-bold align-top">Modified</td>
+            <td class="align-top">:
+              <span class="badge bg-light text-navy border">
+                <i class="bi bi-person-check-fill text-success me-1"></i>${escapeHtml(item.updatedBy || item.createdBy || '-')}
+              </span>
+              <div class="text-muted font-monospace mt-1" style="font-size: 0.75rem; padding-left: 8px;">
+                <i class="bi bi-clock-history me-1 text-primary"></i>${escapeHtml(waktuModified)}
+              </div>
+            </td>
+          </tr>
+        </table>
+      </div>
+      <div class="col-12 mt-3 pt-3 border-top">
+        <h6 class="fw-bold text-navy mb-2"><i class="bi bi-geo-alt-fill me-1"></i>Informasi Domisili</h6>
+        <div class="p-2 bg-light rounded small border">
+          <div><strong>Kelurahan:</strong> ${escapeHtml(item.kelurahan)} | <strong>RT/RW:</strong> ${escapeHtml(item.rt)}/${escapeHtml(item.rw)}</div>
+          <div class="mt-1"><strong>Alamat Lengkap:</strong> ${escapeHtml(item.alamat)}</div>
+        </div>
+      </div>
+      ${item.ket ? `
+      <div class="col-12 mt-2">
+        <label class="fw-bold text-navy small mb-1">Catatan / Keterangan:</label>
+        <div class="p-2 bg-warning bg-opacity-10 border border-warning rounded small text-dark">${escapeHtml(item.ket)}</div>
+      </div>` : ''}
+    </div>
+  `;
+
+  var m = document.getElementById('modalDetailKTP');
+  if (m) bootstrap.Modal.getOrCreateInstance(m).show();
+}
+
+function confirmDeleteData(idData) {
+  Swal.fire({
+    title: 'Hapus Data?',
+    text: 'Data dengan ID ' + idData + ' akan dihapus permanen!',
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonColor: '#dc3545',
+    confirmButtonText: 'Ya, Hapus'
+  }).then(function(res) {
+    if (res.isConfirmed) {
+      Swal.showLoading();
+      google.script.run
+        .withSuccessHandler(function(response) {
+          Swal.close();
+          if (response && response.success) {
+            Swal.fire('Terhapus', response.message, 'success');
+            loadAllPengajuanData();
+          } else {
+            if (handleAuthFailureIfExpired_(response)) return;
+            Swal.fire('Gagal', (response && response.message) || 'Gagal hapus', 'error');
+          }
+        })
+        .withFailureHandler(function(err) {
+          Swal.close();
+          Swal.fire('Error Server', err.toString(), 'error');
+        })
+        .deletePengajuan(currentToken, idData);
+    }
+  });
+}
+
+
+// ==========================================================
+// 8. MODUL KELOLA PENGGUNA (USER MANAGEMENT)
+// ==========================================================
+function loadUserList() {
+  if (!currentToken) return;
+
+  var tbody = document.getElementById('userTableBody');
+  if (tbody) {
+    tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted py-3"><div class="spinner-border spinner-border-sm me-2"></div>Memuat data user...</td></tr>';
+  }
+
+  google.script.run
+    .withSuccessHandler(function(res) {
+      if (!tbody) return;
+      tbody.innerHTML = '';
+
+      if (!res || !res.success) {
+        if (handleAuthFailureIfExpired_(res)) return;
+        tbody.innerHTML = '<tr><td colspan="4" class="text-center text-danger py-3">' + escapeHtml((res && res.message) || 'Gagal memuat daftar user.') + '</td></tr>';
+        return;
+      }
+
+      if (!res.data || res.data.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted py-3">Belum ada user yang terdaftar.</td></tr>';
+        return;
+      }
+
+      res.data.forEach(function(u) {
+        var safeId = encodeJsParam(u.idUser);
+        var safeNama = encodeJsParam(u.nama);
+        var safeUser = encodeJsParam(u.username);
+        var safeRole = encodeJsParam(u.jenisUser);
+        var badgeClass = (u.jenisUser === 'ADMINISTRATOR') ? 'bg-primary' : 'bg-secondary';
+
+        tbody.innerHTML += `
+          <tr>
+            <td>${escapeHtml(u.nama)}</td>
+            <td class="font-monospace">${escapeHtml(u.username)}</td>
+            <td><span class="badge ${badgeClass}">${escapeHtml(u.jenisUser)}</span></td>
+            <td class="text-center text-nowrap">
+              <button type="button" class="btn btn-outline-primary btn-sm py-0 px-2 me-1" onclick="openEditUserModal(decodeURIComponent('${safeId}'), '${safeNama}', decodeURIComponent('${safeUser}'), decodeURIComponent('${safeRole}'))">
+                <i class="bi bi-pencil"></i> Edit
+              </button>
+              <button type="button" class="btn btn-outline-warning btn-sm py-0 px-2 me-1" onclick="promptResetPassword(decodeURIComponent('${safeId}'), decodeURIComponent('${safeUser}'))">
+                <i class="bi bi-key"></i> Password
+              </button>
+              <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2 me-1" title="Reset Google Authenticator (2FA)" onclick="confirmReset2FAUser(decodeURIComponent('${safeId}'), decodeURIComponent('${safeUser}'))">
+                <i class="bi bi-shield-x"></i> Reset 2FA
+              </button>
+              <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2" onclick="confirmDeleteUser(decodeURIComponent('${safeId}'))">
+                <i class="bi bi-trash"></i>
+              </button>
+            </td>
+          </tr>
+        `;
+      });
+    })
+    .withFailureHandler(function(err) {
+      if (tbody) {
+        tbody.innerHTML = '<tr><td colspan="4" class="text-center text-danger py-3">Terjadi error: ' + escapeHtml(err.toString()) + '</td></tr>';
+      }
+    })
+    .getUserList(currentToken);
+}
+
+function handleTambahUser(e) {
+  if (e) {
+    e.preventDefault();
+    e.stopPropagation();
+  }
+
+  var namaEl = document.getElementById('uNama');
+  var usernameEl = document.getElementById('uUsername');
+  var passwordEl = document.getElementById('uPassword');
+  var jenisUserEl = document.getElementById('uJenisUser');
+
+  var form = {
+    nama: namaEl ? namaEl.value.trim().toUpperCase() : '',
+    username: usernameEl ? usernameEl.value.trim().toLowerCase() : '',
+    password: passwordEl ? passwordEl.value : '',
+    jenisUser: jenisUserEl ? jenisUserEl.value : 'OPERATOR'
+  };
+
+  if (!form.nama || !form.username || !form.password) {
+    Swal.fire('Validasi Gagal', 'Harap lengkapi semua field input.', 'warning');
+    return false;
+  }
+
+  if (form.password.length < 8) {
+    Swal.fire('Validasi Password', 'Password minimal harus 8 karakter.', 'warning');
+    return false;
+  }
+
+  Swal.fire({
+    title: 'Menyimpan User...',
+    allowOutsideClick: false,
+    didOpen: function() { Swal.showLoading(); }
+  });
+
+  google.script.run
+    .withSuccessHandler(function(res) {
+      Swal.close();
+      if (res && res.success) {
+        Swal.fire('Berhasil', res.message, 'success');
+        var f = document.getElementById('formTambahUser');
+        if (f) f.reset();
+        loadUserList();
+      } else {
+        if (handleAuthFailureIfExpired_(res)) return;
+        Swal.fire('Gagal', (res && res.message) || 'Gagal menyimpan user baru.', 'error');
+      }
+    })
+    .withFailureHandler(function(err) {
+      Swal.close();
+      Swal.fire('Error Server', err.toString(), 'error');
+    })
+    .simpanUser(currentToken, form);
+
+  return false;
+}
+
+function openEditUserModal(idUser, escapedNama, username, jenisUser) {
+  var idEl = document.getElementById('editUserId');
+  var uEl = document.getElementById('editUserUsername');
+  var nEl = document.getElementById('editUserNama');
+  var jEl = document.getElementById('editUserJenis');
+
+  if (idEl) idEl.value = idUser;
+  if (uEl) uEl.value = username;
+  if (nEl) nEl.value = decodeURIComponent(escapedNama);
+  if (jEl) jEl.value = jenisUser;
+
+  var m = document.getElementById('modalEditUser');
+  if (!m) return;
+  bootstrap.Modal.getOrCreateInstance(m).show();
+}
+
+function submitEditUser() {
+  var idUser = (document.getElementById('editUserId') || {}).value;
+  var nama = ((document.getElementById('editUserNama') || {}).value || '').trim();
+  var jenisUser = (document.getElementById('editUserJenis') || {}).value;
+
+  if (!nama) {
+    Swal.fire('Validasi', 'Nama tidak boleh kosong.', 'warning');
+    return;
+  }
+
+  Swal.showLoading();
+  google.script.run
+    .withSuccessHandler(function(res) {
+      Swal.close();
+      if (res && res.success) {
+        safeHideModal('modalEditUser');
+        Swal.fire('Berhasil', res.message, 'success');
+        loadUserList();
+      } else {
+        if (handleAuthFailureIfExpired_(res)) return;
+        Swal.fire('Gagal', (res && res.message) || 'Gagal mengubah data user.', 'error');
+      }
+    })
+    .withFailureHandler(function(err) {
+      Swal.close();
+      Swal.fire('Error Server', err.toString(), 'error');
+    })
+    .updateUserProfile(currentToken, idUser, nama, jenisUser);
+}
+
+function promptResetPassword(idUser, username) {
+  Swal.fire({
+    title: 'Reset Password (' + username + ')',
+    input: 'password',
+    inputLabel: 'Masukkan Password Baru (Min. 8 Karakter)',
+    inputPlaceholder: '••••••••',
+    showCancelButton: true,
+    confirmButtonText: 'Ubah Password',
+    cancelButtonText: 'Batal',
+    inputValidator: function(val) {
+      if (!val || val.length < 8) return 'Password minimal 8 karakter!';
+    }
+  }).then(function(res) {
+    if (res.isConfirmed && res.value) {
+      Swal.showLoading();
+      google.script.run
+        .withSuccessHandler(function(response) {
+          Swal.close();
+          if (response && response.success) {
+            Swal.fire('Berhasil', response.message, 'success');
+          } else {
+            if (handleAuthFailureIfExpired_(response)) return;
+            Swal.fire('Gagal', (response && response.message) || 'Gagal mereset password.', 'error');
+          }
+        })
+        .withFailureHandler(function(err) {
+          Swal.close();
+          Swal.fire('Error Server', err.toString(), 'error');
+        })
+        .resetPasswordUser(currentToken, idUser, res.value);
+    }
+  });
+}
+
+function confirmDeleteUser(idUser) {
+  Swal.fire({
+    title: 'Hapus User?',
+    text: 'Pengguna ini tidak akan bisa login lagi ke sistem!',
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonColor: '#dc3545',
+    confirmButtonText: 'Ya, Hapus',
+    cancelButtonText: 'Batal'
+  }).then(function(res) {
+    if (res.isConfirmed) {
+      Swal.showLoading();
+      google.script.run
+        .withSuccessHandler(function(response) {
+          Swal.close();
+          if (response && response.success) {
+            Swal.fire('Berhasil', response.message, 'success');
+            loadUserList();
+          } else {
+            if (handleAuthFailureIfExpired_(response)) return;
+            Swal.fire('Gagal', (response && response.message) || 'Gagal menghapus user.', 'error');
+          }
+        })
+        .withFailureHandler(function(err) {
+          Swal.close();
+          Swal.fire('Error Server', err.toString(), 'error');
+        })
+        .deleteUser(currentToken, idUser);
+    }
+  });
+}
+
+
+// ==========================================================
+// 9. MODUL PENGAJUAN KARTU KELUARGA (KK)
+// ==========================================================
+function resetFormKK() {
+  var f = document.getElementById('formPengajuanKK');
+  if (f) f.reset();
+  var tgl = document.getElementById('kkTglPengajuan');
+  if (tgl) tgl.value = getTodayWIBString();
+}
+
+function handleSimpanKK(e) {
+  if (e) {
+    e.preventDefault();
+    e.stopPropagation();
+  }
+
+  var tglPengajuanEl = document.getElementById('kkTglPengajuan');
+  var noKkEl = document.getElementById('kkNoKk');
+  var namaKepalaEl = document.getElementById('kkNamaKepala');
+  var noHpEl = document.getElementById('kkNoHp');
+  var kelurahanEl = document.getElementById('kkKelurahan');
+  var rtEl = document.getElementById('kkRt');
+  var rwEl = document.getElementById('kkRw');
+  var alamatEl = document.getElementById('kkAlamat');
+  var jnsPengajuanEl = document.getElementById('kkJnsPengajuan');
+  var statusEl = document.getElementById('kkStatus');
+
+  var form = {
+    tglPengajuan: tglPengajuanEl ? tglPengajuanEl.value : '',
+    noKk: noKkEl ? noKkEl.value.trim() : '',
+    namaKepala: namaKepalaEl ? namaKepalaEl.value.trim() : '',
+    noHp: noHpEl ? noHpEl.value.trim() : '',
+    kelurahan: kelurahanEl ? kelurahanEl.value : '',
+    rt: rtEl ? rtEl.value.trim() : '',
+    rw: rwEl ? rwEl.value.trim() : '',
+    alamat: alamatEl ? alamatEl.value.trim() : '',
+    jnsPengajuan: jnsPengajuanEl ? jnsPengajuanEl.value : '',
+    status: statusEl ? statusEl.value : 'PROSES'
+  };
+
+  if (!form.tglPengajuan) {
+    Swal.fire('Validasi Gagal', 'Tanggal Pengajuan wajib diisi.', 'warning');
+    return false;
+  }
+
+  if (!form.noKk || form.noKk.length !== 16 || isNaN(form.noKk)) {
+    Swal.fire('Validasi Gagal', 'Nomor Kartu Keluarga harus terdiri dari 16 digit angka.', 'warning');
+    return false;
+  }
+
+  if (!form.namaKepala) {
+    Swal.fire('Validasi Gagal', 'Nama Kepala Keluarga wajib diisi.', 'warning');
+    return false;
+  }
+
+  if (!form.noHp || !/^\d{8,15}$/.test(form.noHp)) {
+    Swal.fire('Validasi Gagal', 'No. WhatsApp / HP wajib diisi (8–15 digit angka).', 'warning');
+    return false;
+  }
+
+  Swal.fire({
+    title: 'Menyimpan Data...',
+    allowOutsideClick: false,
+    didOpen: function() { Swal.showLoading(); }
+  });
+
+  google.script.run
+    .withSuccessHandler(function(res) {
+      Swal.close();
+      if (res && res.success) {
+        Swal.fire('Berhasil', res.message, 'success');
+        var f = document.getElementById('formPengajuanKK');
+        if (f) f.reset();
+        var tgl = document.getElementById('kkTglPengajuan');
+        if (tgl) tgl.value = getTodayWIBString();
+        loadDataPengajuanKK();
+      } else {
+        if (handleAuthFailureIfExpired_(res)) return;
+        Swal.fire('Gagal Menyimpan', (res && res.message) || 'Terjadi kesalahan sistem.', 'error');
+      }
+    })
+    .withFailureHandler(function(err) {
+      Swal.close();
+      Swal.fire('Error Server', err.toString(), 'error');
+    })
+    .simpanPengajuanKK(currentToken, form);
+
+  return false;
+}
+
+function loadDataPengajuanKK() {
+  if (!currentToken) return;
+  var infoEl = document.getElementById('kkPaginationInfo');
+  if (infoEl) infoEl.innerText = 'Memuat data...';
+
+  if (typeof fetchOperatorEditPermissions === 'function') {
+    fetchOperatorEditPermissions(function() {
+      if (allKKList.length > 0) renderKKTable();
+    });
+  }
+
+  google.script.run
+    .withSuccessHandler(function(res) {
+      if (!res || !res.success) {
+        if (handleAuthFailureIfExpired_(res)) return;
+        if (infoEl) infoEl.innerText = 'Gagal memuat data';
+        return;
+      }
+      allKKList = res.data || [];
+      filteredKKList = allKKList.slice();
+      currentKKPage = 1;
+      applyKKFilters();
+    })
+    .withFailureHandler(function(err) {
+      if (infoEl) infoEl.innerText = 'Error server: ' + err.toString();
+    })
+    .getDataPengajuanKK(currentToken);
+}
+
+function applyKKFilters() {
+  var kw = ((document.getElementById('kkSearchInput') || {}).value || '').toLowerCase().trim();
+  var st = (document.getElementById('kkFilterStatus') || {}).value || '';
+  var kel = (document.getElementById('kkFilterKelurahan') || {}).value || '';
+  var sDate = (document.getElementById('kkFilterStart') || {}).value || '';
+  var eDate = (document.getElementById('kkFilterEnd') || {}).value || '';
+
+  filteredKKList = allKKList.filter(function(row) {
+    if (kw && (row.noKk || '').toLowerCase().indexOf(kw) === -1 && (row.namaKepala || '').toLowerCase().indexOf(kw) === -1 && (row.noHp || '').toLowerCase().indexOf(kw) === -1) {
+      return false;
+    }
+    if (st && row.status !== st) return false;
+    if (kel && row.kelurahan !== kel) return false;
+
+    if (sDate || eDate) {
+      var rowTime = parseDateStrToTime(row.tglPengajuan || row.createdAt);
+      if (sDate) {
+        var sp = sDate.split('-');
+        var startTime = new Date(sp[0], parseInt(sp[1], 10) - 1, sp[2], 0, 0, 0).getTime();
+        if (rowTime < startTime) return false;
+      }
+      if (eDate) {
+        var ep = eDate.split('-');
+        var endTime = new Date(ep[0], parseInt(ep[1], 10) - 1, ep[2], 23, 59, 59).getTime();
+        if (rowTime > endTime) return false;
+      }
+    }
+    return true;
+  });
+
+  currentKKPage = 1;
+  renderKKTable();
+}
+
+function resetKKFilters() {
+  var setEmpty = function(id) {
+    var el = document.getElementById(id);
+    if (el) el.value = '';
+  };
+  setEmpty('kkSearchInput');
+  setEmpty('kkFilterStatus');
+  setEmpty('kkFilterKelurahan');
+  setEmpty('kkFilterStart');
+  setEmpty('kkFilterEnd');
+  applyKKFilters();
+}
+
+function renderKKTable() {
+  var tbody = document.getElementById('kkTableBody');
+  if (!tbody) return;
+  tbody.innerHTML = '';
+
+  var total = filteredKKList.length;
+  var start = (currentKKPage - 1) * kkPageSize;
+  var end = Math.min(start + kkPageSize, total);
+  var pageItems = filteredKKList.slice(start, end);
+
+  if (pageItems.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="11" class="text-center text-muted py-3">Tidak ada data.</td></tr>';
+  } else {
+    var role = (currentUser && currentUser.role) ? currentUser.role.toString().toUpperCase().trim() : '';
+    var isSuper = (role === 'ADMINISTRATOR');
+
+    pageItems.forEach(function(r) {
+      var stUpper = (r.status || '').toUpperCase().trim();
+      var isSelesai = (stUpper === 'SELESAI');
+      var isSudahDiambil = (stUpper === 'SUDAH DIAMBIL' || stUpper === 'SUDAH DI AMBIL');
+      var isLocked = (!isSuper && isSudahDiambil);
+      var canEditKk = isSuper || (canUserEdit('kk') && !isSudahDiambil);
+      var hasWaNo = !!formatNomorWaIndonesia_(r.noHp);
+
+      var waBtnHtml = isSelesai
+        ? `
+            <button type="button" class="btn btn-outline-success" title="${hasWaNo ? 'Kirim Pesan WA (KK Selesai)' : 'No. WA belum diisi — klik untuk input manual'}" onclick="kirimWaKKSelesai('${escapeHtml(r.idData)}')">
+              <i class="bi bi-whatsapp"></i>
+            </button>
+        `
+        : '';
+
+      var editBtnHtml = canEditKk
+        ? `
+            <button type="button" class="btn btn-outline-primary" title="${isSuper ? 'Koreksi Admin' : 'Edit Data KK'}" onclick="openEditAllKKModal('${escapeHtml(r.idData)}')">
+              <i class="bi bi-gear"></i>
+            </button>
+        `
+        : '';
+
+      var deleteBtnHtml = isSuper
+        ? `
+            <button type="button" class="btn btn-outline-danger" title="Hapus Data KK" onclick="confirmDeleteKK('${escapeHtml(r.idData)}')">
+              <i class="bi bi-trash"></i>
+            </button>
+        `
+        : '';
+
+      tbody.innerHTML += `
+        <tr>
+          <td class="font-monospace fw-semibold text-nowrap">${escapeHtml(r.idData)}</td>
+          <td class="text-nowrap">${escapeHtml(r.tglPengajuan || '-')}</td>
+          <td class="font-monospace text-nowrap">${escapeHtml(r.noKk)}</td>
+          <td class="fw-semibold">${escapeHtml(r.namaKepala)}</td>
+          <td class="font-monospace text-nowrap">${escapeHtml(r.noHp || '-')}</td>
+          <td class="text-nowrap">${escapeHtml(r.kelurahan)}</td>
+          <td class="text-nowrap">${escapeHtml(r.rt)}/${escapeHtml(r.rw)}</td>
+          <td>${escapeHtml(r.jnsPengajuan)}</td>
+          <td class="text-nowrap">${renderBadgeStatus(r.status)}</td>
+          <td class="text-nowrap">${escapeHtml(r.operator || '-')}</td>
+          <td class="text-center text-nowrap">
+            <div class="btn-group btn-group-sm" role="group">
+              <button type="button" class="btn btn-outline-info" title="Lihat Detail" onclick="openDetailKKModal('${escapeHtml(r.idData)}')">
+                <i class="bi bi-eye"></i>
+              </button>
+              <button type="button" class="btn btn-outline-warning" title="${isLocked ? 'Terkunci: Data sudah DIAMBIL' : 'Ubah Status'}" onclick="ubahStatusKKModal('${escapeHtml(r.idData)}', '${escapeHtml(r.status)}')" ${isLocked ? 'disabled style="opacity: 0.45; cursor: not-allowed;"' : ''}>
+                <i class="bi ${isLocked ? 'bi-lock-fill' : 'bi-pencil-square'}"></i>
+              </button>
+              ${waBtnHtml}
+              ${editBtnHtml}
+              ${deleteBtnHtml}
+            </div>
+          </td>
+        </tr>
+      `;
+    });
+  }
+
+  var infoEl = document.getElementById('kkPaginationInfo');
+  if (infoEl) {
+    if (total === 0) infoEl.innerText = 'Menampilkan 0 data';
+    else infoEl.innerText = `Menampilkan ${start + 1} - ${end} dari ${total} data`;
+  }
+
+  renderKKPaginationControls(Math.ceil(total / kkPageSize));
+}
+
+function renderKKPaginationControls(totalPages) {
+  var nav = document.getElementById('kkPaginationNav');
+  if (!nav) return;
+  if (totalPages === 0) totalPages = 1;
+
+  var prevDisabled = (currentKKPage <= 1) ? 'disabled' : '';
+  var nextDisabled = (currentKKPage >= totalPages) ? 'disabled' : '';
+
+  nav.innerHTML = `
+    <button type="button" class="btn btn-outline-secondary btn-sm" ${prevDisabled} onclick="changeKKPage(${currentKKPage - 1})">
+      Sebelumnya
+    </button>
+    <button type="button" class="btn btn-outline-secondary btn-sm" ${nextDisabled} onclick="changeKKPage(${currentKKPage + 1})">
+      Berikutnya
+    </button>
+  `;
+}
+
+function changeKKPage(p) {
+  var totalPages = Math.ceil((filteredKKList || []).length / kkPageSize) || 1;
+  if (p < 1 || p > totalPages) return;
+  currentKKPage = p;
+  renderKKTable();
+}
+function changeKKPageSize(size) { kkPageSize = parseInt(size, 10) || 10; currentKKPage = 1; renderKKTable(); }
+
+function formatNomorWaIndonesia_(rawNoHp) {
+  var digits = String(rawNoHp || '').replace(/\D/g, '').trim();
+  if (!digits) return '';
+  if (digits.indexOf('0') === 0) {
+    digits = '62' + digits.substring(1);
+  } else if (digits.indexOf('8') === 0) {
+    digits = '62' + digits;
+  }
+  if (digits.length < 10 || digits.length > 16) return '';
+  return digits;
+}
+
+function maskNoKkWa_(noKk) {
+  var clean = String(noKk || '').replace(/\D/g, '').trim();
+  if (clean.length >= 12) {
+    return clean.substring(0, 4) + '********' + clean.substring(clean.length - 4);
+  }
+  return clean || '-';
+}
+
+function buildPesanWaKKSelesai_(item) {
+  var nama = (item.namaKepala || 'Bapak/Ibu').toString().trim();
+  var idData = (item.idData || '-').toString().trim();
+  var noKkMasked = maskNoKkWa_(item.noKk);
+  var jenis = (item.jnsPengajuan || 'Pengajuan Kartu Keluarga').toString().trim();
+
+  return [
+    'Yth. Bapak/Ibu ' + nama + ',',
+    '',
+    'Kami dari *Loket Pelayanan Umum Kecamatan Lubuk Baja, Kota Batam* menginformasikan bahwa pengajuan Kartu Keluarga (KK) Anda telah *SELESAI* dan siap diambil.',
+    '',
+    '*Rincian Berkas:*',
+    '- ID Pengajua
+Pratinjau menampilkan bagian awal file. Download untuk melihat sisanya.
+Apa yang Ditambahkan
+Backend (Auth.gs):
+
+ensureTotpColumns_() otomatis menambahkan header TOTP_SECRET (Kolom H) dan TOTP_ENABLED (Kolom I) di sheet USERS.
+
+get2FAStatus, initSetup2FA, dan confirmSetup2FA untuk menampilkan QR Code aktivasi & verifikasi kode 6 digit pertama sebelum mengaktifkan 2FA.
+
+disableOwn2FA agar user dapat menonaktifkan 2FA sendiri dengan verifikasi password + kode 6 digit.
+
+reset2FAUser khusus Administrator untuk mereset 2FA operator jika HP hilang/ganti perangkat.
+
+Frontend (index.html & app.js):
+
+Login otomatis memunculkan popup 6 digit Google Authenticator jika akun sudah mengaktifkan 2FA.
+
+Menu Ganti Password kini terbagi dua kolom: Ganti Password di kiri dan pengaturan Google Authenticator (2FA) lengkap dengan QR Code (dibuat langsung di browser tanpa mengirim secret key ke server pihak ketiga) dan tombol salin kunci manual di kanan.
+
+Menu Kelola User memiliki tombol Reset 2FA untuk masing-masing pengguna.
+
+Urutan Deploy & Pengujian
+Google Apps Script:
+
+Ganti seluruh isi Auth.gs dengan isi Auth_gs.txt.
+
+Pastikan Code.gs sudah memakai versi terbaru yang mencantumkan verifyLogin2FA serta pengecekan get2FAStatus, initSetup2FA, confirmSetup2FA, disableOwn2FA, dan reset2FAUser.
+
+Klik Deploy → Manage deployments → Edit (ikon pensil) → Version: New version → Deploy.
+
+GitHub Pages:
+
+Unggah index.html dan app.js ke repositori GitHub.
+
+Pastikan api.js Anda tidak memblokir pemanggilan fungsi baru (jika api.js menggunakan Proxy otomatis, tidak perlu diubah; jika daftar fungsinya ditulis manual, tambahkan 6 nama fungsi di atas).
+
+Cara Tes:
+
+Login ke dashboard dengan ?mode=operator, lalu tekan Ctrl + Shift + R.
+
+Buka menu Ganti Password → klik Aktifkan Google Authenticator → scan QR Code dengan aplikasi Google Authenticator di HP → masukkan 6 digit kode → klik Aktifkan.
+
+Logout, lalu login ulang dengan username & password — sistem akan langsung meminta 6 digit kode Google Authenticator.
+
+Jika api.js Anda menggunakan daftar fungsi manual dan ingin dicek sekalian, silakan kirim isinya ke sini.
+
+
+
+
+
+
+
+Gemini adalah AI dan dapat membuat kesalahan.
+
+Configuring multi-factor account security logic
 <!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>YANUM Kecamatan Lubuk Baja</title>
-  <link rel="icon" type="image/x-icon" href="logo.ico?v=2.8">
-  <link rel="shortcut icon" type="image/x-icon" href="logo.ico?v=2.8">
+  <link rel="icon" type="image/x-icon" href="logo.ico?v=2.9">
+  <link rel="shortcut icon" type="image/x-icon" href="logo.ico?v=2.9">
 
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -21,7 +5392,7 @@
         onerror="this.onerror=null;this.href='https://unpkg.com/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css';">
 
   <!-- Custom CSS Aplikasi (Wajib di bawah Bootstrap) -->
-  <link rel="stylesheet" href="style.css?v=2.8">
+  <link rel="stylesheet" href="style.css?v=2.9">
 </head>
 <body>
   <!-- ========================================== -->
@@ -2168,14 +7539,14 @@
             <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
               <div>
                 <h4 class="fw-bold text-dark mb-0">
-                  <i class="bi bi-shield-lock-fill me-2 text-primary"></i>Ganti Password
+                  <i class="bi bi-shield-lock-fill me-2 text-primary"></i>Keamanan Akun &amp; Ganti Password
                 </h4>
-                <small class="text-muted">Perbarui password akun Anda secara berkala untuk menjaga keamanan sistem</small>
+                <small class="text-muted">Kelola password akun dan verifikasi 2 langkah (Google Authenticator)</small>
               </div>
             </div>
 
-            <div class="row justify-content-center">
-              <div class="col-lg-6 col-md-8">
+            <div class="row g-4 justify-content-center">
+              <div class="col-lg-6">
                 <div class="card border-0 shadow-sm rounded-4">
                   <div class="card-header bg-white border-bottom py-3 px-4 d-flex justify-content-between align-items-center">
                     <div>
@@ -2234,6 +7605,92 @@
                         </button>
                       </div>
                     </form>
+                  </div>
+                </div>
+              </div>
+
+              <!-- KARTU PENGATURAN GOOGLE AUTHENTICATOR (2FA) -->
+              <div class="col-lg-6">
+                <div class="card border-0 shadow-sm rounded-4 h-100">
+                  <div class="card-header bg-white border-bottom py-3 px-4 d-flex justify-content-between align-items-center gap-2">
+                    <div>
+                      <div class="fw-bold text-navy">
+                        <i class="bi bi-qr-code-scan text-primary me-1"></i> Google Authenticator (2FA)
+                      </div>
+                      <small class="text-muted">Keamanan login 2 langkah dengan kode OTP 6 digit</small>
+                    </div>
+                    <span id="badge2FAStatus" class="badge bg-secondary rounded-pill px-3 py-2">Memuat...</span>
+                  </div>
+
+                  <div class="card-body p-4 d-flex flex-column justify-content-between">
+                    <div>
+                      <div id="info2FAInactive" class="alert alert-light border small mb-3">
+                        <div class="fw-semibold text-navy mb-1">
+                          <i class="bi bi-shield-exclamation text-warning me-1"></i> Verifikasi 2 Langkah Belum Aktif
+                        </div>
+                        <p class="text-muted mb-0">
+                          Aktifkan <strong>Google Authenticator</strong> agar setiap login membutuhkan kode 6 digit dari HP Anda selain username dan password.
+                        </p>
+                      </div>
+
+                      <div id="info2FAActive" class="alert alert-success border-0 bg-success bg-opacity-10 small mb-3 d-none">
+                        <div class="fw-semibold text-success mb-1">
+                          <i class="bi bi-shield-fill-check me-1"></i> Google Authenticator Aktif
+                        </div>
+                        <p class="text-dark mb-0">
+                          Akun Anda dilindungi verifikasi 2 langkah. Setiap kali login, sistem akan meminta kode 6 digit dari aplikasi Google Authenticator di HP Anda.
+                        </p>
+                      </div>
+
+                      <!-- AREA SETUP QR CODE -->
+                      <div id="setup2FAContainer" class="border rounded-3 p-3 bg-light mb-3 d-none">
+                        <div class="small fw-bold text-navy mb-2">
+                          <span class="badge bg-primary me-1">1</span> Scan QR Code memakai aplikasi Google Authenticator:
+                        </div>
+                        <div class="text-center my-3">
+                          <div id="qr2FACanvas" class="d-inline-block p-2 bg-white border rounded-3 shadow-sm"></div>
+                        </div>
+
+                        <div class="mb-3">
+                          <label class="form-label small fw-bold text-muted mb-1" for="setup2FASecretKey">
+                            Atau masukkan kode kunci manual (Setup Key):
+                          </label>
+                          <div class="input-group input-group-sm">
+                            <input type="text" id="setup2FASecretKey" class="form-control font-monospace fw-bold text-center bg-white" readonly>
+                            <button type="button" class="btn btn-outline-secondary" onclick="copySetup2FASecret()" title="Salin Kunci">
+                              <i class="bi bi-clipboard"></i> Salin
+                            </button>
+                          </div>
+                        </div>
+
+                        <div class="mb-2">
+                          <label class="form-label small fw-bold text-navy mb-1" for="setup2FAOtpInput">
+                            <span class="badge bg-primary me-1">2</span> Masukkan 6 digit kode yang muncul di HP:
+                          </label>
+                          <div class="input-group">
+                            <input type="text" id="setup2FAOtpInput" class="form-control font-monospace fw-bold text-center" maxlength="6" inputmode="numeric" placeholder="000000" style="letter-spacing: 6px;" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)">
+                            <button type="button" id="btnConfirm2FA" class="btn btn-success fw-semibold px-3" onclick="confirmSetup2FAUI()">
+                              <i class="bi bi-check-lg me-1"></i> Aktifkan
+                            </button>
+                          </div>
+                        </div>
+
+                        <div class="text-end mt-2">
+                          <button type="button" class="btn btn-link btn-sm text-secondary text-decoration-none p-0" onclick="cancelSetup2FA()">
+                            Batal Setup
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="d-flex flex-wrap justify-content-end gap-2 pt-3 border-top">
+                      <button type="button" id="btnStartSetup2FA" class="btn btn-primary btn-sm px-3 fw-semibold" onclick="startSetup2FA()">
+                        <i class="bi bi-qr-code me-1"></i> Aktifkan Google Authenticator
+                      </button>
+                      <button type="button" id="btnDisableOwn2FA" class="btn btn-outline-danger btn-sm px-3 fw-semibold d-none" onclick="promptDisableOwn2FA()">
+                        <i class="bi bi-shield-slash me-1"></i> Nonaktifkan 2FA
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -3295,7 +8752,11 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 
-  <script src="api.js?v=2.8"></script>
-  <script src="app.js?v=2.8"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" onerror="this.onerror=null;this.src='https://unpkg.com/qrcodejs@1.0.0/qrcode.min.js';"></script>
+
+  <script src="api.js?v=2.9"></script>
+  <script src="app.js?v=2.9"></script>
 </body>
 </html>
+index.html
+Menampilkan index.html.

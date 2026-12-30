@@ -456,6 +456,24 @@ function navigateAdminSection(sectionName, element) {
 // ==========================================================
 // 4. AUTENTIKASI (LOGIN & LOGOUT)
 // ==========================================================
+function completeAdminLogin_(res) {
+  currentToken = res.token;
+  currentUser = res.user;
+
+  sessionStorage.setItem('ktp_token', currentToken);
+  sessionStorage.setItem('ktp_user', JSON.stringify(currentUser));
+
+  var pEl = document.getElementById('loginPassword');
+  if (pEl) pEl.value = '';
+
+  var nameEl = document.getElementById('adminNavName');
+  var roleEl = document.getElementById('adminRoleBadge');
+  if (nameEl) nameEl.innerText = currentUser.nama;
+  if (roleEl) roleEl.innerText = currentUser.role;
+
+  showAdminView();
+}
+
 function handleLogin(e) {
   if (e) {
     e.preventDefault();
@@ -484,18 +502,12 @@ function handleLogin(e) {
     .withSuccessHandler(function(res) {
       Swal.close();
       if (res && res.success) {
-        currentToken = res.token;
-        currentUser = res.user;
-
-        sessionStorage.setItem('ktp_token', currentToken);
-        sessionStorage.setItem('ktp_user', JSON.stringify(currentUser));
-
-        var nameEl = document.getElementById('adminNavName');
-        var roleEl = document.getElementById('adminRoleBadge');
-        if (nameEl) nameEl.innerText = currentUser.nama;
-        if (roleEl) roleEl.innerText = currentUser.role;
-
-        showAdminView();
+        // Cabang pengecekan Google Authenticator (2FA)
+        if (res.require2FA && res.tempToken) {
+          promptVerify2FA(res.tempToken);
+          return;
+        }
+        completeAdminLogin_(res);
       } else {
         Swal.fire('Login Gagal', (res && res.message) || 'Username atau password salah', 'error');
       }
@@ -509,6 +521,77 @@ function handleLogin(e) {
   return false;
 }
 
+function promptVerify2FA(tempToken) {
+  Swal.fire({
+    title: 'Verifikasi 2 Langkah',
+    html: '<div class="small text-muted mb-2">Masukkan 6 digit kode dari aplikasi <strong>Google Authenticator</strong> di HP Anda:</div>',
+    input: 'text',
+    inputPlaceholder: '000000',
+    inputAttributes: {
+      maxlength: 6,
+      inputmode: 'numeric',
+      autocomplete: 'one-time-code',
+      style: 'text-align:center; letter-spacing:8px; font-size:1.5rem; font-weight:700;'
+    },
+    showCancelButton: true,
+    confirmButtonText: '<i class="bi bi-shield-check me-1"></i> Verifikasi & Masuk',
+    cancelButtonText: 'Batal',
+    confirmButtonColor: '#0d6efd',
+    allowOutsideClick: false,
+    didOpen: function() {
+      var inp = Swal.getInput();
+      if (inp) {
+        inp.addEventListener('input', function() {
+          this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6);
+        });
+      }
+    },
+    preConfirm: function(code) {
+      var clean = String(code || '').replace(/\D/g, '');
+      if (clean.length !== 6) {
+        Swal.showValidationMessage('Kode Authenticator harus tepat 6 digit angka.');
+        return false;
+      }
+      return clean;
+    }
+  }).then(function(result) {
+    if (!result.isConfirmed || !result.value) return;
+
+    Swal.fire({
+      title: 'Memverifikasi Kode 2FA...',
+      allowOutsideClick: false,
+      didOpen: function() { Swal.showLoading(); }
+    });
+
+    google.script.run
+      .withSuccessHandler(function(res) {
+        Swal.close();
+        if (res && res.success && res.token && res.user) {
+          completeAdminLogin_(res);
+        } else {
+          var errMsg = (res && res.message) || 'Kode Google Authenticator tidak valid.';
+          var canRetry = errMsg.toLowerCase().indexOf('sisa percobaan') > -1 ||
+                         errMsg.toLowerCase().indexOf('baru saja digunakan') > -1;
+
+          Swal.fire({
+            icon: 'error',
+            title: 'Verifikasi Gagal',
+            text: errMsg,
+            confirmButtonText: canRetry ? 'Coba Lagi' : 'Login Ulang'
+          }).then(function() {
+            if (canRetry) {
+              promptVerify2FA(tempToken);
+            }
+          });
+        }
+      })
+      .withFailureHandler(function(err) {
+        Swal.close();
+        Swal.fire('Error Server', err.toString(), 'error');
+      })
+      .verifyLogin2FA(tempToken, result.value);
+  });
+}
 // ==========================================================
 // 4B. AUTO-LOGOUT OTOMATIS SAAT IDLE 20 MENIT (ADMIN/OPERATOR)
 // ==========================================================

@@ -449,6 +449,7 @@ function navigateAdminSection(sectionName, element) {
     if (gpName && navName) gpName.innerText = navName.innerText || '-';
     if (gpRole && navRole) gpRole.innerText = navRole.innerText || 'USER';
     if (typeof resetFormGantiPassword === 'function') resetFormGantiPassword();
+    if (typeof load2FAStatusUI === 'function') load2FAStatusUI();
   }
 }
 
@@ -502,7 +503,6 @@ function handleLogin(e) {
     .withSuccessHandler(function(res) {
       Swal.close();
       if (res && res.success) {
-        // Cabang pengecekan Google Authenticator (2FA)
         if (res.require2FA && res.tempToken) {
           promptVerify2FA(res.tempToken);
           return;
@@ -534,7 +534,7 @@ function promptVerify2FA(tempToken) {
       style: 'text-align:center; letter-spacing:8px; font-size:1.5rem; font-weight:700;'
     },
     showCancelButton: true,
-    confirmButtonText: '<i class="bi bi-shield-check me-1"></i> Verifikasi & Masuk',
+    confirmButtonText: '<i class="bi bi-shield-check me-1"></i> Verifikasi &amp; Masuk',
     cancelButtonText: 'Batal',
     confirmButtonColor: '#0d6efd',
     allowOutsideClick: false,
@@ -592,6 +592,7 @@ function promptVerify2FA(tempToken) {
       .verifyLogin2FA(tempToken, result.value);
   });
 }
+
 // ==========================================================
 // 4B. AUTO-LOGOUT OTOMATIS SAAT IDLE 20 MENIT (ADMIN/OPERATOR)
 // ==========================================================
@@ -2122,6 +2123,9 @@ function loadUserList() {
               </button>
               <button type="button" class="btn btn-outline-warning btn-sm py-0 px-2 me-1" onclick="promptResetPassword(decodeURIComponent('${safeId}'), decodeURIComponent('${safeUser}'))">
                 <i class="bi bi-key"></i> Password
+              </button>
+              <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2 me-1" title="Reset Google Authenticator (2FA)" onclick="confirmReset2FAUser(decodeURIComponent('${safeId}'), decodeURIComponent('${safeUser}'))">
+                <i class="bi bi-shield-x"></i> Reset 2FA
               </button>
               <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2" onclick="confirmDeleteUser(decodeURIComponent('${safeId}'))">
                 <i class="bi bi-trash"></i>
@@ -9015,3 +9019,276 @@ function submitGantiPassword(event) {
   }, true);
 })();
 
+
+// ==========================================================
+// 17. MODUL PENGATURAN GOOGLE AUTHENTICATOR (2FA)
+// ==========================================================
+function render2FAStatusUI_(isEnabled) {
+  var badge = document.getElementById('badge2FAStatus');
+  var infoInactive = document.getElementById('info2FAInactive');
+  var infoActive = document.getElementById('info2FAActive');
+  var setupBox = document.getElementById('setup2FAContainer');
+  var btnStart = document.getElementById('btnStartSetup2FA');
+  var btnDisable = document.getElementById('btnDisableOwn2FA');
+
+  if (setupBox) setupBox.classList.add('d-none');
+
+  if (isEnabled) {
+    if (badge) {
+      badge.className = 'badge bg-success rounded-pill px-3 py-2';
+      badge.innerText = 'AKTIF';
+    }
+    if (infoInactive) infoInactive.classList.add('d-none');
+    if (infoActive) infoActive.classList.remove('d-none');
+    if (btnStart) btnStart.classList.add('d-none');
+    if (btnDisable) btnDisable.classList.remove('d-none');
+  } else {
+    if (badge) {
+      badge.className = 'badge bg-secondary rounded-pill px-3 py-2';
+      badge.innerText = 'NONAKTIF';
+    }
+    if (infoInactive) infoInactive.classList.remove('d-none');
+    if (infoActive) infoActive.classList.add('d-none');
+    if (btnStart) btnStart.classList.remove('d-none');
+    if (btnDisable) btnDisable.classList.add('d-none');
+  }
+}
+
+function load2FAStatusUI() {
+  if (!currentToken) return;
+  var badge = document.getElementById('badge2FAStatus');
+  if (badge) {
+    badge.className = 'badge bg-secondary rounded-pill px-3 py-2';
+    badge.innerText = 'Memuat...';
+  }
+  cancelSetup2FA();
+
+  google.script.run
+    .withSuccessHandler(function(res) {
+      if (res && res.success) {
+        render2FAStatusUI_(res.enabled === true);
+      } else {
+        if (handleAuthFailureIfExpired_(res)) return;
+        render2FAStatusUI_(false);
+      }
+    })
+    .withFailureHandler(function() {
+      render2FAStatusUI_(false);
+    })
+    .get2FAStatus(currentToken);
+}
+
+function startSetup2FA() {
+  if (!currentToken) return;
+  var btn = document.getElementById('btnStartSetup2FA');
+  if (btn) btn.disabled = true;
+
+  Swal.fire({
+    title: 'Membuat QR Code 2FA...',
+    allowOutsideClick: false,
+    didOpen: function() { Swal.showLoading(); }
+  });
+
+  google.script.run
+    .withSuccessHandler(function(res) {
+      if (btn) btn.disabled = false;
+      Swal.close();
+
+      if (!res || !res.success) {
+        if (handleAuthFailureIfExpired_(res)) return;
+        Swal.fire('Gagal', (res && res.message) || 'Gagal memulai setup 2FA.', 'error');
+        return;
+      }
+
+      var setupBox = document.getElementById('setup2FAContainer');
+      var qrEl = document.getElementById('qr2FACanvas');
+      var secretEl = document.getElementById('setup2FASecretKey');
+      var otpEl = document.getElementById('setup2FAOtpInput');
+
+      if (secretEl) secretEl.value = res.secret || '';
+      if (otpEl) otpEl.value = '';
+      if (qrEl) {
+        qrEl.innerHTML = '';
+        if (typeof QRCode !== 'undefined') {
+          new QRCode(qrEl, {
+            text: res.otpAuthUrl,
+            width: 185,
+            height: 185,
+            colorDark: '#0f172a',
+            colorLight: '#ffffff',
+            correctLevel: QRCode.CorrectLevel.M
+          });
+        } else {
+          qrEl.innerHTML = '<div class="small text-muted p-3">QR library tidak termuat. Gunakan kode kunci manual di bawah ini di Google Authenticator.</div>';
+        }
+      }
+
+      if (setupBox) setupBox.classList.remove('d-none');
+      if (btn) btn.classList.add('d-none');
+      if (otpEl) otpEl.focus();
+    })
+    .withFailureHandler(function(err) {
+      if (btn) btn.disabled = false;
+      Swal.close();
+      Swal.fire('Error Server', err.toString(), 'error');
+    })
+    .initSetup2FA(currentToken);
+}
+
+function cancelSetup2FA() {
+  var setupBox = document.getElementById('setup2FAContainer');
+  var qrEl = document.getElementById('qr2FACanvas');
+  var secretEl = document.getElementById('setup2FASecretKey');
+  var otpEl = document.getElementById('setup2FAOtpInput');
+  var btnStart = document.getElementById('btnStartSetup2FA');
+  var btnDisable = document.getElementById('btnDisableOwn2FA');
+
+  if (setupBox) setupBox.classList.add('d-none');
+  if (qrEl) qrEl.innerHTML = '';
+  if (secretEl) secretEl.value = '';
+  if (otpEl) otpEl.value = '';
+  if (btnStart && btnDisable && btnDisable.classList.contains('d-none')) {
+    btnStart.classList.remove('d-none');
+  }
+}
+
+function copySetup2FASecret() {
+  var secretEl = document.getElementById('setup2FASecretKey');
+  var val = secretEl ? secretEl.value.trim() : '';
+  if (!val) return;
+  copyTextToClipboardSafe_(val, function() {
+    showCopyNikToast_('Kunci setup 2FA berhasil disalin!');
+  });
+}
+
+function confirmSetup2FAUI() {
+  if (!currentToken) return;
+  var otpEl = document.getElementById('setup2FAOtpInput');
+  var otp = otpEl ? otpEl.value.replace(/\D/g, '').trim() : '';
+
+  if (otp.length !== 6) {
+    Swal.fire('Validasi', 'Masukkan tepat 6 digit kode dari Google Authenticator.', 'warning');
+    if (otpEl) otpEl.focus();
+    return;
+  }
+
+  var btn = document.getElementById('btnConfirm2FA');
+  if (btn) btn.disabled = true;
+
+  Swal.fire({
+    title: 'Memverifikasi & Mengaktifkan 2FA...',
+    allowOutsideClick: false,
+    didOpen: function() { Swal.showLoading(); }
+  });
+
+  google.script.run
+    .withSuccessHandler(function(res) {
+      if (btn) btn.disabled = false;
+      Swal.close();
+
+      if (res && res.success) {
+        cancelSetup2FA();
+        render2FAStatusUI_(true);
+        Swal.fire('Berhasil', res.message, 'success');
+      } else {
+        if (handleAuthFailureIfExpired_(res)) return;
+        Swal.fire('Verifikasi Gagal', (res && res.message) || 'Kode OTP tidak cocok.', 'error');
+      }
+    })
+    .withFailureHandler(function(err) {
+      if (btn) btn.disabled = false;
+      Swal.close();
+      Swal.fire('Error Server', err.toString(), 'error');
+    })
+    .confirmSetup2FA(currentToken, otp);
+}
+
+function promptDisableOwn2FA() {
+  if (!currentToken) return;
+
+  Swal.fire({
+    title: 'Nonaktifkan Google Authenticator?',
+    html: `
+      <div class="text-start small">
+        <p class="text-muted mb-3">Untuk keamanan, masukkan <strong>Password saat ini</strong> dan <strong>6 digit kode Authenticator</strong> Anda:</p>
+        <div class="mb-2">
+          <label class="form-label fw-bold mb-1" for="swalDisable2FAPass">Password Saat Ini *</label>
+          <input type="password" id="swalDisable2FAPass" class="form-control form-control-sm" placeholder="••••••••">
+        </div>
+        <div class="mb-1">
+          <label class="form-label fw-bold mb-1" for="swalDisable2FAOtp">Kode 6 Digit Google Authenticator *</label>
+          <input type="text" id="swalDisable2FAOtp" class="form-control form-control-sm font-monospace text-center fw-bold" maxlength="6" inputmode="numeric" placeholder="000000" style="letter-spacing: 5px;" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)">
+        </div>
+      </div>
+    `,
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonColor: '#dc3545',
+    confirmButtonText: 'Ya, Nonaktifkan 2FA',
+    cancelButtonText: 'Batal',
+    preConfirm: function() {
+      var pass = (document.getElementById('swalDisable2FAPass') || {}).value || '';
+      var otp = ((document.getElementById('swalDisable2FAOtp') || {}).value || '').replace(/\D/g, '');
+      if (!pass) {
+        Swal.showValidationMessage('Password saat ini wajib diisi.');
+        return false;
+      }
+      if (otp.length !== 6) {
+        Swal.showValidationMessage('Kode 6 digit Authenticator wajib diisi.');
+        return false;
+      }
+      return { pass: pass, otp: otp };
+    }
+  }).then(function(res) {
+    if (!res.isConfirmed || !res.value) return;
+
+    Swal.showLoading();
+    google.script.run
+      .withSuccessHandler(function(resp) {
+        Swal.close();
+        if (resp && resp.success) {
+          render2FAStatusUI_(false);
+          Swal.fire('Berhasil', resp.message, 'success');
+        } else {
+          if (handleAuthFailureIfExpired_(resp)) return;
+          Swal.fire('Gagal', (resp && resp.message) || 'Gagal menonaktifkan 2FA.', 'error');
+        }
+      })
+      .withFailureHandler(function(err) {
+        Swal.close();
+        Swal.fire('Error Server', err.toString(), 'error');
+      })
+      .disableOwn2FA(currentToken, res.value.pass, res.value.otp);
+  });
+}
+
+function confirmReset2FAUser(idUser, username) {
+  Swal.fire({
+    title: 'Reset 2FA (' + username + ')?',
+    text: 'Google Authenticator pada akun ini akan dinonaktifkan agar pengguna bisa login ulang dengan password saja.',
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonColor: '#dc3545',
+    confirmButtonText: 'Ya, Reset 2FA',
+    cancelButtonText: 'Batal'
+  }).then(function(res) {
+    if (!res.isConfirmed) return;
+
+    Swal.showLoading();
+    google.script.run
+      .withSuccessHandler(function(resp) {
+        Swal.close();
+        if (resp && resp.success) {
+          Swal.fire('Berhasil', resp.message, 'success');
+        } else {
+          if (handleAuthFailureIfExpired_(resp)) return;
+          Swal.fire('Gagal', (resp && resp.message) || 'Gagal mereset 2FA pengguna.', 'error');
+        }
+      })
+      .withFailureHandler(function(err) {
+        Swal.close();
+        Swal.fire('Error Server', err.toString(), 'error');
+      })
+      .reset2FAUser(currentToken, idUser);
+  });
+}

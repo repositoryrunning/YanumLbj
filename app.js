@@ -281,6 +281,10 @@ function showPublicView() {
     loadPublicAnnouncement();
   }
 
+  if (typeof loadPublicLaporanSebaran === 'function') {
+    loadPublicLaporanSebaran(false);
+  }
+
   if (typeof syncPublicLiveChatVisibility === 'function') {
     syncPublicLiveChatVisibility();
   } else {
@@ -822,15 +826,54 @@ function handleAuthFailureIfExpired_(res) {
 // ==========================================================
 var activePublicTab = 'KTP';
 
+function getActivePublicServiceType_() {
+  var sel = document.getElementById('publicServiceSelect');
+  if (sel && sel.value) {
+    return sel.value.toString().toUpperCase().trim() === 'KEMATIAN' ? 'KEMATIAN' : 'KTP';
+  }
+  return activePublicTab === 'KEMATIAN' ? 'KEMATIAN' : 'KTP';
+}
+
+function selectPublicService(tabName) {
+  var normalized = (String(tabName || '').toUpperCase().trim() === 'KEMATIAN') ? 'KEMATIAN' : 'KTP';
+  var sel = document.getElementById('publicServiceSelect');
+  if (sel) sel.value = normalized;
+  switchPublicTab(normalized);
+}
+
 function switchPublicTab(tabName) {
-  activePublicTab = tabName;
+  var normalized = (String(tabName || '').toUpperCase().trim() === 'KEMATIAN') ? 'KEMATIAN' : 'KTP';
+  activePublicTab = normalized;
+  activePublicSearchType = (normalized === 'KEMATIAN') ? 'kematian' : 'ktp';
+
+  var chipKtp = document.getElementById('chipServiceKTP');
+  var chipKm = document.getElementById('chipServiceKematian');
+  if (chipKtp) chipKtp.classList.toggle('active', normalized === 'KTP');
+  if (chipKm) chipKm.classList.toggle('active', normalized === 'KEMATIAN');
+
+  var unifiedInp = document.getElementById('publicSearchInputUnified');
+  if (unifiedInp) {
+    unifiedInp.placeholder = (normalized === 'KEMATIAN')
+      ? 'Masukkan NIK Meninggal (16 digit) atau Nama Almarhum...'
+      : 'Masukkan NIK (16 digit) atau Nama Pemohon...';
+  }
+
+  safeToggleDisplay('publicResultContainerWrap', false);
   safeToggleDisplay('publicResultContainer', false);
+  hidePublicUpdateHint_();
 }
 
 function handlePublicSearch(type) {
-  var searchType = type || activePublicTab;
-  var inputId = (searchType === 'KTP') ? 'publicSearchInputKTP' : 'publicSearchInputKematian';
-  var kwEl = document.getElementById(inputId);
+  var searchType = type
+    ? (String(type).toUpperCase().trim() === 'KEMATIAN' ? 'KEMATIAN' : 'KTP')
+    : getActivePublicServiceType_();
+
+  activePublicTab = searchType;
+  activePublicSearchType = (searchType === 'KEMATIAN') ? 'kematian' : 'ktp';
+
+  var unifiedInp = document.getElementById('publicSearchInputUnified');
+  var legacyInputId = (searchType === 'KTP') ? 'publicSearchInputKTP' : 'publicSearchInputKematian';
+  var kwEl = unifiedInp || document.getElementById(legacyInputId);
   var kw = kwEl ? kwEl.value.trim() : '';
 
   if (kw.length < 4) {
@@ -839,7 +882,12 @@ function handlePublicSearch(type) {
   }
 
   safeToggleDisplay('publicSearchLoading', true);
+  safeToggleDisplay('publicResultContainerWrap', false);
   safeToggleDisplay('publicResultContainer', false);
+
+  if (typeof triggerPublicUpdateLookupUnified_ === 'function') {
+    triggerPublicUpdateLookupUnified_(activePublicSearchType, kw);
+  }
 
   if (searchType === 'KTP') {
     google.script.run
@@ -1001,6 +1049,7 @@ function renderPublicKTPResult(res, kw) {
 
   var list = (res && res.success && Array.isArray(res.data)) ? res.data : [];
   container.innerHTML = buildPublicTrackingCardsHtml(list, 'ktp');
+  safeToggleDisplay('publicResultContainerWrap', true);
   safeToggleDisplay('publicResultContainer', true);
 }
 
@@ -1010,18 +1059,31 @@ function renderPublicKematianResult(res, kw) {
 
   var list = (res && res.success && Array.isArray(res.data)) ? res.data : [];
   container.innerHTML = buildPublicTrackingCardsHtml(list, 'kematian');
+  safeToggleDisplay('publicResultContainerWrap', true);
   safeToggleDisplay('publicResultContainer', true);
 }
 
 function resetPublicSearch(type) {
-  if (type === 'KTP') {
+  var unifiedInp = document.getElementById('publicSearchInputUnified');
+  if (unifiedInp) {
+    unifiedInp.value = '';
+    unifiedInp.focus();
+  }
+  var clearBtn = document.getElementById('btnClearPublicSearch');
+  if (clearBtn) clearBtn.classList.add('d-none');
+
+  if (!type || type === 'KTP') {
     var el = document.getElementById('publicSearchInputKTP');
     if (el) el.value = '';
-  } else {
+  }
+  if (!type || type === 'KEMATIAN') {
     var el2 = document.getElementById('publicSearchInputKematian');
     if (el2) el2.value = '';
   }
+
+  safeToggleDisplay('publicResultContainerWrap', false);
   safeToggleDisplay('publicResultContainer', false);
+  hidePublicUpdateHint_();
 }
 
 
@@ -8226,37 +8288,21 @@ function renderPublicUpdateResult_(info, mode) {
   el.classList.remove('d-none');
 }
 
-function findActivePublicSearchInput_(triggerEl) {
-  var container = triggerEl ? triggerEl.closest('form, .card, .tab-pane, section') : null;
-  if (container) {
-    var inp = container.querySelector('input[type="text"], input[type="search"], input:not([type])');
-    if (inp && inp.offsetParent !== null) return inp;
-  }
-  var targetEl = getPublicUpdateTargetEl_(activePublicSearchType);
-  if (targetEl && targetEl.parentElement) {
-    var parentInp = targetEl.parentElement.querySelector('input[type="text"], input[type="search"], input:not([type])');
-    if (parentInp) return parentInp;
-  }
-  return null;
-}
-
-function triggerPublicUpdateLookup_(triggerEl) {
-  var inp = findActivePublicSearchInput_(triggerEl);
-  var keyword = inp ? (inp.value || '').trim() : '';
-
-  if (keyword.length < 4) {
+function triggerPublicUpdateLookupUnified_(mode, keyword) {
+  var cleanKw = String(keyword || '').trim();
+  if (cleanKw.length < 4) {
     hidePublicUpdateHint_();
     return;
   }
 
-  var mode = activePublicSearchType;
   var reqId = ++publicSearchReqSeq;
+  var targetMode = (String(mode || '').toLowerCase() === 'kematian') ? 'kematian' : 'ktp';
 
   google.script.run
     .withSuccessHandler(function(res) {
       if (reqId !== publicSearchReqSeq) return;
       if (res && res.success && res.data) {
-        renderPublicUpdateResult_(res.data, mode);
+        renderPublicUpdateResult_(res.data, targetMode);
       } else {
         hidePublicUpdateHint_();
       }
@@ -8265,51 +8311,25 @@ function triggerPublicUpdateLookup_(triggerEl) {
       if (reqId !== publicSearchReqSeq) return;
       hidePublicUpdateHint_();
     })
-    .getPublicUpdateInfoByQuery(mode, keyword);
+    .getPublicUpdateInfoByQuery(targetMode, cleanKw);
 }
 
 document.addEventListener('DOMContentLoaded', function() {
   hidePublicUpdateHint_();
 
-  document.addEventListener('click', function(e) {
-    var btn = e.target.closest('button, a, .nav-link');
-    if (!btn) return;
-    var txt = (btn.textContent || '').toUpperCase();
-
-    if (txt.indexOf('CEK PENGAJUAN KTP') > -1) {
-      activePublicSearchType = 'ktp';
-      hidePublicUpdateHint_();
-    } else if (txt.indexOf('CEK AKTE KEMATIAN') > -1) {
-      activePublicSearchType = 'kematian';
-      hidePublicUpdateHint_();
-    } else if (txt.indexOf('CARI STATUS') > -1) {
-      triggerPublicUpdateLookup_(btn);
-    } else {
-      setTimeout(function() {
-        var inp = findActivePublicSearchInput_(btn);
-        if (inp && !inp.value.trim()) hidePublicUpdateHint_();
-      }, 50);
-    }
-  });
-
-  document.addEventListener('keydown', function(e) {
-    if (e.key !== 'Enter') return;
-    var inp = e.target;
-    if (!inp || inp.tagName !== 'INPUT') return;
-    var activeInp = findActivePublicSearchInput_(inp);
-    if (activeInp && activeInp === inp) {
-      triggerPublicUpdateLookup_(inp);
-    }
-  });
-
-  document.addEventListener('input', function(e) {
-    var inp = e.target;
-    if (!inp || inp.tagName !== 'INPUT') return;
-    if (!inp.value.trim()) {
-      var activeInp = findActivePublicSearchInput_(inp);
-      if (activeInp && activeInp === inp) hidePublicUpdateHint_();
-    }
-  });
+  var unifiedInp = document.getElementById('publicSearchInputUnified');
+  var clearBtn = document.getElementById('btnClearPublicSearch');
+  if (unifiedInp) {
+    unifiedInp.addEventListener('input', function() {
+      var hasVal = !!(unifiedInp.value || '').trim();
+      if (clearBtn) clearBtn.classList.toggle('d-none', !hasVal);
+      if (!hasVal) {
+        hidePublicUpdateHint_();
+        safeToggleDisplay('publicResultContainerWrap', false);
+        safeToggleDisplay('publicResultContainer', false);
+      }
+    });
+  }
 });
 
 
@@ -9291,4 +9311,291 @@ function confirmReset2FAUser(idUser, username) {
       })
       .reset2FAUser(currentToken, idUser);
   });
+}
+
+
+// ==========================================================
+// 18. MODUL LANDING PAGE PUBLIK (NAVBAR, MODAL & DIAGRAM KELURAHAN)
+// ==========================================================
+var publicChartKelurahanInstance = null;
+var isPublicLaporanLoading = false;
+
+function closePubMobileNav() {
+  var el = document.getElementById('pubMobileNav');
+  if (!el || typeof bootstrap === 'undefined') return;
+  var inst = bootstrap.Collapse.getInstance(el);
+  if (inst) inst.hide();
+}
+
+function openInfoLayananTab(collapseId) {
+  var modalEl = document.getElementById('modalInfoLayanan');
+  if (!modalEl || typeof bootstrap === 'undefined') return;
+
+  bootstrap.Modal.getOrCreateInstance(modalEl).show();
+
+  if (collapseId) {
+    setTimeout(function() {
+      var target = document.getElementById(collapseId);
+      if (target) {
+        bootstrap.Collapse.getOrCreateInstance(target, { toggle: false }).show();
+      }
+    }, 180);
+  }
+}
+
+function updatePubNavbarOnScroll_() {
+  var nav = document.getElementById('pubLandingNavbar');
+  if (!nav) return;
+  var viewPub = document.getElementById('viewPublic');
+  if (viewPub && viewPub.classList.contains('d-none')) return;
+  nav.classList.toggle('is-scrolled', window.scrollY > 36);
+}
+
+window.addEventListener('scroll', updatePubNavbarOnScroll_, { passive: true });
+document.addEventListener('DOMContentLoaded', updatePubNavbarOnScroll_);
+
+function initPublicLaporanFilters() {
+  var selBulan = document.getElementById('pubLapFilterBulan');
+  var selTahun = document.getElementById('pubLapFilterTahun');
+  if (!selBulan || !selTahun) return;
+
+  var now = new Date();
+  var currMonth = ('0' + (now.getMonth() + 1)).slice(-2);
+  var currYear = now.getFullYear().toString();
+
+  if (!selBulan.dataset.initialized) {
+    selBulan.value = currMonth;
+    selBulan.dataset.initialized = '1';
+  }
+
+  if (selTahun.options.length === 0) {
+    for (var y = now.getFullYear(); y >= now.getFullYear() - 3; y--) {
+      var opt = document.createElement('option');
+      opt.value = y.toString();
+      opt.textContent = y.toString();
+      selTahun.appendChild(opt);
+    }
+    selTahun.value = currYear;
+  }
+}
+
+function syncPublicLaporanYearOptions(years, selectedYear) {
+  var selTahun = document.getElementById('pubLapFilterTahun');
+  if (!selTahun || !Array.isArray(years) || !years.length) return;
+  selTahun.innerHTML = years.map(function(y) {
+    return '<option value="' + escapeHtml(y) + '"' + (String(y) === String(selectedYear) ? ' selected' : '') + '>' + escapeHtml(y) + '</option>';
+  }).join('');
+}
+
+function loadPublicLaporanSebaran(force) {
+  var chartCanvas = document.getElementById('publicChartSebaranKelurahan');
+  if (!chartCanvas) return;
+
+  initPublicLaporanFilters();
+  if (!force && isPublicLaporanLoading) return;
+  isPublicLaporanLoading = true;
+
+  var bulan = (document.getElementById('pubLapFilterBulan') || {}).value || 'ALL';
+  var tahun = (document.getElementById('pubLapFilterTahun') || {}).value || new Date().getFullYear().toString();
+
+  var loadingEl = document.getElementById('pubLapLoading');
+  var contentEl = document.getElementById('pubLapContent');
+  var emptyEl = document.getElementById('pubLapEmptyState');
+  var emptyMsgEl = document.getElementById('pubLapEmptyMsg');
+  var subEl = document.getElementById('pubLapPeriodeSubtitle');
+  var updatedEl = document.getElementById('pubLapUpdatedAt');
+
+  if (loadingEl) loadingEl.classList.remove('d-none');
+  if (emptyEl) emptyEl.classList.add('d-none');
+  if (subEl) subEl.innerText = 'Memuat data periode ' + (NAMA_BULAN_ID[bulan] || bulan) + ' ' + tahun + '...';
+
+  google.script.run
+    .withSuccessHandler(function(res) {
+      isPublicLaporanLoading = false;
+      if (loadingEl) loadingEl.classList.add('d-none');
+
+      if (!res || !res.success || !res.kelurahan || !res.summary) {
+        if (contentEl) contentEl.classList.add('d-none');
+        if (emptyEl) emptyEl.classList.remove('d-none');
+        if (emptyMsgEl) {
+          emptyMsgEl.innerText = (res && res.message)
+            ? res.message
+            : 'Data statistik sebaran layanan belum tersedia.';
+        }
+        if (subEl) subEl.innerText = 'Periode: ' + (NAMA_BULAN_ID[bulan] || bulan) + ' ' + tahun;
+        return;
+      }
+
+      if (contentEl) contentEl.classList.remove('d-none');
+      if (emptyEl) emptyEl.classList.add('d-none');
+
+      syncPublicLaporanYearOptions(res.availableYears || [], (res.period && res.period.year) || tahun);
+
+      var pMonth = (res.period && res.period.month) || bulan;
+      var pYear = (res.period && res.period.year) || tahun;
+      if (subEl) subEl.innerText = 'Periode: ' + (NAMA_BULAN_ID[pMonth] || pMonth) + ' ' + pYear;
+
+      var setVal = function(id, val) {
+        var el = document.getElementById(id);
+        if (el) el.innerText = Number(val || 0).toLocaleString('id-ID');
+      };
+      setVal('pubLapSumKtp', res.summary.ktp);
+      setVal('pubLapSumKk', res.summary.kk);
+      setVal('pubLapSumKematian', res.summary.kematian);
+      setVal('pubLapSumPindah', res.summary.pindah);
+      setVal('pubLapSumTotal', res.summary.total);
+
+      renderPublicLaporanChart_(res);
+      renderPublicLaporanTable_(res);
+
+      if (updatedEl) {
+        updatedEl.innerText = 'Diperbarui: ' + new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB';
+      }
+    })
+    .withFailureHandler(function(err) {
+      isPublicLaporanLoading = false;
+      if (loadingEl) loadingEl.classList.add('d-none');
+      if (contentEl) contentEl.classList.add('d-none');
+      if (emptyEl) emptyEl.classList.remove('d-none');
+      if (emptyMsgEl) {
+        var msg = (err && err.message) ? err.message : String(err || '');
+        if (msg.toLowerCase().indexOf('tidak diizinkan') > -1) {
+          emptyMsgEl.innerText = 'Endpoint publik laporan belum diaktifkan di server. Tambahkan fungsi getPublicLaporanSebaran pada database.gs & Code.gs lalu deploy ulang versi baru.';
+        } else {
+          emptyMsgEl.innerText = 'Tidak dapat terhubung ke server untuk memuat statistik layanan.';
+        }
+      }
+      if (subEl) subEl.innerText = 'Periode: ' + (NAMA_BULAN_ID[bulan] || bulan) + ' ' + tahun;
+    })
+    .getPublicLaporanSebaran(bulan, tahun);
+}
+
+function renderPublicLaporanChart_(res) {
+  var ctx = document.getElementById('publicChartSebaranKelurahan');
+  if (!ctx || typeof Chart === 'undefined') return;
+  if (publicChartKelurahanInstance) {
+    publicChartKelurahanInstance.destroy();
+    publicChartKelurahanInstance = null;
+  }
+
+  var order = Array.isArray(res.kelurahanOrder) ? res.kelurahanOrder : ['BALOI INDAH', 'BATU SELICIN', 'KAMPUNG PELITA', 'LUBUKBAJA KOTA', 'TANJUNG UMA'];
+  var labels = order.filter(function(k) {
+    return k !== 'LAINNYA' || (res.kelurahan[k] && res.kelurahan[k].total > 0);
+  });
+
+  publicChartKelurahanInstance = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: labels,
+      datasets: [
+        {
+          label: 'KTP-el',
+          data: labels.map(function(k) { return (res.kelurahan[k] || {}).ktp || 0; }),
+          backgroundColor: '#4f7df3',
+          borderRadius: 6,
+          categoryPercentage: 0.62,
+          barPercentage: 0.85,
+          maxBarThickness: 26
+        },
+        {
+          label: 'Kartu Keluarga',
+          data: labels.map(function(k) { return (res.kelurahan[k] || {}).kk || 0; }),
+          backgroundColor: '#ff7f50',
+          borderRadius: 6,
+          categoryPercentage: 0.62,
+          barPercentage: 0.85,
+          maxBarThickness: 26
+        },
+        {
+          label: 'Akte Kematian',
+          data: labels.map(function(k) { return (res.kelurahan[k] || {}).kematian || 0; }),
+          backgroundColor: '#7c5ce6',
+          borderRadius: 6,
+          categoryPercentage: 0.62,
+          barPercentage: 0.85,
+          maxBarThickness: 26
+        },
+        {
+          label: 'Surat Pindah',
+          data: labels.map(function(k) { return (res.kelurahan[k] || {}).pindah || 0; }),
+          backgroundColor: '#14b8a6',
+          borderRadius: 6,
+          categoryPercentage: 0.62,
+          barPercentage: 0.85,
+          maxBarThickness: 26
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: {
+        mode: 'index',
+        intersect: false
+      },
+      plugins: {
+        legend: {
+          position: 'bottom',
+          labels: {
+            usePointStyle: true,
+            pointStyle: 'rectRounded',
+            boxWidth: 10,
+            padding: 16,
+            font: { size: 12, weight: '600' }
+          }
+        },
+        tooltip: {
+          backgroundColor: 'rgba(16, 25, 68, 0.94)',
+          padding: 10,
+          cornerRadius: 8
+        }
+      },
+      scales: {
+        x: {
+          grid: { display: false },
+          border: { color: '#e2e8f0' },
+          ticks: { font: { size: 11, weight: '600' }, color: '#334155' }
+        },
+        y: {
+          beginAtZero: true,
+          border: { display: false },
+          grid: { color: '#edf2f7' },
+          ticks: { precision: 0, font: { size: 11 }, color: '#64748b' }
+        }
+      }
+    }
+  });
+}
+
+function renderPublicLaporanTable_(res) {
+  var tbody = document.getElementById('pubTbodyRekapKelurahan');
+  if (!tbody) return;
+
+  var order = Array.isArray(res.kelurahanOrder) ? res.kelurahanOrder : [];
+  var rowsHtml = order.map(function(kel) {
+    var d = res.kelurahan[kel] || { ktp: 0, kk: 0, kematian: 0, pindah: 0, total: 0 };
+    if (kel === 'LAINNYA' && d.total === 0) return '';
+    return (
+      '<tr>' +
+        '<td class="fw-semibold text-navy">' + escapeHtml(kel) + '</td>' +
+        '<td class="text-center">' + (d.ktp || 0) + '</td>' +
+        '<td class="text-center">' + (d.kk || 0) + '</td>' +
+        '<td class="text-center">' + (d.kematian || 0) + '</td>' +
+        '<td class="text-center">' + (d.pindah || 0) + '</td>' +
+        '<td class="text-center fw-bold bg-light">' + (d.total || 0) + '</td>' +
+      '</tr>'
+    );
+  }).join('');
+
+  rowsHtml +=
+    '<tr class="table-primary fw-bold">' +
+      '<td>TOTAL KESELURUHAN</td>' +
+      '<td class="text-center">' + (res.summary.ktp || 0) + '</td>' +
+      '<td class="text-center">' + (res.summary.kk || 0) + '</td>' +
+      '<td class="text-center">' + (res.summary.kematian || 0) + '</td>' +
+      '<td class="text-center">' + (res.summary.pindah || 0) + '</td>' +
+      '<td class="text-center">' + (res.summary.total || 0) + '</td>' +
+    '</tr>';
+
+  tbody.innerHTML = rowsHtml;
 }

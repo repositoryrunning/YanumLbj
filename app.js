@@ -9477,7 +9477,6 @@ function loadPublicLaporanSebaran(force) {
       setVal('pubLapSumTotal', res.summary.total);
 
       renderPublicLaporanChart_(res);
-      renderPublicLaporanTable_(res);
 
       if (updatedEl) {
         updatedEl.innerText = 'Diperbarui: ' + new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB';
@@ -9509,57 +9508,103 @@ function renderPublicLaporanChart_(res) {
     publicChartKelurahanInstance = null;
   }
 
-  var order = Array.isArray(res.kelurahanOrder) ? res.kelurahanOrder : ['BALOI INDAH', 'BATU SELICIN', 'KAMPUNG PELITA', 'LUBUKBAJA KOTA', 'TANJUNG UMA'];
-  var labels = order.filter(function(k) {
+  var order = Array.isArray(res.kelurahanOrder)
+    ? res.kelurahanOrder
+    : ['BALOI INDAH', 'BATU SELICIN', 'KAMPUNG PELITA', 'LUBUKBAJA KOTA', 'TANJUNG UMA'];
+
+  var kelKeys = order.filter(function(k) {
     return k !== 'LAINNYA' || (res.kelurahan[k] && res.kelurahan[k].total > 0);
   });
+
+  var xLabels = kelKeys.map(function(k) {
+    var tot = (res.kelurahan[k] && res.kelurahan[k].total) ? res.kelurahan[k].total : 0;
+    return [k, 'Total: ' + Number(tot).toLocaleString('id-ID')];
+  });
+
+  // Plugin ringan untuk menampilkan angka tepat di atas setiap batang (> 0)
+  var barValueLabelPlugin = {
+    id: 'publicBarValueLabels',
+    afterDatasetsDraw: function(chart) {
+      var c = chart.ctx;
+      c.save();
+      c.font = '700 11px Inter, system-ui, sans-serif';
+      c.textAlign = 'center';
+      c.textBaseline = 'bottom';
+      c.fillStyle = '#334155';
+
+      chart.data.datasets.forEach(function(dataset, dsIdx) {
+        var meta = chart.getDatasetMeta(dsIdx);
+        if (!meta || meta.hidden) return;
+        meta.data.forEach(function(bar, idx) {
+          var val = Number(dataset.data[idx] || 0);
+          if (val > 0) {
+            c.fillText(val.toLocaleString('id-ID'), bar.x, bar.y - 5);
+          }
+        });
+      });
+
+      c.restore();
+    }
+  };
 
   publicChartKelurahanInstance = new Chart(ctx, {
     type: 'bar',
     data: {
-      labels: labels,
+      labels: xLabels,
       datasets: [
         {
           label: 'KTP-el',
-          data: labels.map(function(k) { return (res.kelurahan[k] || {}).ktp || 0; }),
+          data: kelKeys.map(function(k) { return (res.kelurahan[k] || {}).ktp || 0; }),
           backgroundColor: '#4f7df3',
-          borderRadius: 6,
-          categoryPercentage: 0.62,
-          barPercentage: 0.85,
-          maxBarThickness: 26
+          hoverBackgroundColor: '#3558d6',
+          borderRadius: { topLeft: 7, topRight: 7 },
+          borderSkipped: 'bottom',
+          categoryPercentage: 0.64,
+          barPercentage: 0.84,
+          maxBarThickness: 28
         },
         {
           label: 'Kartu Keluarga',
-          data: labels.map(function(k) { return (res.kelurahan[k] || {}).kk || 0; }),
+          data: kelKeys.map(function(k) { return (res.kelurahan[k] || {}).kk || 0; }),
           backgroundColor: '#ff7f50',
-          borderRadius: 6,
-          categoryPercentage: 0.62,
-          barPercentage: 0.85,
-          maxBarThickness: 26
+          hoverBackgroundColor: '#e86131',
+          borderRadius: { topLeft: 7, topRight: 7 },
+          borderSkipped: 'bottom',
+          categoryPercentage: 0.64,
+          barPercentage: 0.84,
+          maxBarThickness: 28
         },
         {
           label: 'Akte Kematian',
-          data: labels.map(function(k) { return (res.kelurahan[k] || {}).kematian || 0; }),
+          data: kelKeys.map(function(k) { return (res.kelurahan[k] || {}).kematian || 0; }),
           backgroundColor: '#7c5ce6',
-          borderRadius: 6,
-          categoryPercentage: 0.62,
-          barPercentage: 0.85,
-          maxBarThickness: 26
+          hoverBackgroundColor: '#6341d4',
+          borderRadius: { topLeft: 7, topRight: 7 },
+          borderSkipped: 'bottom',
+          categoryPercentage: 0.64,
+          barPercentage: 0.84,
+          maxBarThickness: 28
         },
         {
           label: 'Surat Pindah',
-          data: labels.map(function(k) { return (res.kelurahan[k] || {}).pindah || 0; }),
+          data: kelKeys.map(function(k) { return (res.kelurahan[k] || {}).pindah || 0; }),
           backgroundColor: '#14b8a6',
-          borderRadius: 6,
-          categoryPercentage: 0.62,
-          barPercentage: 0.85,
-          maxBarThickness: 26
+          hoverBackgroundColor: '#0d9488',
+          borderRadius: { topLeft: 7, topRight: 7 },
+          borderSkipped: 'bottom',
+          categoryPercentage: 0.64,
+          barPercentage: 0.84,
+          maxBarThickness: 28
         }
       ]
     },
+    plugins: [barValueLabelPlugin],
     options: {
       responsive: true,
       maintainAspectRatio: false,
+      layout: {
+        padding: { top: 18, left: 4, right: 4, bottom: 2 }
+      },
       interaction: {
         mode: 'index',
         intersect: false
@@ -9569,64 +9614,58 @@ function renderPublicLaporanChart_(res) {
           position: 'bottom',
           labels: {
             usePointStyle: true,
-            pointStyle: 'rectRounded',
-            boxWidth: 10,
-            padding: 16,
+            pointStyle: 'circle',
+            boxWidth: 8,
+            boxHeight: 8,
+            padding: 18,
+            color: '#334155',
             font: { size: 12, weight: '600' }
           }
         },
         tooltip: {
-          backgroundColor: 'rgba(16, 25, 68, 0.94)',
-          padding: 10,
-          cornerRadius: 8
+          backgroundColor: 'rgba(15, 28, 77, 0.95)',
+          titleFont: { size: 12, weight: '700' },
+          bodyFont: { size: 12 },
+          footerFont: { size: 12, weight: '700' },
+          padding: 12,
+          cornerRadius: 10,
+          callbacks: {
+            title: function(items) {
+              if (!items || !items.length) return '';
+              return kelKeys[items[0].dataIndex] || '';
+            },
+            footer: function(items) {
+              if (!items || !items.length) return '';
+              var idx = items[0].dataIndex;
+              var tot = (res.kelurahan[kelKeys[idx]] || {}).total || 0;
+              return 'Total Kelurahan: ' + Number(tot).toLocaleString('id-ID') + ' layanan';
+            }
+          }
         }
       },
       scales: {
         x: {
           grid: { display: false },
           border: { color: '#e2e8f0' },
-          ticks: { font: { size: 11, weight: '600' }, color: '#334155' }
+          ticks: {
+            padding: 6,
+            font: { size: 11, weight: '600' },
+            color: '#334155'
+          }
         },
         y: {
           beginAtZero: true,
+          grace: '14%',
           border: { display: false },
           grid: { color: '#edf2f7' },
-          ticks: { precision: 0, font: { size: 11 }, color: '#64748b' }
+          ticks: {
+            precision: 0,
+            padding: 8,
+            font: { size: 11 },
+            color: '#64748b'
+          }
         }
       }
     }
   });
-}
-
-function renderPublicLaporanTable_(res) {
-  var tbody = document.getElementById('pubTbodyRekapKelurahan');
-  if (!tbody) return;
-
-  var order = Array.isArray(res.kelurahanOrder) ? res.kelurahanOrder : [];
-  var rowsHtml = order.map(function(kel) {
-    var d = res.kelurahan[kel] || { ktp: 0, kk: 0, kematian: 0, pindah: 0, total: 0 };
-    if (kel === 'LAINNYA' && d.total === 0) return '';
-    return (
-      '<tr>' +
-        '<td class="fw-semibold text-navy">' + escapeHtml(kel) + '</td>' +
-        '<td class="text-center">' + (d.ktp || 0) + '</td>' +
-        '<td class="text-center">' + (d.kk || 0) + '</td>' +
-        '<td class="text-center">' + (d.kematian || 0) + '</td>' +
-        '<td class="text-center">' + (d.pindah || 0) + '</td>' +
-        '<td class="text-center fw-bold bg-light">' + (d.total || 0) + '</td>' +
-      '</tr>'
-    );
-  }).join('');
-
-  rowsHtml +=
-    '<tr class="table-primary fw-bold">' +
-      '<td>TOTAL KESELURUHAN</td>' +
-      '<td class="text-center">' + (res.summary.ktp || 0) + '</td>' +
-      '<td class="text-center">' + (res.summary.kk || 0) + '</td>' +
-      '<td class="text-center">' + (res.summary.kematian || 0) + '</td>' +
-      '<td class="text-center">' + (res.summary.pindah || 0) + '</td>' +
-      '<td class="text-center">' + (res.summary.total || 0) + '</td>' +
-    '</tr>';
-
-  tbody.innerHTML = rowsHtml;
 }

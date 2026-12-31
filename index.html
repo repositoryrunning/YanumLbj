@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>YANUM Kecamatan Lubuk Baja</title>
-  <link rel="icon" type="image/x-icon" href="logo.ico?v=3.3">
-  <link rel="shortcut icon" type="image/x-icon" href="logo.ico?v=3.3">
+  <link rel="icon" type="image/x-icon" href="logo.ico?v=3.4">
+  <link rel="shortcut icon" type="image/x-icon" href="logo.ico?v=3.4">
 
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -21,7 +21,7 @@
         onerror="this.onerror=null;this.href='https://unpkg.com/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css';">
 
   <!-- Custom CSS Aplikasi (Wajib di bawah Bootstrap) -->
-  <link rel="stylesheet" href="style.css?v=3.3">
+  <link rel="stylesheet" href="style.css?v=3.4">
 
   <!-- Scoped Landing Page Styles (Hanya memengaruhi #viewPublic; #viewAdmin & #liveChatWidget tidak berubah) -->
   <style id="yanumLandingStyles">
@@ -158,14 +158,17 @@
       margin-top: 10px;
     }
 
-    /* ===== HERO SECTION (BG-KANTOR.JPG BLUR CERAH / TERANG) ===== */
+    /* ===== HERO SECTION (MINIMALIS & ELEGAN + BG-KANTOR.JPG BLUR TERANG) ===== */
     #viewPublic.yanum-landing .yl-hero {
       position: relative;
-      background-color: #eef3fc;
-      padding: 134px 0 84px 0 !important;
+      background-color: #f3f6fc;
+      padding: 126px 0 86px 0 !important;
       margin: 0 !important;
+      min-height: 560px;
+      display: flex;
+      align-items: center;
       color: #0f1c4d;
-      border-bottom: 1px solid #e2e8f4;
+      border-bottom: 1px solid #e6ecf5;
       overflow: hidden;
     }
     #viewPublic.yanum-landing .yl-hero-bg {
@@ -175,8 +178,8 @@
       background-size: cover;
       background-position: center;
       background-repeat: no-repeat;
-      filter: blur(4px) brightness(1.08) saturate(1.04);
-      -webkit-filter: blur(4px) brightness(1.08) saturate(1.04);
+      filter: blur(4px) brightness(1.10) saturate(1.02);
+      -webkit-filter: blur(4px) brightness(1.10) saturate(1.02);
       transform: scale(1.05);
       z-index: 0;
       pointer-events: none;
@@ -185,101 +188,71 @@
       position: absolute;
       inset: 0;
       background: linear-gradient(
-        108deg,
-        rgba(255, 255, 255, 0.86) 0%,
-        rgba(244, 248, 255, 0.74) 48%,
-        rgba(232, 242, 255, 0.50) 100%
+        105deg,
+        rgba(255, 255, 255, 0.90) 0%,
+        rgba(247, 250, 255, 0.78) 46%,
+        rgba(238, 245, 255, 0.56) 100%
       );
-      z-index: 1;
-      pointer-events: none;
-    }
-    #viewPublic.yanum-landing .yl-hero::before {
-      content: '';
-      position: absolute;
-      width: 420px;
-      height: 420px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 70%);
-      top: -120px;
-      right: -80px;
-      z-index: 1;
-      pointer-events: none;
-    }
-    #viewPublic.yanum-landing .yl-hero::after {
-      content: '';
-      position: absolute;
-      width: 340px;
-      height: 340px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(147, 197, 253, 0.30) 0%, rgba(147, 197, 253, 0) 72%);
-      bottom: -140px;
-      left: -80px;
       z-index: 1;
       pointer-events: none;
     }
     #viewPublic.yanum-landing .yl-hero-inner {
       position: relative;
       z-index: 2;
+      width: 100%;
     }
     #viewPublic.yanum-landing .yl-hero-eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.88);
-      border: 1px solid rgba(53, 88, 214, 0.22);
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 700;
-      color: #162a70;
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      box-shadow: 0 4px 12px rgba(15, 28, 77, 0.08);
-      margin-bottom: 18px;
-    }
-    #viewPublic.yanum-landing .yl-hero-title {
-      font-size: clamp(2rem, 3.8vw, 3.15rem);
-      font-weight: 800;
-      line-height: 1.15;
-      letter-spacing: -0.6px;
-      color: #0f1c4d;
-      text-shadow: 0 2px 14px rgba(255, 255, 255, 0.75);
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: #3f4f73;
       margin-bottom: 14px;
     }
+    #viewPublic.yanum-landing .yl-hero-title {
+      font-size: clamp(2.05rem, 3.8vw, 3.1rem);
+      font-weight: 800;
+      line-height: 1.13;
+      letter-spacing: -0.025em;
+      color: #0f1c4d;
+      margin-bottom: 16px;
+    }
     #viewPublic.yanum-landing .yl-hero-desc {
-      font-size: 1.02rem;
-      line-height: 1.62;
-      color: #2c3a57;
-      font-weight: 500;
-      max-width: 540px;
+      font-size: 0.98rem;
+      line-height: 1.65;
+      color: #4b5975;
+      font-weight: 400;
+      max-width: 490px;
       margin-bottom: 28px;
     }
-    #viewPublic.yanum-landing .yl-hero-desc strong {
-      color: #0f1c4d;
-    }
 
-    /* Pill Search Bar ala ProLancer */
+    /* Slim Pill Search Bar Minimalis */
     #viewPublic.yanum-landing .yl-search-pill {
       display: flex;
       align-items: center;
-      background: #ffffff;
-      border: 1px solid rgba(15, 28, 77, 0.12);
+      background: rgba(255, 255, 255, 0.98);
+      border: 1px solid rgba(15, 28, 77, 0.10);
       border-radius: 999px;
-      padding: 7px 8px 7px 18px;
-      box-shadow: 0 14px 36px rgba(15, 28, 77, 0.14), 0 2px 6px rgba(15, 28, 77, 0.05);
-      max-width: 650px;
-      gap: 8px;
+      padding: 6px 6px 6px 18px;
+      box-shadow: 0 12px 32px rgba(15, 28, 77, 0.09), 0 2px 6px rgba(15, 28, 77, 0.04);
+      max-width: 590px;
+      gap: 6px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    #viewPublic.yanum-landing .yl-search-pill:focus-within {
+      border-color: rgba(53, 88, 214, 0.35);
+      box-shadow: 0 14px 36px rgba(37, 74, 198, 0.14), 0 0 0 3px rgba(53, 88, 214, 0.08);
     }
     #viewPublic.yanum-landing .yl-search-input-box {
       flex: 1 1 auto;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 9px;
       min-width: 0;
     }
     #viewPublic.yanum-landing .yl-search-input-box > i {
       color: #64748b;
-      font-size: 1rem;
+      font-size: 0.96rem;
       flex-shrink: 0;
     }
     #viewPublic.yanum-landing .yl-search-input {
@@ -287,11 +260,11 @@
       outline: none;
       box-shadow: none;
       background: transparent;
-      color: #1e293b;
-      font-size: 0.92rem;
+      color: #0f172a;
+      font-size: 0.9rem;
       font-weight: 500;
       width: 100%;
-      padding: 8px 4px;
+      padding: 8px 2px;
     }
     #viewPublic.yanum-landing .yl-search-input::placeholder {
       color: #94a3b8;
@@ -304,6 +277,7 @@
       padding: 4px 6px;
       border-radius: 50%;
       line-height: 1;
+      font-size: 0.85rem;
       transition: color 0.15s ease, background-color 0.15s ease;
     }
     #viewPublic.yanum-landing .yl-search-clear:hover {
@@ -312,7 +286,7 @@
     }
     #viewPublic.yanum-landing .yl-search-divider {
       width: 1px;
-      height: 28px;
+      height: 24px;
       background: #e2e8f0;
       flex-shrink: 0;
     }
@@ -322,98 +296,427 @@
       box-shadow: none;
       background-color: transparent;
       color: #1e293b;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       font-weight: 600;
-      padding: 8px 30px 8px 10px;
+      padding: 8px 28px 8px 10px;
       width: auto;
-      min-width: 158px;
-      max-width: 185px;
+      min-width: 152px;
+      max-width: 178px;
       cursor: pointer;
     }
     #viewPublic.yanum-landing .yl-search-btn {
       border: 0;
       border-radius: 999px;
-      background: linear-gradient(135deg, #5a87f7 0%, #365ee0 100%);
+      background: linear-gradient(135deg, #4b7cf3 0%, #2f56d6 100%);
       color: #ffffff;
-      font-size: 0.9rem;
-      font-weight: 700;
-      padding: 11px 28px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 10px 26px;
       white-space: nowrap;
-      box-shadow: 0 6px 18px rgba(54, 94, 224, 0.35);
+      box-shadow: 0 6px 16px rgba(47, 86, 214, 0.28);
       transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
     }
     #viewPublic.yanum-landing .yl-search-btn:hover {
       transform: translateY(-1px);
-      box-shadow: 0 10px 22px rgba(54, 94, 224, 0.42);
+      box-shadow: 0 10px 20px rgba(47, 86, 214, 0.36);
       filter: brightness(1.04);
     }
-    #viewPublic.yanum-landing .yl-search-hints {
+
+    /* Baris Info Ringkas di Bawah Pencarian */
+    #viewPublic.yanum-landing .yl-hero-meta {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
-      margin-top: 16px;
+      gap: 8px 10px;
+      margin-top: 18px;
       font-size: 0.8rem;
+      color: #52607a;
       font-weight: 500;
-      color: #334155;
     }
-    #viewPublic.yanum-landing .yl-quick-chip {
-      border: 1px solid rgba(15, 28, 77, 0.18);
-      background: rgba(255, 255, 255, 0.88);
-      color: #0f1c4d;
-      border-radius: 999px;
-      padding: 4px 12px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      box-shadow: 0 2px 8px rgba(15, 28, 77, 0.06);
-      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
-    }
-    #viewPublic.yanum-landing .yl-quick-chip:hover,
-    #viewPublic.yanum-landing .yl-quick-chip.active {
-      background: linear-gradient(135deg, #2f55d4 0%, #1d3a9c 100%);
-      color: #ffffff;
-      border-color: #1d3a9c;
-    }
-    #viewPublic.yanum-landing .yl-update-badge {
+    #viewPublic.yanum-landing .yl-gratis-pill {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      margin-top: 12px;
-      padding: 6px 14px;
+      padding: 3px 10px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.94);
-      border: 1px solid rgba(15, 28, 77, 0.08);
-      color: #334155;
-      font-size: 0.78rem;
-      box-shadow: 0 4px 14px rgba(15, 28, 77, 0.10);
+      background: rgba(16, 185, 129, 0.12);
+      color: #047857;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+    #viewPublic.yanum-landing .yl-gratis-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #10b981;
+    }
+    #viewPublic.yanum-landing .yl-meta-sep {
+      color: #94a3b8;
     }
 
-    /* Right Hero Office Caption Card (kaca terang selaras dengan blur cerah) */
-    #viewPublic.yanum-landing .yl-hero-office-card {
-      background: rgba(255, 255, 255, 0.86);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.92);
-      border-radius: 18px;
-      padding: 18px 20px;
-      color: #0f1c4d;
-      max-width: 340px;
-      box-shadow: 0 14px 34px rgba(15, 28, 77, 0.12);
+    /* ===== KARTU HASIL PENCARIAN MINIMALIS & ELEGAN (KOLOM KANAN) ===== */
+    #viewPublic.yanum-landing .yl-result-card {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(15, 28, 77, 0.08);
+      border-radius: 20px;
+      box-shadow: 0 22px 54px rgba(15, 28, 77, 0.11), 0 2px 8px rgba(15, 28, 77, 0.04);
+      color: #0f172a;
+      overflow: hidden;
+      width: 100%;
+      max-width: 500px;
+      margin-left: auto;
+      animation: ylCardFadeIn 0.24s ease-out;
     }
-    #viewPublic.yanum-landing .yl-office-meta,
-    #viewPublic.yanum-landing .yl-office-addr {
+    @keyframes ylCardFadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    #viewPublic.yanum-landing .yl-result-loading {
+      padding: 46px 28px;
+      text-align: center;
+    }
+    #viewPublic.yanum-landing .yl-result-scroll {
+      max-height: 460px;
+      overflow-y: auto;
+    }
+    #viewPublic.yanum-landing .yl-result-multi-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 24px;
+      background: #f8fafd;
+      border-bottom: 1px solid #eef2f7;
+      font-size: 0.78rem;
+      font-weight: 600;
       color: #475569;
     }
+    #viewPublic.yanum-landing .yl-res-item {
+      padding: 22px 26px 24px 26px;
+    }
+    #viewPublic.yanum-landing .yl-res-item + .yl-res-item {
+      border-top: 1px solid #eef2f7;
+    }
+    #viewPublic.yanum-landing .yl-res-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #eef2f7;
+    }
+    #viewPublic.yanum-landing .yl-res-service {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+    #viewPublic.yanum-landing .yl-res-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: #edf2ff;
+      color: #3558d6;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+    #viewPublic.yanum-landing .yl-res-icon.is-kematian {
+      background: #f1f5f9;
+      color: #334155;
+    }
+    #viewPublic.yanum-landing .yl-res-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: #0f1c4d;
+      letter-spacing: -0.01em;
+    }
+    #viewPublic.yanum-landing .yl-res-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    #viewPublic.yanum-landing .yl-res-close {
+      border: 0;
+      background: transparent;
+      color: #64748b;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.92rem;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    #viewPublic.yanum-landing .yl-res-close:hover {
+      background: #f1f5f9;
+      color: #0f172a;
+    }
 
-    /* Panel Hasil Pencarian di Hero */
-    #viewPublic.yanum-landing .yl-result-panel {
+    /* Status Pill Minimalis */
+    #viewPublic.yanum-landing .yl-res-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    #viewPublic.yanum-landing .yl-res-badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+    }
+    #viewPublic.yanum-landing .yl-res-badge.is-menunggu {
+      background: #fef3c7;
+      color: #92400e;
+    }
+    #viewPublic.yanum-landing .yl-res-badge.is-menunggu .yl-res-badge-dot {
+      background: #f59e0b;
+    }
+    #viewPublic.yanum-landing .yl-res-badge.is-proses {
+      background: #dbeafe;
+      color: #1e40af;
+    }
+    #viewPublic.yanum-landing .yl-res-badge.is-proses .yl-res-badge-dot {
+      background: #3b82f6;
+    }
+    #viewPublic.yanum-landing .yl-res-badge.is-selesai {
+      background: #d1fae5;
+      color: #065f46;
+    }
+    #viewPublic.yanum-landing .yl-res-badge.is-selesai .yl-res-badge-dot {
+      background: #10b981;
+    }
+    #viewPublic.yanum-landing .yl-res-badge.is-ditolak {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+    #viewPublic.yanum-landing .yl-res-badge.is-ditolak .yl-res-badge-dot {
+      background: #ef4444;
+    }
+
+    /* Info Pemohon Lapang */
+    #viewPublic.yanum-landing .yl-res-info {
+      padding: 18px 0 22px 0;
+    }
+    #viewPublic.yanum-landing .yl-res-label {
+      font-size: 0.69rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #64748b;
+      margin-bottom: 4px;
+    }
+    #viewPublic.yanum-landing .yl-res-name {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: #0f1c4d;
+      letter-spacing: -0.01em;
+      margin-bottom: 16px;
+      line-height: 1.3;
+    }
+    #viewPublic.yanum-landing .yl-res-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    #viewPublic.yanum-landing .yl-res-val {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: #1e293b;
+    }
+    #viewPublic.yanum-landing .yl-res-val.mono {
+      font-family: 'Inter', ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Slender 3-Step Timeline langsung di kanvas putih */
+    #viewPublic.yanum-landing .yl-res-timeline {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      padding: 6px 8px 2px 8px;
+    }
+    #viewPublic.yanum-landing .yl-tl-step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      min-width: 64px;
+    }
+    #viewPublic.yanum-landing .yl-tl-node {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1.5px solid #cbd5e1;
       background: #ffffff;
-      color: var(--yl-text);
-      border-radius: 20px;
-      padding: 20px 22px;
-      box-shadow: 0 22px 50px rgba(8, 16, 56, 0.24);
-      border: 1px solid #e2e8f0;
-      margin-top: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      color: transparent;
+      position: relative;
+      transition: all 0.2s ease;
+    }
+    #viewPublic.yanum-landing .yl-tl-label {
+      font-size: 0.76rem;
+      font-weight: 500;
+      color: #94a3b8;
+    }
+    #viewPublic.yanum-landing .yl-tl-line {
+      flex: 1;
+      height: 2px;
+      background: #e2e8f0;
+      margin: 11px 6px 0 6px;
+      border-radius: 2px;
+      position: relative;
+      overflow: hidden;
+    }
+    #viewPublic.yanum-landing .yl-tl-line::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      width: 0;
+      border-radius: 2px;
+    }
+
+    /* State Menunggu */
+    #viewPublic.yanum-landing .yl-tl-step.is-active-amber .yl-tl-node {
+      border-color: rgba(245, 158, 11, 0.45);
+      background: #fffbeb;
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.14);
+    }
+    #viewPublic.yanum-landing .yl-tl-step.is-active-amber .yl-tl-node::after {
+      content: '';
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #f59e0b;
+    }
+    #viewPublic.yanum-landing .yl-tl-step.is-active-amber .yl-tl-label {
+      color: #d97706;
+      font-weight: 600;
+    }
+    #viewPublic.yanum-landing .yl-tl-line.is-half-amber::after {
+      width: 48%;
+      background: #f59e0b;
+    }
+
+    /* State Proses */
+    #viewPublic.yanum-landing .yl-tl-step.is-active-blue .yl-tl-node {
+      border-color: rgba(53, 88, 214, 0.45);
+      background: #eff6ff;
+      box-shadow: 0 0 0 4px rgba(53, 88, 214, 0.14);
+    }
+    #viewPublic.yanum-landing .yl-tl-step.is-active-blue .yl-tl-node::after {
+      content: '';
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #3558d6;
+    }
+    #viewPublic.yanum-landing .yl-tl-step.is-active-blue .yl-tl-label {
+      color: #2f55d4;
+      font-weight: 600;
+    }
+    #viewPublic.yanum-landing .yl-tl-line.is-done-blue::after {
+      width: 100%;
+      background: #3558d6;
+    }
+    #viewPublic.yanum-landing .yl-tl-line.is-half-blue::after {
+      width: 48%;
+      background: #3558d6;
+    }
+
+    /* State Done / Selesai */
+    #viewPublic.yanum-landing .yl-tl-step.is-done-blue .yl-tl-node {
+      border-color: #3558d6;
+      background: #3558d6;
+      color: #ffffff;
+    }
+    #viewPublic.yanum-landing .yl-tl-step.is-done-blue .yl-tl-label {
+      color: #334155;
+      font-weight: 600;
+    }
+    #viewPublic.yanum-landing .yl-tl-step.is-done-green .yl-tl-node,
+    #viewPublic.yanum-landing .yl-tl-step.is-active-green .yl-tl-node {
+      border-color: #10b981;
+      background: #10b981;
+      color: #ffffff;
+    }
+    #viewPublic.yanum-landing .yl-tl-step.is-active-green .yl-tl-node {
+      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.16);
+    }
+    #viewPublic.yanum-landing .yl-tl-step.is-done-green .yl-tl-label,
+    #viewPublic.yanum-landing .yl-tl-step.is-active-green .yl-tl-label {
+      color: #059669;
+      font-weight: 600;
+    }
+    #viewPublic.yanum-landing .yl-tl-line.is-done-green::after {
+      width: 100%;
+      background: #10b981;
+    }
+
+    #viewPublic.yanum-landing .yl-res-note {
+      margin-top: 16px;
+      padding: 10px 13px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      line-height: 1.5;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    #viewPublic.yanum-landing .yl-res-note.is-success {
+      background: #ecfdf5;
+      color: #065f46;
+    }
+    #viewPublic.yanum-landing .yl-res-note.is-danger {
+      background: #fef2f2;
+      color: #991b1b;
+    }
+
+    /* Empty State Minimalis */
+    #viewPublic.yanum-landing .yl-res-empty {
+      padding: 28px 26px 32px 26px;
+      text-align: center;
+      position: relative;
+    }
+    #viewPublic.yanum-landing .yl-res-empty-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+    }
+    #viewPublic.yanum-landing .yl-res-empty-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: #f1f5f9;
+      color: #64748b;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      margin-bottom: 12px;
+    }
+
+    /* Footer Hairline Info Update */
+    #viewPublic.yanum-landing .yl-result-footer {
+      padding: 13px 26px;
+      border-top: 1px solid #eef2f7;
+      font-size: 0.78rem;
+      color: #64748b;
+      background: #ffffff;
     }
 
     /* ===== GENERAL SECTION SPACING ===== */
@@ -902,7 +1205,12 @@
     /* ===== RESPONSIVE ===== */
     @media (max-width: 991.98px) {
       #viewPublic.yanum-landing .yl-hero {
-        padding: 112px 0 60px 0 !important;
+        min-height: auto;
+        padding: 108px 0 58px 0 !important;
+      }
+      #viewPublic.yanum-landing .yl-result-card {
+        max-width: 100%;
+        margin-left: 0;
       }
       #viewPublic.yanum-landing .yl-brand-title {
         font-size: 0.94rem;
@@ -1039,25 +1347,25 @@
       </div>
     </nav>
 
-    <!-- ========== 1. HOME / HERO SECTION (BG-KANTOR.JPG SEDIKIT BLUR) ========== -->
+    <!-- ========== 1. HOME / HERO SECTION (MINIMALIS & ELEGAN) ========== -->
     <header id="home" class="yl-hero">
       <div class="yl-hero-bg" aria-hidden="true"></div>
       <div class="yl-hero-overlay" aria-hidden="true"></div>
       <div class="container yl-hero-inner">
-        <div class="row align-items-end g-4">
-          <div class="col-lg-8 col-xl-7">
+        <div class="row align-items-center g-4 g-lg-5">
+          <!-- KOLOM KIRI: JUDUL, PENCARIAN & INFO RINGKAS -->
+          <div class="col-lg-6 col-xl-6">
             <div class="yl-hero-eyebrow">
-              <i class="bi bi-building-check text-primary"></i>
-              <span>Pelayanan Umum &bull; Kecamatan Lubuk Baja, Kota Batam</span>
+              Pelayanan Umum &bull; Kecamatan Lubuk Baja
             </div>
             <h1 class="yl-hero-title">
               Cek Status Pengajuan Berkas dengan Mudah
             </h1>
             <p class="yl-hero-desc">
-              Pantau secara real-time proses pengajuan <strong>KTP-el</strong> dan <strong>Akte Kematian</strong> langsung dari Kantor Camat Lubuk Baja. Cepat, transparan, dan tanpa pungutan biaya.
+              Pantau progres KTP-el dan Akte Kematian secara real-time, transparan, dan bebas biaya.
             </p>
 
-            <!-- SEARCH PILL UNIFIED (INSPIRASI PROLANCER) -->
+            <!-- SEARCH PILL MINIMALIS -->
             <form class="yl-search-pill" onsubmit="event.preventDefault(); handlePublicSearch();">
               <div class="yl-search-input-box">
                 <i class="bi bi-search"></i>
@@ -1081,58 +1389,31 @@
               </button>
             </form>
 
-            <!-- CHIP PILIH CEPAT LAYANAN -->
-            <div class="yl-search-hints">
-              <span>Pilih cepat:</span>
-              <button type="button" id="chipServiceKTP" class="yl-quick-chip active" onclick="selectPublicService('KTP')">
-                <i class="bi bi-card-heading me-1"></i>KTP-el
-              </button>
-              <button type="button" id="chipServiceKematian" class="yl-quick-chip" onclick="selectPublicService('KEMATIAN')">
-                <i class="bi bi-file-earmark-medical me-1"></i>Akte Kematian
-              </button>
-              <span class="opacity-75">&bull; Minimal 4 karakter NIK atau Nama</span>
-            </div>
-
-            <!-- INFO PEMBARUAN DATA -->
-            <div id="publicUpdateInfo" class="yl-update-badge d-none"></div>
-          </div>
-
-          <!-- KARTU KETERANGAN KANTOR (RINGKAS DI KANAN BAWAH AGAR BG-KANTOR.JPG TETAP JELAS) -->
-          <div class="col-lg-4 col-xl-5 d-none d-lg-flex justify-content-end">
-            <div class="yl-hero-office-card">
-              <div class="d-flex align-items-center gap-2 mb-2">
-                <span class="badge bg-success text-white fw-bold rounded-pill px-2 py-1" style="font-size: 0.7rem;">
-                  <i class="bi bi-patch-check-fill me-1"></i>GRATIS
-                </span>
-                <span class="small yl-office-meta fw-medium">Senin &ndash; Jumat, 08:00 &ndash; 15:30 WIB</span>
-              </div>
-              <div class="fw-bold mb-1 text-navy" style="font-size: 0.96rem;">
-                Kantor Camat Lubuk Baja
-              </div>
-              <div class="small yl-office-addr" style="line-height: 1.45;">
-                <i class="bi bi-geo-alt-fill text-danger me-1"></i>Jl. Bunga Raya No. 03, Baloi Indah, Lubuk Baja, Kota Batam
-              </div>
+            <!-- BARIS INFO SINGKAT (GRATIS + JAM + ALAMAT) -->
+            <div class="yl-hero-meta">
+              <span class="yl-gratis-pill">
+                <span class="yl-gratis-dot" aria-hidden="true"></span>GRATIS
+              </span>
+              <span>Senin&ndash;Jumat, 08:00&ndash;15:30 WIB</span>
+              <span class="yl-meta-sep" aria-hidden="true">&bull;</span>
+              <span>Kantor Camat Lubuk Baja, Jl. Bunga Raya No. 03</span>
             </div>
           </div>
-        </div>
 
-        <!-- LOADING PENCARIAN -->
-        <div id="publicSearchLoading" class="yl-result-panel text-center py-4 d-none">
-          <div class="spinner-border text-primary" role="status" style="width: 2.5rem; height: 2.5rem;"></div>
-          <p class="text-muted mt-2 mb-0 fw-semibold small">Sedang mencari data pengajuan Anda...</p>
-        </div>
+          <!-- KOLOM KANAN: KARTU HASIL PENCARIAN STATUS (MUNCUL SAAT PENCARIAN) -->
+          <div class="col-lg-6 col-xl-6">
+            <!-- LOADING PENCARIAN -->
+            <div id="publicSearchLoading" class="yl-result-card yl-result-loading d-none">
+              <div class="spinner-border text-primary" role="status" style="width: 2.2rem; height: 2.2rem;"></div>
+              <p class="text-muted mt-3 mb-0 fw-medium small">Mencari status pengajuan Anda...</p>
+            </div>
 
-        <!-- HASIL PENCARIAN STATUS BERKAS -->
-        <div id="publicResultContainerWrap" class="yl-result-panel d-none">
-          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pb-2 mb-3 border-bottom">
-            <h6 class="fw-bold text-navy mb-0">
-              <i class="bi bi-file-earmark-check-fill text-primary me-1"></i>Hasil Pencarian Status Berkas
-            </h6>
-            <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3" onclick="resetPublicSearch()">
-              <i class="bi bi-x-lg me-1"></i>Tutup Hasil
-            </button>
+            <!-- KARTU HASIL PENCARIAN STATUS BERKAS -->
+            <div id="publicResultContainerWrap" class="yl-result-card d-none">
+              <div id="publicResultContainer"></div>
+              <div id="publicUpdateInfo" class="yl-result-footer d-none"></div>
+            </div>
           </div>
-          <div id="publicResultContainer"></div>
         </div>
       </div>
     </header>
@@ -4740,7 +5021,7 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" onerror="this.onerror=null;this.src='https://unpkg.com/qrcodejs@1.0.0/qrcode.min.js';"></script>
 
-  <script src="api.js?v=3.3"></script>
-  <script src="app.js?v=3.3"></script>
+  <script src="api.js?v=3.4"></script>
+  <script src="app.js?v=3.4"></script>
 </body>
 </html>

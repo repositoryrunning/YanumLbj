@@ -926,23 +926,37 @@ function buildPublicTrackingCardsHtml(dataList, serviceType) {
   var isKematian = (serviceType === 'kematian');
 
   if (!dataList || dataList.length === 0) {
-    var jenisTeks = isKematian ? 'Akte Kematian' : 'KTP';
+    var jenisTeks = isKematian ? 'Akte Kematian' : 'KTP-el';
     return (
-      '<div class="yanum-track-empty">' +
-        '<i class="bi bi-search"></i>' +
-        '<div class="fw-semibold text-dark mb-1">Data pengajuan ' + jenisTeks + ' tidak ditemukan</div>' +
-        '<div class="small">Pastikan Nama atau 16 digit NIK sudah sesuai, atau berkas sudah berstatus diambil.</div>' +
+      '<div class="yl-res-empty">' +
+        '<button type="button" class="yl-res-close yl-res-empty-close" onclick="resetPublicSearch()" aria-label="Tutup hasil" title="Tutup">' +
+          '<i class="bi bi-x-lg"></i>' +
+        '</button>' +
+        '<div class="yl-res-empty-icon"><i class="bi bi-search"></i></div>' +
+        '<div class="fw-bold text-navy mb-1" style="font-size: 0.96rem;">Data pengajuan ' + jenisTeks + ' tidak ditemukan</div>' +
+        '<div class="small text-muted">Pastikan Nama atau 16 digit NIK sudah sesuai, atau berkas sudah berstatus diambil.</div>' +
       '</div>'
     );
   }
 
-  var serviceTitle = isKematian ? 'Pengajuan Akte Kematian' : 'Pengajuan KTP';
+  var serviceTitle = isKematian ? 'Pengajuan Akte Kematian' : 'Pengajuan KTP-el';
   var serviceIcon  = isKematian ? 'bi-file-earmark-medical' : 'bi-person-vcard';
+  var iconClass    = isKematian ? ' is-kematian' : '';
   var nameLabel    = isKematian ? 'NAMA ALMARHUM' : 'NAMA PEMOHON';
   var nikLabel     = isKematian ? 'NIK MENINGGAL' : 'NIK';
-  var serviceClass = isKematian ? 'service-kematian' : 'service-ktp';
+  var isSingle     = (dataList.length === 1);
 
-  var html = '<div class="yanum-track-list">';
+  var html = '';
+  if (!isSingle) {
+    html +=
+      '<div class="yl-result-multi-bar">' +
+        '<span>Ditemukan ' + dataList.length + ' berkas</span>' +
+        '<button type="button" class="yl-res-close" onclick="resetPublicSearch()" aria-label="Tutup hasil" title="Tutup">' +
+          '<i class="bi bi-x-lg"></i>' +
+        '</button>' +
+      '</div>' +
+      '<div class="yl-result-scroll">';
+  }
 
   dataList.forEach(function(item) {
     var rawStatus = (item.status || 'MENUNGGU').toString().toUpperCase().replace(/\s+/g, ' ').trim();
@@ -965,81 +979,100 @@ function buildPublicTrackingCardsHtml(dataList, serviceType) {
     var nikVal  = escapeHtml(isKematian ? (item.nikMeninggal || item.nik || '-') : (item.nik || '-'));
     var tglVal  = escapeHtml(formatDisplayDate(item.tglPengajuan));
 
-    var bottomSection = '';
+    var progressHtml = '';
     if (statusKey === 'ditolak') {
-      bottomSection =
-        '<div class="yanum-track-rejected">' +
-          '<i class="bi bi-x-circle-fill"></i>' +
+      progressHtml =
+        '<div class="yl-res-note is-danger">' +
+          '<i class="bi bi-x-circle-fill mt-1"></i>' +
           '<span>Pengajuan belum dapat diproses (<strong>Ditolak</strong>). Silakan konfirmasi kelengkapan berkas melalui loket pelayanan atau Live Chat.</span>' +
         '</div>';
     } else {
-      var step1Class = (statusKey === 'menunggu') ? 'is-active' : 'is-done';
-      var line1Class = (statusKey === 'proses' || statusKey === 'selesai') ? 'is-done' : '';
-      var step2Class = (statusKey === 'proses') ? 'is-active' : (statusKey === 'selesai' ? 'is-done' : '');
-      var line2Class = (statusKey === 'selesai') ? 'is-done' : '';
-      var step3Class = (statusKey === 'selesai') ? 'is-active' : '';
+      var s1Cls = 'is-active-amber', l1Cls = 'is-half-amber', s2Cls = '', l2Cls = '', s3Cls = '';
+      var i1 = '', i2 = '', i3 = '';
+      var readyNote = '';
 
-      var dot1Icon = (step1Class === 'is-done') ? '<i class="bi bi-check-lg"></i>' : '';
-      var dot2Icon = (step2Class === 'is-done') ? '<i class="bi bi-check-lg"></i>' : '';
-      var dot3Icon = (step3Class === 'is-active') ? '<i class="bi bi-check-lg"></i>' : '';
+      if (statusKey === 'proses') {
+        s1Cls = 'is-done-blue';
+        l1Cls = 'is-done-blue';
+        s2Cls = 'is-active-blue';
+        l2Cls = 'is-half-blue';
+        i1 = '<i class="bi bi-check-lg"></i>';
+      } else if (statusKey === 'selesai') {
+        s1Cls = 'is-done-green';
+        l1Cls = 'is-done-green';
+        s2Cls = 'is-done-green';
+        l2Cls = 'is-done-green';
+        s3Cls = 'is-active-green';
+        i1 = '<i class="bi bi-check-lg"></i>';
+        i2 = '<i class="bi bi-check-lg"></i>';
+        i3 = '<i class="bi bi-check-lg"></i>';
+        readyNote =
+          '<div class="yl-res-note is-success">' +
+            '<i class="bi bi-check-circle-fill mt-1"></i>' +
+            '<span>Berkas telah selesai dan siap diambil di loket pelayanan Kecamatan Lubuk Baja pada jam kerja.</span>' +
+          '</div>';
+      }
 
-      var readyNote = (statusKey === 'selesai')
-        ? '<div class="yanum-track-ready-note"><i class="bi bi-check-circle-fill"></i> Berkas telah selesai dan siap diambil di loket pelayanan Kecamatan Lubuk Baja.</div>'
-        : '';
-
-      bottomSection =
-        '<div class="yanum-track-progress">' +
-          '<div class="yanum-stepper">' +
-            '<div class="yanum-step ' + step1Class + '">' +
-              '<div class="yanum-step-dot">' + dot1Icon + '</div>' +
-              '<div class="yanum-step-label">Menunggu</div>' +
-            '</div>' +
-            '<div class="yanum-step-line ' + line1Class + '"></div>' +
-            '<div class="yanum-step ' + step2Class + '">' +
-              '<div class="yanum-step-dot">' + dot2Icon + '</div>' +
-              '<div class="yanum-step-label">Proses</div>' +
-            '</div>' +
-            '<div class="yanum-step-line ' + line2Class + '"></div>' +
-            '<div class="yanum-step ' + step3Class + '">' +
-              '<div class="yanum-step-dot">' + dot3Icon + '</div>' +
-              '<div class="yanum-step-label">Selesai</div>' +
-            '</div>' +
+      progressHtml =
+        '<div class="yl-res-timeline">' +
+          '<div class="yl-tl-step ' + s1Cls + '">' +
+            '<div class="yl-tl-node">' + i1 + '</div>' +
+            '<div class="yl-tl-label">Menunggu</div>' +
           '</div>' +
-          readyNote +
-        '</div>';
+          '<div class="yl-tl-line ' + l1Cls + '"></div>' +
+          '<div class="yl-tl-step ' + s2Cls + '">' +
+            '<div class="yl-tl-node">' + i2 + '</div>' +
+            '<div class="yl-tl-label">Proses</div>' +
+          '</div>' +
+          '<div class="yl-tl-line ' + l2Cls + '"></div>' +
+          '<div class="yl-tl-step ' + s3Cls + '">' +
+            '<div class="yl-tl-node">' + i3 + '</div>' +
+            '<div class="yl-tl-label">Selesai</div>' +
+          '</div>' +
+        '</div>' +
+        readyNote;
     }
 
+    var closeBtnHtml = isSingle
+      ? '<button type="button" class="yl-res-close" onclick="resetPublicSearch()" aria-label="Tutup hasil" title="Tutup"><i class="bi bi-x-lg"></i></button>'
+      : '';
+
     html +=
-      '<div class="yanum-track-card ' + serviceClass + ' status-' + statusKey + '">' +
-        '<div class="yanum-track-header">' +
-          '<div class="yanum-track-title-wrap">' +
-            '<span class="yanum-track-icon"><i class="bi ' + serviceIcon + '"></i></span>' +
-            '<span class="yanum-track-title">' + serviceTitle + '</span>' +
+      '<div class="yl-res-item">' +
+        '<div class="yl-res-header">' +
+          '<div class="yl-res-service">' +
+            '<span class="yl-res-icon' + iconClass + '"><i class="bi ' + serviceIcon + '"></i></span>' +
+            '<span class="yl-res-title">' + serviceTitle + '</span>' +
           '</div>' +
-          '<span class="yanum-track-status is-' + statusKey + '">' +
-            '<span class="yanum-track-status-dot"></span>' +
-            statusLabel +
-          '</span>' +
-        '</div>' +
-        '<div class="yanum-track-body">' +
-          '<div class="yanum-field-name">' +
-            '<div class="yanum-field-label">' + nameLabel + '</div>' +
-            '<div class="yanum-field-value">' + namaVal + '</div>' +
-          '</div>' +
-          '<div>' +
-            '<div class="yanum-field-label"><i class="bi bi-person-vcard"></i> ' + nikLabel + '</div>' +
-            '<div class="yanum-field-value">' + nikVal + '</div>' +
-          '</div>' +
-          '<div>' +
-            '<div class="yanum-field-label"><i class="bi bi-calendar4-event"></i> TGL PENGAJUAN</div>' +
-            '<div class="yanum-field-value">' + tglVal + '</div>' +
+          '<div class="yl-res-actions">' +
+            '<span class="yl-res-badge is-' + statusKey + '">' +
+              '<span class="yl-res-badge-dot" aria-hidden="true"></span>' +
+              statusLabel +
+            '</span>' +
+            closeBtnHtml +
           '</div>' +
         '</div>' +
-        bottomSection +
+        '<div class="yl-res-info">' +
+          '<div class="yl-res-label">' + nameLabel + '</div>' +
+          '<div class="yl-res-name">' + namaVal + '</div>' +
+          '<div class="yl-res-grid">' +
+            '<div>' +
+              '<div class="yl-res-label">' + nikLabel + '</div>' +
+              '<div class="yl-res-val mono">' + nikVal + '</div>' +
+            '</div>' +
+            '<div>' +
+              '<div class="yl-res-label">TGL PENGAJUAN</div>' +
+              '<div class="yl-res-val mono">' + tglVal + '</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+        progressHtml +
       '</div>';
   });
 
-  html += '</div>';
+  if (!isSingle) {
+    html += '</div>';
+  }
   return html;
 }
 
@@ -1048,6 +1081,7 @@ function renderPublicKTPResult(res, kw) {
   if (!container) return;
 
   var list = (res && res.success && Array.isArray(res.data)) ? res.data : [];
+  if (list.length === 0) hidePublicUpdateHint_();
   container.innerHTML = buildPublicTrackingCardsHtml(list, 'ktp');
   safeToggleDisplay('publicResultContainerWrap', true);
   safeToggleDisplay('publicResultContainer', true);
@@ -1058,6 +1092,7 @@ function renderPublicKematianResult(res, kw) {
   if (!container) return;
 
   var list = (res && res.success && Array.isArray(res.data)) ? res.data : [];
+  if (list.length === 0) hidePublicUpdateHint_();
   container.innerHTML = buildPublicTrackingCardsHtml(list, 'kematian');
   safeToggleDisplay('publicResultContainerWrap', true);
   safeToggleDisplay('publicResultContainer', true);
@@ -8280,11 +8315,7 @@ function renderPublicUpdateResult_(info, mode) {
     return;
   }
 
-  el.innerHTML =
-    '<i class="bi bi-clock-history text-primary me-1"></i> ' +
-    'NIK <strong class="font-monospace text-dark">' + escapeHtml(info.nikMasked || '-') + '</strong> ' +
-    'atau <strong class="text-dark">' + escapeHtml(info.nama || '-') + '</strong> ' +
-    '&bull; Data diperbarui <strong class="text-primary">' + escapeHtml(info.updatedAt || '-') + '</strong>';
+  el.innerHTML = 'Diperbarui ' + escapeHtml(info.updatedAt || '-');
   el.classList.remove('d-none');
 }
 

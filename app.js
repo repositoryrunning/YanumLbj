@@ -281,6 +281,10 @@ function showPublicView() {
     loadPublicAnnouncement();
   }
 
+  if (typeof initPublicLandingAnimations_ === 'function') {
+    initPublicLandingAnimations_();
+  }
+
   if (typeof loadPublicLaporanSebaran === 'function') {
     loadPublicLaporanSebaran(false);
   }
@@ -1076,6 +1080,34 @@ function buildPublicTrackingCardsHtml(dataList, serviceType) {
   return html;
 }
 
+function animatePublicResultCard_() {
+  var wrap = document.getElementById('publicResultContainerWrap');
+  var container = document.getElementById('publicResultContainer');
+  if (!wrap || !container) return;
+
+  var reduced = (typeof prefersReducedMotion_ === 'function') && prefersReducedMotion_();
+
+  if (!reduced) {
+    wrap.style.animation = 'none';
+    void wrap.offsetWidth;
+    wrap.style.animation = '';
+  }
+
+  var timelines = container.querySelectorAll('.yl-res-timeline');
+  if (!timelines.length) return;
+
+  if (reduced) {
+    timelines.forEach(function(tl) { tl.classList.add('yl-timeline-ready'); });
+    return;
+  }
+
+  requestAnimationFrame(function() {
+    requestAnimationFrame(function() {
+      timelines.forEach(function(tl) { tl.classList.add('yl-timeline-ready'); });
+    });
+  });
+}
+
 function renderPublicKTPResult(res, kw) {
   var container = document.getElementById('publicResultContainer');
   if (!container) return;
@@ -1085,6 +1117,7 @@ function renderPublicKTPResult(res, kw) {
   container.innerHTML = buildPublicTrackingCardsHtml(list, 'ktp');
   safeToggleDisplay('publicResultContainerWrap', true);
   safeToggleDisplay('publicResultContainer', true);
+  animatePublicResultCard_();
 }
 
 function renderPublicKematianResult(res, kw) {
@@ -1096,6 +1129,7 @@ function renderPublicKematianResult(res, kw) {
   container.innerHTML = buildPublicTrackingCardsHtml(list, 'kematian');
   safeToggleDisplay('publicResultContainerWrap', true);
   safeToggleDisplay('publicResultContainer', true);
+  animatePublicResultCard_();
 }
 
 function resetPublicSearch(type) {
@@ -9346,10 +9380,23 @@ function confirmReset2FAUser(idUser, username) {
 
 
 // ==========================================================
-// 18. MODUL LANDING PAGE PUBLIK (NAVBAR, MODAL & DIAGRAM KELURAHAN)
+// 18. MODUL LANDING PAGE PUBLIK (NAVBAR, ANIMASI, MODAL & DIAGRAM KELURAHAN)
 // ==========================================================
 var publicChartKelurahanInstance = null;
 var isPublicLaporanLoading = false;
+var publicRevealObserver = null;
+var publicLaporanObserver = null;
+var latestPublicLaporanRes = null;
+var hasPlayedPublicLaporanAnim = false;
+var publicKpiAnimFrames = {};
+
+function prefersReducedMotion_() {
+  try {
+    return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  } catch (e) {
+    return false;
+  }
+}
 
 function closePubMobileNav() {
   var el = document.getElementById('pubMobileNav');
@@ -9374,16 +9421,164 @@ function openInfoLayananTab(collapseId) {
   }
 }
 
+function updatePubNavbarScrollSpy_() {
+  var viewPub = document.getElementById('viewPublic');
+  if (!viewPub || viewPub.classList.contains('d-none')) return;
+
+  var sectionIds = ['home', 'informasi', 'syarat-layanan', 'panduan', 'laporan'];
+  var activeId = 'home';
+  var scrollPos = window.scrollY + 150;
+
+  for (var i = 0; i < sectionIds.length; i++) {
+    var sec = document.getElementById(sectionIds[i]);
+    if (!sec) continue;
+    if (sec.offsetTop <= scrollPos) {
+      activeId = sectionIds[i];
+    }
+  }
+
+  if ((window.innerHeight + window.scrollY) >= (document.documentElement.scrollHeight - 40)) {
+    activeId = 'laporan';
+  }
+
+  var navLinks = document.querySelectorAll('#pubLandingNavbar .yl-nav-link');
+  navLinks.forEach(function(link) {
+    var href = link.getAttribute('href') || '';
+    link.classList.toggle('active', href === ('#' + activeId));
+  });
+}
+
 function updatePubNavbarOnScroll_() {
   var nav = document.getElementById('pubLandingNavbar');
   if (!nav) return;
   var viewPub = document.getElementById('viewPublic');
   if (viewPub && viewPub.classList.contains('d-none')) return;
   nav.classList.toggle('is-scrolled', window.scrollY > 36);
+  updatePubNavbarScrollSpy_();
+}
+
+function isPublicLaporanInViewport_() {
+  var sec = document.getElementById('laporan');
+  if (!sec) return false;
+  var rect = sec.getBoundingClientRect();
+  return rect.top < (window.innerHeight * 0.92) && rect.bottom > 0;
+}
+
+function animateNumberCountUp_(elementId, targetValue, durationMs) {
+  var el = document.getElementById(elementId);
+  if (!el) return;
+
+  var target = Math.max(0, Math.round(Number(targetValue) || 0));
+  if (publicKpiAnimFrames[elementId]) {
+    cancelAnimationFrame(publicKpiAnimFrames[elementId]);
+    delete publicKpiAnimFrames[elementId];
+  }
+
+  if (prefersReducedMotion_()) {
+    el.innerText = target.toLocaleString('id-ID');
+    return;
+  }
+
+  var currentText = (el.innerText || '0').replace(/[^\d]/g, '');
+  var startVal = parseInt(currentText, 10);
+  if (isNaN(startVal) || !hasPlayedPublicLaporanAnim) startVal = 0;
+
+  if (startVal === target) {
+    el.innerText = target.toLocaleString('id-ID');
+    return;
+  }
+
+  var duration = durationMs || 780;
+  var startTime = null;
+
+  function step(ts) {
+    if (!startTime) startTime = ts;
+    var progress = Math.min((ts - startTime) / duration, 1);
+    var eased = 1 - Math.pow(1 - progress, 3);
+    var val = Math.round(startVal + (target - startVal) * eased);
+    el.innerText = val.toLocaleString('id-ID');
+
+    if (progress < 1) {
+      publicKpiAnimFrames[elementId] = requestAnimationFrame(step);
+    } else {
+      el.innerText = target.toLocaleString('id-ID');
+      delete publicKpiAnimFrames[elementId];
+    }
+  }
+
+  publicKpiAnimFrames[elementId] = requestAnimationFrame(step);
+}
+
+function playPublicLaporanEntrance_(res) {
+  if (!res || !res.summary) return;
+
+  animateNumberCountUp_('pubLapSumKtp', res.summary.ktp, 760);
+  animateNumberCountUp_('pubLapSumKk', res.summary.kk, 760);
+  animateNumberCountUp_('pubLapSumKematian', res.summary.kematian, 760);
+  animateNumberCountUp_('pubLapSumPindah', res.summary.pindah, 760);
+  animateNumberCountUp_('pubLapSumTotal', res.summary.total, 880);
+
+  renderPublicLaporanChart_(res);
+  hasPlayedPublicLaporanAnim = true;
+}
+
+function initPublicLandingAnimations_() {
+  var viewPub = document.getElementById('viewPublic');
+  if (!viewPub || viewPub.classList.contains('d-none')) return;
+
+  var reveals = viewPub.querySelectorAll('.yl-reveal');
+  var reduced = prefersReducedMotion_();
+
+  if (reduced || typeof IntersectionObserver === 'undefined') {
+    reveals.forEach(function(el) { el.classList.add('is-visible'); });
+  } else {
+    if (publicRevealObserver) {
+      publicRevealObserver.disconnect();
+    }
+    publicRevealObserver = new IntersectionObserver(function(entries) {
+      entries.forEach(function(entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          publicRevealObserver.unobserve(entry.target);
+        }
+      });
+    }, {
+      threshold: 0.12,
+      rootMargin: '0px 0px -36px 0px'
+    });
+
+    reveals.forEach(function(el) {
+      if (!el.classList.contains('is-visible')) {
+        publicRevealObserver.observe(el);
+      }
+    });
+  }
+
+  var lapSection = document.getElementById('laporan');
+  if (lapSection && !reduced && typeof IntersectionObserver !== 'undefined') {
+    if (publicLaporanObserver) {
+      publicLaporanObserver.disconnect();
+    }
+    publicLaporanObserver = new IntersectionObserver(function(entries) {
+      entries.forEach(function(entry) {
+        if (entry.isIntersecting && latestPublicLaporanRes && !hasPlayedPublicLaporanAnim) {
+          playPublicLaporanEntrance_(latestPublicLaporanRes);
+          publicLaporanObserver.unobserve(entry.target);
+        }
+      });
+    }, {
+      threshold: 0.18
+    });
+    publicLaporanObserver.observe(lapSection);
+  }
+
+  updatePubNavbarOnScroll_();
 }
 
 window.addEventListener('scroll', updatePubNavbarOnScroll_, { passive: true });
-document.addEventListener('DOMContentLoaded', updatePubNavbarOnScroll_);
+document.addEventListener('DOMContentLoaded', function() {
+  initPublicLandingAnimations_();
+});
 
 function initPublicLaporanFilters() {
   var selBulan = document.getElementById('pubLapFilterBulan');
@@ -9466,17 +9661,12 @@ function loadPublicLaporanSebaran(force) {
       var pYear = (res.period && res.period.year) || tahun;
       if (subEl) subEl.innerText = 'Periode: ' + (NAMA_BULAN_ID[pMonth] || pMonth) + ' ' + pYear;
 
-      var setVal = function(id, val) {
-        var el = document.getElementById(id);
-        if (el) el.innerText = Number(val || 0).toLocaleString('id-ID');
-      };
-      setVal('pubLapSumKtp', res.summary.ktp);
-      setVal('pubLapSumKk', res.summary.kk);
-      setVal('pubLapSumKematian', res.summary.kematian);
-      setVal('pubLapSumPindah', res.summary.pindah);
-      setVal('pubLapSumTotal', res.summary.total);
+      latestPublicLaporanRes = res;
 
-      renderPublicLaporanChart_(res);
+      var shouldPlayNow = !!force || hasPlayedPublicLaporanAnim || prefersReducedMotion_() || typeof IntersectionObserver === 'undefined' || isPublicLaporanInViewport_();
+      if (shouldPlayNow) {
+        playPublicLaporanEntrance_(res);
+      }
 
       if (updatedEl) {
         updatedEl.innerText = 'Diperbarui: ' + new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB';
@@ -9520,6 +9710,8 @@ function renderPublicLaporanChart_(res) {
     var tot = (res.kelurahan[k] && res.kelurahan[k].total) ? res.kelurahan[k].total : 0;
     return [k, 'Total: ' + Number(tot).toLocaleString('id-ID')];
   });
+
+  var reduced = prefersReducedMotion_();
 
   // Plugin ringan untuk menampilkan angka tepat di atas setiap batang (> 0)
   var barValueLabelPlugin = {
@@ -9602,6 +9794,10 @@ function renderPublicLaporanChart_(res) {
     options: {
       responsive: true,
       maintainAspectRatio: false,
+      animation: reduced ? false : {
+        duration: 850,
+        easing: 'easeOutQuart'
+      },
       layout: {
         padding: { top: 18, left: 4, right: 4, bottom: 2 }
       },

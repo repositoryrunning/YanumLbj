@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>YANUM Kecamatan Lubuk Baja</title>
-  <link rel="icon" type="image/x-icon" href="logo.ico?v=3.6">
-  <link rel="shortcut icon" type="image/x-icon" href="logo.ico?v=3.6">
+  <link rel="icon" type="image/x-icon" href="logo.ico?v=3.7">
+  <link rel="shortcut icon" type="image/x-icon" href="logo.ico?v=3.7">
 
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -21,7 +21,7 @@
         onerror="this.onerror=null;this.href='https://unpkg.com/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css';">
 
   <!-- Custom CSS Aplikasi (Wajib di bawah Bootstrap) -->
-  <link rel="stylesheet" href="style.css?v=3.6">
+  <link rel="stylesheet" href="style.css?v=3.7">
 
   <!-- Scoped Landing Page Styles (Hanya memengaruhi #viewPublic; #viewAdmin & #liveChatWidget tidak berubah) -->
   <style id="yanumLandingStyles">
@@ -384,8 +384,8 @@
       animation: ylCardFadeIn 0.24s ease-out;
     }
     @keyframes ylCardFadeIn {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
+      from { opacity: 0; transform: translateY(14px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
     #viewPublic.yanum-landing .yl-result-loading {
       padding: 46px 28px;
@@ -601,6 +601,10 @@
       inset: 0;
       width: 0;
       border-radius: 2px;
+      transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #viewPublic.yanum-landing .yl-res-timeline:not(.yl-timeline-ready) .yl-tl-line::after {
+      width: 0 !important;
     }
 
     /* State Menunggu */
@@ -1427,6 +1431,152 @@
         grid-template-columns: 1fr;
       }
     }
+
+    /* ===== ANIMASI MINIMALIS & ELEGAN (SCOPED #viewPublic) ===== */
+    @keyframes ylHeroBgDrift {
+      0% { transform: scale(1.05) translate3d(0, 0, 0); }
+      100% { transform: scale(1.09) translate3d(-0.6%, -0.5%, 0); }
+    }
+    @keyframes ylHeroFadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    @keyframes ylSoftPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45); }
+      60% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+    }
+    @keyframes ylNodePulseAmber {
+      0%, 100% { box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.16); }
+      50% { box-shadow: 0 0 0 8px rgba(245, 158, 11, 0.04); }
+    }
+    @keyframes ylNodePulseBlue {
+      0%, 100% { box-shadow: 0 0 0 4px rgba(53, 88, 214, 0.16); }
+      50% { box-shadow: 0 0 0 8px rgba(53, 88, 214, 0.04); }
+    }
+    @keyframes ylNodePulseGreen {
+      0%, 100% { box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.18); }
+      50% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0.04); }
+    }
+    @keyframes ylAnnFadeIn {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    #viewPublic.yanum-landing .yl-hero-bg {
+      animation: ylHeroBgDrift 24s ease-in-out infinite alternate;
+      will-change: transform;
+    }
+    #viewPublic.yanum-landing .yl-hero-anim {
+      opacity: 0;
+      animation: ylHeroFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    #viewPublic.yanum-landing .yl-hero-d1 { animation-delay: 0.05s; }
+    #viewPublic.yanum-landing .yl-hero-d2 { animation-delay: 0.13s; }
+    #viewPublic.yanum-landing .yl-hero-d3 { animation-delay: 0.22s; }
+    #viewPublic.yanum-landing .yl-hero-d4 { animation-delay: 0.31s; }
+    #viewPublic.yanum-landing .yl-hero-d5 { animation-delay: 0.40s; }
+
+    #viewPublic.yanum-landing .yl-gratis-dot {
+      animation: ylSoftPulse 2.4s ease-in-out infinite;
+    }
+    #viewPublic.yanum-landing .yl-search-btn:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    #viewPublic.yanum-landing .yl-tl-step.is-active-amber .yl-tl-node {
+      animation: ylNodePulseAmber 2.2s ease-in-out infinite;
+    }
+    #viewPublic.yanum-landing .yl-tl-step.is-active-blue .yl-tl-node {
+      animation: ylNodePulseBlue 2.2s ease-in-out infinite;
+    }
+    #viewPublic.yanum-landing .yl-tl-step.is-active-green .yl-tl-node {
+      animation: ylNodePulseGreen 2.2s ease-in-out infinite;
+    }
+
+    #viewPublic.yanum-landing #publicAnnouncementWrap:not(.d-none) #publicAnnouncementBox {
+      animation: ylAnnFadeIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    /* Scroll Reveal dengan Stagger Halus */
+    #viewPublic.yanum-landing .yl-reveal {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 0.62s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity, transform;
+    }
+    #viewPublic.yanum-landing .yl-reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    #viewPublic.yanum-landing .yl-delay-1 { transition-delay: 0.06s; }
+    #viewPublic.yanum-landing .yl-delay-2 { transition-delay: 0.13s; }
+    #viewPublic.yanum-landing .yl-delay-3 { transition-delay: 0.20s; }
+    #viewPublic.yanum-landing .yl-delay-4 { transition-delay: 0.27s; }
+    #viewPublic.yanum-landing .yl-delay-5 { transition-delay: 0.34s; }
+
+    /* Micro-interactions Halus pada Kartu & Tombol */
+    #viewPublic.yanum-landing .yl-feature-art {
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #viewPublic.yanum-landing .yl-feature-card:hover .yl-feature-art {
+      transform: translateY(-4px) scale(1.04);
+    }
+    #viewPublic.yanum-landing .yl-service-icon-circle {
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #viewPublic.yanum-landing .yl-service-card:hover .yl-service-icon-circle {
+      transform: scale(1.08);
+    }
+    #viewPublic.yanum-landing .yl-step-num {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+    }
+    #viewPublic.yanum-landing .yl-step-card:hover .yl-step-num {
+      transform: scale(1.08) translateY(-2px);
+      box-shadow: 0 10px 18px rgba(53, 88, 214, 0.34);
+    }
+    #viewPublic.yanum-landing .yl-legend-item {
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+    #viewPublic.yanum-landing .yl-legend-item:hover {
+      transform: translateY(-3px);
+      border-color: #c7d6ff;
+      box-shadow: 0 8px 18px rgba(24, 33, 58, 0.06);
+    }
+    #viewPublic.yanum-landing .yanum-chat-fab {
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease;
+    }
+    #viewPublic.yanum-landing .yanum-chat-fab:hover {
+      transform: translateY(-3px);
+    }
+
+    /* Aksesibilitas: Hormati Preferensi Reduce Motion */
+    @media (prefers-reduced-motion: reduce) {
+      #viewPublic.yanum-landing .yl-hero-bg,
+      #viewPublic.yanum-landing .yl-hero-anim,
+      #viewPublic.yanum-landing .yl-gratis-dot,
+      #viewPublic.yanum-landing .yl-result-card,
+      #viewPublic.yanum-landing .yl-tl-step .yl-tl-node,
+      #viewPublic.yanum-landing #publicAnnouncementBox {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+      }
+      #viewPublic.yanum-landing .yl-reveal {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+      }
+      #viewPublic.yanum-landing .yl-tl-line::after {
+        transition: none !important;
+      }
+    }
   </style>
 
 </head>
@@ -1481,7 +1631,7 @@
 
           <!-- MENU NAVIGASI KANAN (DESKTOP) -->
           <div class="d-none d-lg-flex align-items-center gap-1 ms-auto">
-            <a href="#home" class="yl-nav-link"><i class="bi bi-house-door" aria-hidden="true"></i><span>Home</span></a>
+            <a href="#home" class="yl-nav-link active"><i class="bi bi-house-door" aria-hidden="true"></i><span>Home</span></a>
             <a href="#informasi" class="yl-nav-link"><i class="bi bi-info-circle" aria-hidden="true"></i><span>Informasi</span></a>
             <a href="#syarat-layanan" class="yl-nav-link"><i class="bi bi-clipboard-check" aria-hidden="true"></i><span>Syarat &amp; Jam</span></a>
             <a href="#panduan" class="yl-nav-link"><i class="bi bi-book" aria-hidden="true"></i><span>Panduan</span></a>
@@ -1515,18 +1665,18 @@
         <div class="row align-items-center g-4 g-lg-5">
           <!-- KOLOM KIRI: JUDUL, PENCARIAN & INFO RINGKAS -->
           <div class="col-lg-6 col-xl-6">
-            <div class="yl-hero-eyebrow">
+            <div class="yl-hero-eyebrow yl-hero-anim yl-hero-d1">
               Pelayanan Umum &bull; Kecamatan Lubuk Baja
             </div>
-            <h1 class="yl-hero-title">
+            <h1 class="yl-hero-title yl-hero-anim yl-hero-d2">
               Cek Status Pengajuan Berkas dengan Mudah
             </h1>
-            <p class="yl-hero-desc">
+            <p class="yl-hero-desc yl-hero-anim yl-hero-d3">
               Pantau progres KTP-el dan Akte Kematian secara real-time, transparan, dan bebas biaya.
             </p>
 
             <!-- SEARCH PILL MINIMALIS -->
-            <form class="yl-search-pill" onsubmit="event.preventDefault(); handlePublicSearch();">
+            <form class="yl-search-pill yl-hero-anim yl-hero-d4" onsubmit="event.preventDefault(); handlePublicSearch();">
               <div class="yl-search-input-box">
                 <i class="bi bi-search"></i>
                 <input type="text" id="publicSearchInputUnified" class="yl-search-input"
@@ -1550,7 +1700,7 @@
             </form>
 
             <!-- BARIS INFO SINGKAT (GRATIS + JAM + ALAMAT) -->
-            <div class="yl-hero-meta">
+            <div class="yl-hero-meta yl-hero-anim yl-hero-d5">
               <span class="yl-gratis-pill">
                 <span class="yl-gratis-dot" aria-hidden="true"></span>GRATIS
               </span>
@@ -1582,7 +1732,7 @@
     <section id="informasi" class="yl-section">
       <div class="container">
         <!-- JUDUL & KETERANGAN BAGIAN INFORMASI -->
-        <div class="text-center mb-4 pb-1">
+        <div class="text-center mb-4 pb-1 yl-reveal">
           <span class="yl-section-pill">
             <i class="bi bi-megaphone-fill"></i>Informasi &amp; Pengumuman
           </span>
@@ -1614,7 +1764,7 @@
 
         <!-- 3 PILAR KEUNGGULAN (INSPIRASI PROLANCER) -->
         <div class="row g-4 justify-content-center">
-          <div class="col-md-4">
+          <div class="col-md-4 yl-reveal yl-delay-1">
             <div class="yl-feature-card">
               <div class="yl-feature-art">
                 <svg viewBox="0 0 110 90" width="96" height="82" aria-hidden="true">
@@ -1636,7 +1786,7 @@
             </div>
           </div>
 
-          <div class="col-md-4">
+          <div class="col-md-4 yl-reveal yl-delay-2">
             <div class="yl-feature-card">
               <div class="yl-feature-art">
                 <svg viewBox="0 0 110 90" width="96" height="82" aria-hidden="true">
@@ -1654,7 +1804,7 @@
             </div>
           </div>
 
-          <div class="col-md-4">
+          <div class="col-md-4 yl-reveal yl-delay-3">
             <div class="yl-feature-card">
               <div class="yl-feature-art">
                 <svg viewBox="0 0 110 90" width="96" height="82" aria-hidden="true">
@@ -1682,7 +1832,7 @@
     <!-- ========== 3. SYARAT & JAM LAYANAN (INSPIRASI SERVICE CARDS) ========== -->
     <section id="syarat-layanan" class="yl-section yl-section-tint">
       <div class="container">
-        <div class="text-center mb-4">
+        <div class="text-center mb-4 yl-reveal">
           <h2 class="yl-section-title">Syarat &amp; Jam Layanan</h2>
           <p class="yl-section-subtitle">
             Lengkapi berkas persyaratan berikut sebelum menuju Loket Pelayanan Umum Kecamatan Lubuk Baja agar proses lebih cepat.
@@ -1690,7 +1840,7 @@
         </div>
 
         <!-- STRIP JAM OPERASIONAL -->
-        <div class="yl-hours-strip mb-4">
+        <div class="yl-hours-strip mb-4 yl-reveal yl-delay-1">
           <div class="d-flex flex-wrap align-items-center justify-content-center gap-3 gap-md-4 small">
             <span class="d-inline-flex align-items-center gap-2">
               <i class="bi bi-clock-fill text-primary fs-6"></i>
@@ -1711,7 +1861,7 @@
         <!-- 4 KARTU PERSYARATAN LAYANAN -->
         <div class="row g-4">
           <!-- KARTU 1: KTP-EL -->
-          <div class="col-md-6 col-xl-3">
+          <div class="col-md-6 col-xl-3 yl-reveal yl-delay-1">
             <div class="yl-service-card">
               <div class="yl-service-banner bg-ktp">
                 <span class="yl-service-badge">Form F-1.02</span>
@@ -1739,7 +1889,7 @@
           </div>
 
           <!-- KARTU 2: KARTU KELUARGA -->
-          <div class="col-md-6 col-xl-3">
+          <div class="col-md-6 col-xl-3 yl-reveal yl-delay-2">
             <div class="yl-service-card">
               <div class="yl-service-banner bg-kk">
                 <span class="yl-service-badge">Form F-1.02 / F-1.06</span>
@@ -1767,7 +1917,7 @@
           </div>
 
           <!-- KARTU 3: AKTE KEMATIAN -->
-          <div class="col-md-6 col-xl-3">
+          <div class="col-md-6 col-xl-3 yl-reveal yl-delay-3">
             <div class="yl-service-card">
               <div class="yl-service-banner bg-kematian">
                 <span class="yl-service-badge">Form F-2.01</span>
@@ -1795,7 +1945,7 @@
           </div>
 
           <!-- KARTU 4: SURAT PINDAH -->
-          <div class="col-md-6 col-xl-3">
+          <div class="col-md-6 col-xl-3 yl-reveal yl-delay-4">
             <div class="yl-service-card">
               <div class="yl-service-banner bg-pindah">
                 <span class="yl-service-badge">Form F-1.03</span>
@@ -1828,7 +1978,7 @@
     <!-- ========== 4. PANDUAN CEK BERKAS ========== -->
     <section id="panduan" class="yl-section">
       <div class="container">
-        <div class="text-center mb-5">
+        <div class="text-center mb-5 yl-reveal">
           <h2 class="yl-section-title">Panduan Cek Berkas</h2>
           <p class="yl-section-subtitle">
             Ikuti empat langkah singkat berikut untuk mengecek perkembangan pengajuan KTP-el atau Akte Kematian Anda.
@@ -1836,7 +1986,7 @@
         </div>
 
         <div class="row g-4 mb-5">
-          <div class="col-md-6 col-lg-3">
+          <div class="col-md-6 col-lg-3 yl-reveal yl-delay-1">
             <div class="yl-step-card">
               <div class="yl-step-num">1</div>
               <h6 class="fw-bold text-navy mb-2">Pilih Jenis Layanan</h6>
@@ -1845,7 +1995,7 @@
               </p>
             </div>
           </div>
-          <div class="col-md-6 col-lg-3">
+          <div class="col-md-6 col-lg-3 yl-reveal yl-delay-2">
             <div class="yl-step-card">
               <div class="yl-step-num">2</div>
               <h6 class="fw-bold text-navy mb-2">Masukkan NIK / Nama</h6>
@@ -1854,7 +2004,7 @@
               </p>
             </div>
           </div>
-          <div class="col-md-6 col-lg-3">
+          <div class="col-md-6 col-lg-3 yl-reveal yl-delay-3">
             <div class="yl-step-card">
               <div class="yl-step-num">3</div>
               <h6 class="fw-bold text-navy mb-2">Klik Cari Status</h6>
@@ -1863,7 +2013,7 @@
               </p>
             </div>
           </div>
-          <div class="col-md-6 col-lg-3">
+          <div class="col-md-6 col-lg-3 yl-reveal yl-delay-4">
             <div class="yl-step-card">
               <div class="yl-step-num">4</div>
               <h6 class="fw-bold text-navy mb-2">Lihat &amp; Ambil Berkas</h6>
@@ -1875,27 +2025,27 @@
         </div>
 
         <!-- LEGENDA ARTI STATUS -->
-        <div class="text-center mb-3">
+        <div class="text-center mb-3 yl-reveal">
           <span class="small fw-bold text-uppercase text-muted" style="letter-spacing: 0.6px;">Arti Status Berkas</span>
         </div>
         <div class="yl-legend-grid">
-          <div class="yl-legend-item">
+          <div class="yl-legend-item yl-reveal yl-delay-1">
             <span class="badge bg-warning text-dark">MENUNGGU</span>
             <div class="yl-legend-desc">Antrean verifikasi berkas oleh petugas</div>
           </div>
-          <div class="yl-legend-item">
+          <div class="yl-legend-item yl-reveal yl-delay-2">
             <span class="badge bg-primary">PROSES</span>
             <div class="yl-legend-desc">Berkas sedang diproses atau dicetak</div>
           </div>
-          <div class="yl-legend-item">
+          <div class="yl-legend-item yl-reveal yl-delay-3">
             <span class="badge bg-success">SELESAI</span>
             <div class="yl-legend-desc">Siap diambil di loket pada jam kerja</div>
           </div>
-          <div class="yl-legend-item">
+          <div class="yl-legend-item yl-reveal yl-delay-4">
             <span class="badge bg-secondary">SUDAH DIAMBIL</span>
             <div class="yl-legend-desc">Dokumen telah diserahkan ke pemohon</div>
           </div>
-          <div class="yl-legend-item">
+          <div class="yl-legend-item yl-reveal yl-delay-5">
             <span class="badge bg-danger">DITOLAK</span>
             <div class="yl-legend-desc">Berkas kurang lengkap / perlu perbaikan</div>
           </div>
@@ -1906,7 +2056,7 @@
     <!-- ========== 5. LAPORAN SEBARAN LAYANAN PER KELURAHAN ========== -->
     <section id="laporan" class="yl-section yl-section-tint">
       <div class="container">
-        <div class="text-center mb-4 pb-1">
+        <div class="text-center mb-4 pb-1 yl-reveal">
           <span class="yl-section-pill">
             <i class="bi bi-bar-chart-fill"></i>Statistik Publik
           </span>
@@ -1916,7 +2066,7 @@
           </p>
         </div>
 
-        <div class="yl-report-card">
+        <div class="yl-report-card yl-reveal yl-delay-1">
           <div class="yl-report-header">
             <div class="yl-report-title-wrap">
               <span class="yl-report-icon" aria-hidden="true">
@@ -5183,7 +5333,7 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" onerror="this.onerror=null;this.src='https://unpkg.com/qrcodejs@1.0.0/qrcode.min.js';"></script>
 
-  <script src="api.js?v=3.6"></script>
-  <script src="app.js?v=3.6"></script>
+  <script src="api.js?v=3.7"></script>
+  <script src="app.js?v=3.7"></script>
 </body>
 </html>

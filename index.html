@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>YANUM Kecamatan Lubuk Baja</title>
-  <link rel="icon" type="image/x-icon" href="logo.ico?v=3.0">
-  <link rel="shortcut icon" type="image/x-icon" href="logo.ico?v=3.0">
+  <link rel="icon" type="image/x-icon" href="logo.ico?v=3.1">
+  <link rel="shortcut icon" type="image/x-icon" href="logo.ico?v=3.1">
 
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -21,7 +21,7 @@
         onerror="this.onerror=null;this.href='https://unpkg.com/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css';">
 
   <!-- Custom CSS Aplikasi (Wajib di bawah Bootstrap) -->
-  <link rel="stylesheet" href="style.css?v=3.0">
+  <link rel="stylesheet" href="style.css?v=3.1">
 
   <!-- Scoped Landing Page Styles (Hanya memengaruhi #viewPublic; #viewAdmin & #liveChatWidget tidak berubah) -->
   <style id="yanumLandingStyles">
@@ -29,8 +29,17 @@
       scroll-behavior: smooth;
     }
 
+    body:has(#viewPublic:not(.d-none)) {
+      background-image: none !important;
+      padding-top: 0 !important;
+      height: auto !important;
+      overflow-y: auto !important;
+      overflow-x: hidden;
+    }
+
     #viewPublic.yanum-landing {
-      --yl-navy: #101944;
+      --yl-navy: #0f1c4d;
+      --yl-navy-dark: #0b153c;
       --yl-indigo: #1d2e7c;
       --yl-royal: #3558d6;
       --yl-sky: #4f7df3;
@@ -40,11 +49,27 @@
       --yl-muted: #64708c;
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       color: var(--yl-text);
-      background-color: #ffffff;
+      background: #ffffff !important;
+      background-image: none !important;
       min-height: 100vh;
+      height: auto !important;
       display: flex;
       flex-direction: column;
-      padding: 0;
+      padding: 0 !important;
+      margin: 0 !important;
+      position: relative !important;
+      overflow: visible !important;
+      transform: none !important;
+      filter: none !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      perspective: none !important;
+      contain: none !important;
+    }
+    #viewPublic.yanum-landing::before,
+    #viewPublic.yanum-landing::after {
+      content: none !important;
+      display: none !important;
     }
 
     #viewPublic.yanum-landing section[id],
@@ -52,23 +77,28 @@
       scroll-margin-top: 76px;
     }
 
-    /* ===== NAVBAR OVERLAY ===== */
-    #viewPublic.yanum-landing .yl-navbar {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      z-index: 1030;
-      padding: 14px 0;
-      background: transparent;
-      transition: background-color 0.25s ease, box-shadow 0.25s ease, padding 0.25s ease;
+    /* ===== NAVBAR SOLID NAVY & SELALU MENGIKUTI SAAT SCROLL ===== */
+    #viewPublic.yanum-landing #pubLandingNavbar.yl-navbar {
+      position: fixed !important;
+      top: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
+      width: 100% !important;
+      z-index: 1045 !important;
+      padding: 12px 0 !important;
+      margin: 0 !important;
+      background: var(--yl-navy) !important;
+      background-color: var(--yl-navy) !important;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 4px 16px rgba(8, 16, 48, 0.24);
+      transform: none !important;
+      transition: background-color 0.2s ease, box-shadow 0.2s ease, padding 0.2s ease;
     }
-    #viewPublic.yanum-landing .yl-navbar.is-scrolled {
-      background: rgba(16, 25, 68, 0.96);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      box-shadow: 0 8px 24px rgba(10, 18, 52, 0.22);
-      padding: 10px 0;
+    #viewPublic.yanum-landing #pubLandingNavbar.yl-navbar.is-scrolled {
+      background: var(--yl-navy-dark) !important;
+      background-color: var(--yl-navy-dark) !important;
+      box-shadow: 0 10px 26px rgba(8, 16, 48, 0.36);
+      padding: 10px 0 !important;
     }
     #viewPublic.yanum-landing .yl-brand {
       display: inline-flex;
@@ -78,26 +108,26 @@
       color: #ffffff;
     }
     #viewPublic.yanum-landing .yl-brand-title {
-      font-size: 1.15rem;
+      font-size: 1.05rem;
       font-weight: 800;
-      letter-spacing: -0.2px;
-      line-height: 1.1;
+      letter-spacing: -0.15px;
+      line-height: 1.15;
       color: #ffffff;
     }
     #viewPublic.yanum-landing .yl-brand-title span {
       color: #93b4ff;
     }
     #viewPublic.yanum-landing .yl-brand-sub {
-      font-size: 0.7rem;
-      color: rgba(255, 255, 255, 0.74);
+      font-size: 0.72rem;
+      color: rgba(255, 255, 255, 0.76);
       font-weight: 500;
       letter-spacing: 0.2px;
     }
     #viewPublic.yanum-landing .yl-nav-link {
-      color: rgba(255, 255, 255, 0.88);
+      color: rgba(255, 255, 255, 0.90);
       font-size: 0.88rem;
       font-weight: 500;
-      padding: 6px 12px;
+      padding: 7px 14px;
       border-radius: 999px;
       text-decoration: none;
       transition: color 0.2s ease, background-color 0.2s ease;
@@ -107,25 +137,6 @@
     #viewPublic.yanum-landing .yl-nav-link.active {
       color: #ffffff;
       background: rgba(255, 255, 255, 0.14);
-    }
-    #viewPublic.yanum-landing .yl-nav-cta {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 7px 18px;
-      border-radius: 999px;
-      border: 1.5px solid rgba(255, 255, 255, 0.72);
-      color: #ffffff;
-      background: rgba(255, 255, 255, 0.08);
-      font-size: 0.84rem;
-      font-weight: 600;
-      transition: all 0.2s ease;
-      white-space: nowrap;
-    }
-    #viewPublic.yanum-landing .yl-nav-cta:hover {
-      background: #ffffff;
-      color: var(--yl-indigo);
-      border-color: #ffffff;
     }
     #viewPublic.yanum-landing .yl-mobile-toggle {
       width: 40px;
@@ -140,26 +151,46 @@
       font-size: 1.3rem;
     }
     #viewPublic.yanum-landing .yl-mobile-menu {
-      background: rgba(16, 25, 68, 0.98);
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: #0c1744;
+      border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 14px;
       padding: 12px;
       margin-top: 10px;
     }
 
-    /* ===== HERO SECTION (INSPIRASI PROLANCER + BG-KANTOR.JPG) ===== */
+    /* ===== HERO SECTION (BG-KANTOR.JPG SEDIKIT BLUR) ===== */
     #viewPublic.yanum-landing .yl-hero {
       position: relative;
-      background-color: #16236b;
-      background-image:
-        linear-gradient(108deg, rgba(13, 21, 71, 0.94) 0%, rgba(25, 43, 125, 0.87) 48%, rgba(56, 86, 209, 0.60) 100%),
-        url('bg-kantor.jpg');
-      background-size: cover;
-      background-position: center right;
-      background-repeat: no-repeat;
-      padding: 122px 0 82px 0;
+      background-color: #101944;
+      padding: 134px 0 84px 0 !important;
+      margin: 0 !important;
       color: #ffffff;
       overflow: hidden;
+    }
+    #viewPublic.yanum-landing .yl-hero-bg {
+      position: absolute;
+      inset: -14px;
+      background-image: url('bg-kantor.jpg');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      filter: blur(3px);
+      -webkit-filter: blur(3px);
+      transform: scale(1.04);
+      z-index: 0;
+      pointer-events: none;
+    }
+    #viewPublic.yanum-landing .yl-hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        108deg,
+        rgba(13, 21, 71, 0.88) 0%,
+        rgba(22, 39, 114, 0.78) 50%,
+        rgba(46, 75, 192, 0.56) 100%
+      );
+      z-index: 1;
+      pointer-events: none;
     }
     #viewPublic.yanum-landing .yl-hero::before {
       content: '';
@@ -167,9 +198,10 @@
       width: 420px;
       height: 420px;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(111, 152, 255, 0.24) 0%, rgba(111, 152, 255, 0) 70%);
+      background: radial-gradient(circle, rgba(111, 152, 255, 0.22) 0%, rgba(111, 152, 255, 0) 70%);
       top: -120px;
       right: -80px;
+      z-index: 1;
       pointer-events: none;
     }
     #viewPublic.yanum-landing .yl-hero::after {
@@ -178,9 +210,10 @@
       width: 340px;
       height: 340px;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(167, 85, 247, 0.22) 0%, rgba(167, 85, 247, 0) 72%);
+      background: radial-gradient(circle, rgba(167, 85, 247, 0.18) 0%, rgba(167, 85, 247, 0) 72%);
       bottom: -140px;
       left: -80px;
+      z-index: 1;
       pointer-events: none;
     }
     #viewPublic.yanum-landing .yl-hero-inner {
@@ -656,8 +689,10 @@
     /* ===== RESPONSIVE ===== */
     @media (max-width: 991.98px) {
       #viewPublic.yanum-landing .yl-hero {
-        padding: 106px 0 60px 0;
-        background-position: center;
+        padding: 112px 0 60px 0 !important;
+      }
+      #viewPublic.yanum-landing .yl-brand-title {
+        font-size: 0.94rem;
       }
       #viewPublic.yanum-landing .yl-legend-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -742,13 +777,13 @@
               <text x="514" y="575" font-family="Arial, Helvetica, sans-serif" font-size="48" font-weight="900" text-anchor="middle" fill="white" letter-spacing="0.5">BATAM</text>
             </svg>
             <div>
-              <div class="yl-brand-title">YANUM<span>LBJ</span></div>
-              <div class="yl-brand-sub">Kecamatan Lubuk Baja</div>
+              <div class="yl-brand-title">Layanan Informasi <span>UMUM</span></div>
+              <div class="yl-brand-sub">Kecamatan Lubuk Baja &bull; Kota Batam</div>
             </div>
           </a>
 
-          <!-- MENU TENGAH (DESKTOP) -->
-          <div class="d-none d-lg-flex align-items-center gap-1">
+          <!-- MENU NAVIGASI KANAN (DESKTOP) -->
+          <div class="d-none d-lg-flex align-items-center gap-1 ms-auto">
             <a href="#home" class="yl-nav-link">Home</a>
             <a href="#informasi" class="yl-nav-link">Informasi</a>
             <a href="#syarat-layanan" class="yl-nav-link">Syarat &amp; Jam</a>
@@ -756,15 +791,8 @@
             <a href="#laporan" class="yl-nav-link">Laporan</a>
           </div>
 
-          <!-- TOMBOL AKSI KANAN (DESKTOP) -->
-          <div class="d-none d-lg-flex align-items-center gap-2">
-            <button type="button" class="yl-nav-cta" data-bs-toggle="modal" data-bs-target="#modalInfoLayanan">
-              <i class="bi bi-info-circle"></i> Info Loket
-            </button>
-          </div>
-
           <!-- TOGGLER MOBILE -->
-          <button type="button" class="yl-mobile-toggle d-lg-none" data-bs-toggle="collapse" data-bs-target="#pubMobileNav" aria-label="Buka menu navigasi">
+          <button type="button" class="yl-mobile-toggle d-lg-none ms-auto" data-bs-toggle="collapse" data-bs-target="#pubMobileNav" aria-label="Buka menu navigasi">
             <i class="bi bi-list"></i>
           </button>
         </div>
@@ -777,17 +805,15 @@
             <a href="#syarat-layanan" class="yl-nav-link" onclick="closePubMobileNav()">Syarat &amp; Jam Layanan</a>
             <a href="#panduan" class="yl-nav-link" onclick="closePubMobileNav()">Panduan Cek Berkas</a>
             <a href="#laporan" class="yl-nav-link" onclick="closePubMobileNav()">Laporan Kelurahan</a>
-            <hr class="border-light opacity-25 my-2">
-            <button type="button" class="yl-nav-cta justify-content-center" data-bs-toggle="modal" data-bs-target="#modalInfoLayanan" onclick="closePubMobileNav()">
-              <i class="bi bi-info-circle"></i> Info Syarat &amp; Jam Layanan
-            </button>
           </div>
         </div>
       </div>
     </nav>
 
-    <!-- ========== 1. HOME / HERO SECTION (BG-KANTOR.JPG) ========== -->
+    <!-- ========== 1. HOME / HERO SECTION (BG-KANTOR.JPG SEDIKIT BLUR) ========== -->
     <header id="home" class="yl-hero">
+      <div class="yl-hero-bg" aria-hidden="true"></div>
+      <div class="yl-hero-overlay" aria-hidden="true"></div>
       <div class="container yl-hero-inner">
         <div class="row align-items-end g-4">
           <div class="col-lg-8 col-xl-7">
@@ -1330,7 +1356,7 @@
         <div class="row g-4 pb-4 border-bottom border-light border-opacity-10">
           <div class="col-lg-5">
             <div class="d-flex align-items-center gap-2 mb-2">
-              <span class="fw-bold text-white fs-5">YANUM <span style="color: #93b4ff;">Lubuk Baja</span></span>
+              <span class="fw-bold text-white fs-5">Layanan Informasi <span style="color: #93b4ff;">UMUM</span></span>
             </div>
             <p class="small mb-2" style="color: rgba(255,255,255,0.72); max-width: 390px;">
               Portal Layanan Informasi Pelayanan Umum Kecamatan Lubuk Baja, Kota Batam. Cek status berkas, persyaratan layanan, dan ringkasan statistik pelayanan secara transparan.
@@ -4470,7 +4496,7 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" onerror="this.onerror=null;this.src='https://unpkg.com/qrcodejs@1.0.0/qrcode.min.js';"></script>
 
-  <script src="api.js?v=3.0"></script>
-  <script src="app.js?v=3.0"></script>
+  <script src="api.js?v=3.1"></script>
+  <script src="app.js?v=3.1"></script>
 </body>
 </html>

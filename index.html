@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>YANUM Kecamatan Lubuk Baja</title>
-  <link rel="icon" type="image/x-icon" href="logo.ico?v=3.1">
-  <link rel="shortcut icon" type="image/x-icon" href="logo.ico?v=3.1">
+  <link rel="icon" type="image/x-icon" href="logo.ico?v=3.2">
+  <link rel="shortcut icon" type="image/x-icon" href="logo.ico?v=3.2">
 
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -21,7 +21,7 @@
         onerror="this.onerror=null;this.href='https://unpkg.com/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css';">
 
   <!-- Custom CSS Aplikasi (Wajib di bawah Bootstrap) -->
-  <link rel="stylesheet" href="style.css?v=3.1">
+  <link rel="stylesheet" href="style.css?v=3.2">
 
   <!-- Scoped Landing Page Styles (Hanya memengaruhi #viewPublic; #viewAdmin & #liveChatWidget tidak berubah) -->
   <style id="yanumLandingStyles">
@@ -423,9 +423,206 @@
     }
 
     /* ===== SECTION 2: INFORMASI BANNER & 3 FITUR ===== */
+    #viewPublic.yanum-landing .yl-section-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: #edf2ff;
+      color: var(--yl-royal);
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    /* Desain Ulang Banner Pengumuman Dinamis */
+    #viewPublic.yanum-landing #publicAnnouncementWrap {
+      max-width: 980px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    #viewPublic.yanum-landing #publicAnnouncementBox {
+      --ann-accent: #f59e0b;
+      --ann-accent-2: #d97706;
+      --ann-bg: linear-gradient(135deg, #fffdf6 0%, #fff6db 55%, #ffedc2 100%);
+      --ann-border: #f5d07a;
+      --ann-title: #78350f;
+      --ann-tag-bg: rgba(245, 158, 11, 0.16);
+      --ann-tag-text: #92400e;
+      --ann-shadow: rgba(217, 119, 6, 0.16);
+      position: relative;
+      overflow: hidden;
+      background: var(--ann-bg) !important;
+      border: 1px solid var(--ann-border) !important;
+      border-left: 6px solid var(--ann-accent) !important;
+      border-radius: 20px !important;
+      padding: 22px 26px !important;
+      box-shadow: 0 14px 34px var(--ann-shadow), 0 2px 6px rgba(15, 23, 42, 0.04) !important;
+      display: flex !important;
+      align-items: center !important;
+      gap: 20px !important;
+      color: #1e293b !important;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    #viewPublic.yanum-landing #publicAnnouncementBox:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 18px 40px var(--ann-shadow), 0 4px 10px rgba(15, 23, 42, 0.05) !important;
+    }
+    #viewPublic.yanum-landing #publicAnnouncementBox::before {
+      content: '';
+      position: absolute;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--ann-tag-bg) 0%, rgba(255, 255, 255, 0) 72%);
+      top: -90px;
+      right: -60px;
+      pointer-events: none;
+      z-index: 0;
+    }
+    #viewPublic.yanum-landing #publicAnnouncementBox::after {
+      content: '';
+      position: absolute;
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 72%);
+      bottom: -65px;
+      left: 30%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Varian Warna Otomatis Sesuai Pengaturan Admin */
+    #viewPublic.yanum-landing #publicAnnouncementBox.alert-danger {
+      --ann-accent: #ef4444;
+      --ann-accent-2: #dc2626;
+      --ann-bg: linear-gradient(135deg, #fff9f9 0%, #ffe8e8 55%, #ffd6d9 100%);
+      --ann-border: #fca5a5;
+      --ann-title: #7f1d1d;
+      --ann-tag-bg: rgba(239, 68, 68, 0.14);
+      --ann-tag-text: #991b1b;
+      --ann-shadow: rgba(220, 38, 38, 0.15);
+    }
+    #viewPublic.yanum-landing #publicAnnouncementBox.alert-info {
+      --ann-accent: #3558d6;
+      --ann-accent-2: #2440ad;
+      --ann-bg: linear-gradient(135deg, #f7faff 0%, #e7f0ff 55%, #d6e6ff 100%);
+      --ann-border: #9ec0ff;
+      --ann-title: #162b70;
+      --ann-tag-bg: rgba(53, 88, 214, 0.14);
+      --ann-tag-text: #1d3a9c;
+      --ann-shadow: rgba(53, 88, 214, 0.15);
+    }
+    #viewPublic.yanum-landing #publicAnnouncementBox.alert-success {
+      --ann-accent: #10b981;
+      --ann-accent-2: #059669;
+      --ann-bg: linear-gradient(135deg, #f4fdf9 0%, #ddfbe9 55%, #c7f6dc 100%);
+      --ann-border: #86efac;
+      --ann-title: #065f46;
+      --ann-tag-bg: rgba(16, 185, 129, 0.15);
+      --ann-tag-text: #065f46;
+      --ann-shadow: rgba(5, 150, 105, 0.15);
+    }
+
+    #viewPublic.yanum-landing #publicAnnouncementIcon {
+      position: relative;
+      z-index: 1;
+      width: 58px;
+      height: 58px;
+      min-width: 58px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--ann-accent) 0%, var(--ann-accent-2) 100%);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.55rem !important;
+      margin-top: 0 !important;
+      box-shadow: 0 10px 22px var(--ann-shadow);
+    }
+    #viewPublic.yanum-landing .yl-ann-body {
+      position: relative;
+      z-index: 1;
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+    #viewPublic.yanum-landing .yl-ann-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    #viewPublic.yanum-landing .yl-ann-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: var(--ann-tag-bg);
+      color: var(--ann-tag-text);
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.45px;
+      text-transform: uppercase;
+    }
+    #viewPublic.yanum-landing .yl-ann-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ann-accent);
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.75);
+      animation: ylAnnPulse 2s infinite;
+    }
+    @keyframes ylAnnPulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.25); opacity: 0.65; }
+    }
+    #viewPublic.yanum-landing #publicAnnouncementMeta {
+      background: rgba(255, 255, 255, 0.86) !important;
+      color: #475569 !important;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.74rem !important;
+      font-weight: 600 !important;
+      white-space: nowrap;
+    }
+    #viewPublic.yanum-landing #publicAnnouncementMeta:empty {
+      display: none;
+    }
+    #viewPublic.yanum-landing #publicAnnouncementTitle {
+      display: block;
+      color: var(--ann-title);
+      font-size: 1.08rem !important;
+      font-weight: 800;
+      letter-spacing: -0.15px;
+      line-height: 1.3;
+      margin-bottom: 5px;
+    }
+    #viewPublic.yanum-landing #publicAnnouncementMessage {
+      color: #334155;
+      font-size: 0.92rem !important;
+      line-height: 1.62 !important;
+    }
+
     #viewPublic.yanum-landing .yl-feature-card {
       text-align: center;
-      padding: 18px 20px;
+      padding: 24px 22px;
+      border-radius: 18px;
+      border: 1px solid transparent;
+      transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    #viewPublic.yanum-landing .yl-feature-card:hover {
+      background: #f9fbff;
+      border-color: var(--yl-border);
+      transform: translateY(-4px);
+      box-shadow: 0 12px 28px rgba(24, 33, 58, 0.06);
     }
     #viewPublic.yanum-landing .yl-feature-art {
       width: 96px;
@@ -436,7 +633,7 @@
       justify-content: center;
     }
     #viewPublic.yanum-landing .yl-feature-title {
-      font-size: 1.15rem;
+      font-size: 1.12rem;
       font-weight: 800;
       color: #18213a;
       margin-bottom: 8px;
@@ -702,6 +899,22 @@
       #viewPublic.yanum-landing .yl-section {
         padding: 52px 0;
       }
+      #viewPublic.yanum-landing #publicAnnouncementBox {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        padding: 18px 18px !important;
+        gap: 14px !important;
+      }
+      #viewPublic.yanum-landing #publicAnnouncementIcon {
+        width: 48px;
+        height: 48px;
+        min-width: 48px;
+        font-size: 1.3rem !important;
+        border-radius: 13px;
+      }
+      #viewPublic.yanum-landing #publicAnnouncementTitle {
+        font-size: 0.98rem !important;
+      }
       #viewPublic.yanum-landing .yl-search-pill {
         flex-direction: column;
         align-items: stretch;
@@ -911,18 +1124,33 @@
     <!-- ========== 2. INFORMASI BANNER & KEUNGGULAN ========== -->
     <section id="informasi" class="yl-section">
       <div class="container">
+        <!-- JUDUL & KETERANGAN BAGIAN INFORMASI -->
+        <div class="text-center mb-4 pb-1">
+          <span class="yl-section-pill">
+            <i class="bi bi-megaphone-fill"></i>Informasi &amp; Pengumuman
+          </span>
+          <h2 class="yl-section-title">Informasi Pelayanan Terkini</h2>
+          <p class="yl-section-subtitle">
+            Ketahui pengumuman resmi terbaru, informasi operasional loket, serta kemudahan layanan administrasi kependudukan Kecamatan Lubuk Baja.
+          </p>
+        </div>
+
         <!-- BANNER PENGUMUMAN DINAMIS PUBLIK (TERINTEGRASI DARI DASHBOARD ADMIN) -->
         <div id="publicAnnouncementWrap" class="d-none mb-5">
-          <div id="publicAnnouncementBox" class="alert alert-warning border-0 shadow-sm rounded-4 mb-0 p-3 p-md-4 d-flex align-items-start gap-3" role="alert">
-            <div id="publicAnnouncementIcon" class="fs-3 lh-1 mt-1">
+          <div id="publicAnnouncementBox" class="alert alert-warning border-0 shadow-sm rounded-4 mb-0 p-3 d-flex align-items-start gap-3" role="alert">
+            <div id="publicAnnouncementIcon" class="fs-3 lh-1">
               <i class="bi bi-megaphone-fill"></i>
             </div>
-            <div class="flex-grow-1">
-              <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
-                <strong id="publicAnnouncementTitle" class="text-uppercase" style="font-size: 0.95rem;">PENGUMUMAN LAYANAN</strong>
-                <span id="publicAnnouncementMeta" class="badge bg-dark bg-opacity-10 text-dark fw-normal" style="font-size: 0.74rem;"></span>
+            <div class="yl-ann-body">
+              <div class="yl-ann-top">
+                <span class="yl-ann-tag">
+                  <span class="yl-ann-dot" aria-hidden="true"></span>
+                  Pengumuman Resmi
+                </span>
+                <span id="publicAnnouncementMeta" class="badge"></span>
               </div>
-              <div id="publicAnnouncementMessage" class="small mb-0" style="line-height: 1.55;"></div>
+              <strong id="publicAnnouncementTitle" class="text-uppercase">PENGUMUMAN LAYANAN</strong>
+              <div id="publicAnnouncementMessage" class="mb-0"></div>
             </div>
           </div>
         </div>
@@ -4496,7 +4724,7 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" onerror="this.onerror=null;this.src='https://unpkg.com/qrcodejs@1.0.0/qrcode.min.js';"></script>
 
-  <script src="api.js?v=3.1"></script>
-  <script src="app.js?v=3.1"></script>
+  <script src="api.js?v=3.2"></script>
+  <script src="app.js?v=3.2"></script>
 </body>
 </html>

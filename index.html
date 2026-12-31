@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>YANUM Kecamatan Lubuk Baja</title>
-  <link rel="icon" type="image/x-icon" href="logo.ico?v=3.4">
-  <link rel="shortcut icon" type="image/x-icon" href="logo.ico?v=3.4">
+  <link rel="icon" type="image/x-icon" href="logo.ico?v=3.5">
+  <link rel="shortcut icon" type="image/x-icon" href="logo.ico?v=3.5">
 
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -21,7 +21,7 @@
         onerror="this.onerror=null;this.href='https://unpkg.com/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css';">
 
   <!-- Custom CSS Aplikasi (Wajib di bawah Bootstrap) -->
-  <link rel="stylesheet" href="style.css?v=3.4">
+  <link rel="stylesheet" href="style.css?v=3.5">
 
   <!-- Scoped Landing Page Styles (Hanya memengaruhi #viewPublic; #viewAdmin & #liveChatWidget tidak berubah) -->
   <style id="yanumLandingStyles">
@@ -124,6 +124,9 @@
       letter-spacing: 0.2px;
     }
     #viewPublic.yanum-landing .yl-nav-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
       color: rgba(255, 255, 255, 0.90);
       font-size: 0.88rem;
       font-weight: 500;
@@ -133,10 +136,20 @@
       transition: color 0.2s ease, background-color 0.2s ease;
       white-space: nowrap;
     }
+    #viewPublic.yanum-landing .yl-nav-link > i {
+      font-size: 0.95rem;
+      line-height: 1;
+      opacity: 0.86;
+      transition: opacity 0.2s ease;
+    }
     #viewPublic.yanum-landing .yl-nav-link:hover,
     #viewPublic.yanum-landing .yl-nav-link.active {
       color: #ffffff;
       background: rgba(255, 255, 255, 0.14);
+    }
+    #viewPublic.yanum-landing .yl-nav-link:hover > i,
+    #viewPublic.yanum-landing .yl-nav-link.active > i {
+      opacity: 1;
     }
     #viewPublic.yanum-landing .yl-mobile-toggle {
       width: 40px;
@@ -1321,11 +1334,11 @@
 
           <!-- MENU NAVIGASI KANAN (DESKTOP) -->
           <div class="d-none d-lg-flex align-items-center gap-1 ms-auto">
-            <a href="#home" class="yl-nav-link">Home</a>
-            <a href="#informasi" class="yl-nav-link">Informasi</a>
-            <a href="#syarat-layanan" class="yl-nav-link">Syarat &amp; Jam</a>
-            <a href="#panduan" class="yl-nav-link">Panduan</a>
-            <a href="#laporan" class="yl-nav-link">Laporan</a>
+            <a href="#home" class="yl-nav-link"><i class="bi bi-house-door" aria-hidden="true"></i><span>Home</span></a>
+            <a href="#informasi" class="yl-nav-link"><i class="bi bi-info-circle" aria-hidden="true"></i><span>Informasi</span></a>
+            <a href="#syarat-layanan" class="yl-nav-link"><i class="bi bi-clipboard-check" aria-hidden="true"></i><span>Syarat &amp; Jam</span></a>
+            <a href="#panduan" class="yl-nav-link"><i class="bi bi-book" aria-hidden="true"></i><span>Panduan</span></a>
+            <a href="#laporan" class="yl-nav-link"><i class="bi bi-file-earmark-bar-graph" aria-hidden="true"></i><span>Laporan</span></a>
           </div>
 
           <!-- TOGGLER MOBILE -->
@@ -1337,11 +1350,11 @@
         <!-- MENU COLLAPSE MOBILE -->
         <div class="collapse d-lg-none" id="pubMobileNav">
           <div class="yl-mobile-menu d-flex flex-column gap-1">
-            <a href="#home" class="yl-nav-link" onclick="closePubMobileNav()">Home</a>
-            <a href="#informasi" class="yl-nav-link" onclick="closePubMobileNav()">Informasi</a>
-            <a href="#syarat-layanan" class="yl-nav-link" onclick="closePubMobileNav()">Syarat &amp; Jam Layanan</a>
-            <a href="#panduan" class="yl-nav-link" onclick="closePubMobileNav()">Panduan Cek Berkas</a>
-            <a href="#laporan" class="yl-nav-link" onclick="closePubMobileNav()">Laporan Kelurahan</a>
+            <a href="#home" class="yl-nav-link" onclick="closePubMobileNav()"><i class="bi bi-house-door" aria-hidden="true"></i><span>Home</span></a>
+            <a href="#informasi" class="yl-nav-link" onclick="closePubMobileNav()"><i class="bi bi-info-circle" aria-hidden="true"></i><span>Informasi</span></a>
+            <a href="#syarat-layanan" class="yl-nav-link" onclick="closePubMobileNav()"><i class="bi bi-clipboard-check" aria-hidden="true"></i><span>Syarat &amp; Jam Layanan</span></a>
+            <a href="#panduan" class="yl-nav-link" onclick="closePubMobileNav()"><i class="bi bi-book" aria-hidden="true"></i><span>Panduan Cek Berkas</span></a>
+            <a href="#laporan" class="yl-nav-link" onclick="closePubMobileNav()"><i class="bi bi-file-earmark-bar-graph" aria-hidden="true"></i><span>Laporan Kelurahan</span></a>
           </div>
         </div>
       </div>
@@ -5021,7 +5034,7 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" onerror="this.onerror=null;this.src='https://unpkg.com/qrcodejs@1.0.0/qrcode.min.js';"></script>
 
-  <script src="api.js?v=3.4"></script>
-  <script src="app.js?v=3.4"></script>
+  <script src="api.js?v=3.5"></script>
+  <script src="app.js?v=3.5"></script>
 </body>
 </html>

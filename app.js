@@ -101,6 +101,40 @@ function encodeJsParam(val) {
     .replace(/"/g, '%22');
 }
 
+function cleanSheetStr_(val) {
+  if (val === null || val === undefined) return '';
+  return String(val).replace(/'/g, '').trim();
+}
+
+function normalizeStatusKey_(val) {
+  var st = (val === null || val === undefined) ? '' : String(val).toUpperCase().replace(/\s+/g, ' ').trim();
+  if (st === 'SUDAH DI AMBIL') return 'SUDAH DIAMBIL';
+  if (st === 'DI TOLAK') return 'DITOLAK';
+  return st;
+}
+
+function showLoadingSwal_(title, text) {
+  if (typeof Swal === 'undefined') return;
+  var opts = {
+    title: title || 'Memproses...',
+    allowOutsideClick: false,
+    allowEscapeKey: false,
+    didOpen: function() { Swal.showLoading(); }
+  };
+  if (text) opts.text = text;
+  Swal.fire(opts);
+}
+
+function hideAllOpenModals_() {
+  if (typeof bootstrap === 'undefined') return;
+  document.querySelectorAll('.modal.show').forEach(function(m) {
+    try {
+      var inst = bootstrap.Modal.getInstance(m);
+      if (inst) inst.hide();
+    } catch (e) {}
+  });
+}
+
 function generateSecureRoomId() {
   if (window.crypto && typeof window.crypto.randomUUID === 'function') {
     return 'ROOM-' + window.crypto.randomUUID();
@@ -252,6 +286,8 @@ function showLoginView() {
     notifPollingInterval = null;
   }
   if (typeof closeOperatorChatModal === 'function') closeOperatorChatModal();
+  if (typeof cancelSetup2FA === 'function') cancelSetup2FA();
+  if (typeof hideAllOpenModals_ === 'function') hideAllOpenModals_();
 
   safeToggleDisplay('viewPublic', false);
   safeToggleDisplay('viewAdmin', false);
@@ -276,6 +312,8 @@ function showPublicView() {
     notifPollingInterval = null;
   }
   closeOperatorChatModal();
+  if (typeof cancelSetup2FA === 'function') cancelSetup2FA();
+  if (typeof hideAllOpenModals_ === 'function') hideAllOpenModals_();
 
   if (typeof loadPublicAnnouncement === 'function') {
     loadPublicAnnouncement();
@@ -400,6 +438,10 @@ function navigateAdminSection(sectionName, element) {
   safeToggleDisplay('adminSectionBackupCleanup', false);
   safeToggleDisplay('secHakAksesEdit', false);
   safeToggleDisplay('adminSectionGantiPassword', false);
+
+  if (sectionName !== 'gantiPassword' && typeof cancelSetup2FA === 'function') {
+    cancelSetup2FA();
+  }
 
   if (sectionName === 'dashboard') {
     safeToggleDisplay('adminSectionDashboard', true);
@@ -697,10 +739,11 @@ function showIdleLogoutWarning() {
         clearInterval(adminWarnCountdownTimer);
         adminWarnCountdownTimer = null;
       }
+      isIdleWarningOpen = false;
     }
   }).then(function(result) {
+    isIdleWarningOpen = false;
     if (result.isConfirmed) {
-      isIdleWarningOpen = false;
       lastAdminActivityAt = Date.now();
     } else if (result.dismiss === Swal.DismissReason.cancel) {
       executeAutoLogout();
@@ -708,23 +751,32 @@ function showIdleLogoutWarning() {
   });
 }
 
-function executeAutoLogout() {
-  stopAdminIdleMonitor();
-
-  if (currentToken) {
-    try {
-      google.script.run.logoutAdmin(currentToken);
-    } catch (e) {}
-  }
+function cleanupAdminSessionState_() {
+  if (typeof stopAdminIdleMonitor === 'function') stopAdminIdleMonitor();
+  if (typeof cancelSetup2FA === 'function') cancelSetup2FA();
+  if (typeof hideAllOpenModals_ === 'function') hideAllOpenModals_();
 
   currentToken = null;
   currentUser = null;
+  isDashboardBundleLoading = false;
   operatorEditPerms = { ktp: false, kematian: false, kk: false, pindah: false };
   if (typeof lastUnreadChatTotal !== 'undefined') lastUnreadChatTotal = null;
   if (typeof lastConvMsgCountMap !== 'undefined') lastConvMsgCountMap = {};
+  if (typeof activeOperatorRoomId !== 'undefined') activeOperatorRoomId = null;
 
   sessionStorage.removeItem('ktp_token');
   sessionStorage.removeItem('ktp_user');
+}
+
+function executeAutoLogout() {
+  var oldToken = currentToken;
+  if (oldToken) {
+    try {
+      google.script.run.logoutAdmin(oldToken);
+    } catch (e) {}
+  }
+
+  cleanupAdminSessionState_();
 
   var urlMode = '';
   try {
@@ -754,16 +806,11 @@ function handleLogout() {
     confirmButtonText: 'Ya, Keluar'
   }).then(function(result) {
     if (result.isConfirmed) {
-      if (currentToken) google.script.run.logoutAdmin(currentToken);
-      currentToken = null;
-      currentUser = null;
-      operatorEditPerms = { ktp: false, kematian: false, kk: false, pindah: false };
-
-      lastUnreadChatTotal = null;
-      lastConvMsgCountMap = {};
-
-      sessionStorage.removeItem('ktp_token');
-      sessionStorage.removeItem('ktp_user');
+      var oldToken = currentToken;
+      if (oldToken) {
+        try { google.script.run.logoutAdmin(oldToken); } catch (e) {}
+      }
+      cleanupAdminSessionState_();
 
       var urlMode = '';
       try {
@@ -782,13 +829,24 @@ function handleLogout() {
 
 var isAuthRedirecting = false;
 
-function handleAuthFailureIfExpired_(res) {
+function handleAuthFailureIfExpired_(res, reqToken) {
   if (!res || res.success !== false) return false;
+  if (reqToken !== undefined && reqToken !== currentToken) return true;
+  if (!currentToken) return true;
+
   var msg = (res.message || '').toString().toLowerCase();
   var isExpired = (
     res.authExpired === true ||
-    msg.indexOf('token') > -1 ||
-    msg.indexOf('sesi') > -1 ||
+    msg.indexOf('sesi login') > -1 ||
+    msg.indexOf('sesi anda') > -1 ||
+    msg.indexOf('sesi berakhir') > -1 ||
+    msg.indexOf('sesi tidak valid') > -1 ||
+    msg.indexOf('sesi habis') > -1 ||
+    msg.indexOf('token tidak valid') > -1 ||
+    msg.indexOf('token tidak ditemukan') > -1 ||
+    msg.indexOf('token kadaluarsa') > -1 ||
+    msg.indexOf('token kedaluwarsa') > -1 ||
+    msg.indexOf('token expired') > -1 ||
     msg.indexOf('unauthorized') > -1 ||
     msg.indexOf('login ulang') > -1 ||
     msg.indexOf('login kembali') > -1 ||
@@ -800,16 +858,7 @@ function handleAuthFailureIfExpired_(res) {
   if (isAuthRedirecting) return true;
   isAuthRedirecting = true;
 
-  if (typeof stopAdminIdleMonitor === 'function') stopAdminIdleMonitor();
-  currentToken = null;
-  currentUser = null;
-  operatorEditPerms = { ktp: false, kematian: false, kk: false, pindah: false };
-  if (typeof lastUnreadChatTotal !== 'undefined') lastUnreadChatTotal = null;
-  if (typeof lastConvMsgCountMap !== 'undefined') lastConvMsgCountMap = {};
-
-  sessionStorage.removeItem('ktp_token');
-  sessionStorage.removeItem('ktp_user');
-
+  cleanupAdminSessionState_();
   showLoginView();
 
   Swal.fire({
@@ -829,6 +878,7 @@ function handleAuthFailureIfExpired_(res) {
 // 5. PENCARIAN PUBLIK (KTP & AKTE KEMATIAN)
 // ==========================================================
 var activePublicTab = 'KTP';
+var publicMainSearchSeq = 0;
 
 function getActivePublicServiceType_() {
   var sel = document.getElementById('publicServiceSelect');
@@ -846,6 +896,9 @@ function selectPublicService(tabName) {
 }
 
 function switchPublicTab(tabName) {
+  publicMainSearchSeq++;
+  safeToggleDisplay('publicSearchLoading', false);
+
   var normalized = (String(tabName || '').toUpperCase().trim() === 'KEMATIAN') ? 'KEMATIAN' : 'KTP';
   activePublicTab = normalized;
   activePublicSearchType = (normalized === 'KEMATIAN') ? 'kematian' : 'ktp';
@@ -885,6 +938,7 @@ function handlePublicSearch(type) {
     return;
   }
 
+  var mySeq = ++publicMainSearchSeq;
   safeToggleDisplay('publicSearchLoading', true);
   safeToggleDisplay('publicResultContainerWrap', false);
   safeToggleDisplay('publicResultContainer', false);
@@ -896,6 +950,7 @@ function handlePublicSearch(type) {
   if (searchType === 'KTP') {
     google.script.run
       .withSuccessHandler(function(res) {
+        if (mySeq !== publicMainSearchSeq) return;
         safeToggleDisplay('publicSearchLoading', false);
         if (res && !res.success && res.message) {
           Swal.fire('Info', res.message, 'warning');
@@ -904,6 +959,7 @@ function handlePublicSearch(type) {
         renderPublicKTPResult(res, kw);
       })
       .withFailureHandler(function(err) {
+        if (mySeq !== publicMainSearchSeq) return;
         safeToggleDisplay('publicSearchLoading', false);
         Swal.fire('Error', err.toString(), 'error');
       })
@@ -911,6 +967,7 @@ function handlePublicSearch(type) {
   } else {
     google.script.run
       .withSuccessHandler(function(res) {
+        if (mySeq !== publicMainSearchSeq) return;
         safeToggleDisplay('publicSearchLoading', false);
         if (res && !res.success && res.message) {
           Swal.fire('Info', res.message, 'warning');
@@ -919,6 +976,7 @@ function handlePublicSearch(type) {
         renderPublicKematianResult(res, kw);
       })
       .withFailureHandler(function(err) {
+        if (mySeq !== publicMainSearchSeq) return;
         safeToggleDisplay('publicSearchLoading', false);
         Swal.fire('Error', err.toString(), 'error');
       })
@@ -1133,6 +1191,9 @@ function renderPublicKematianResult(res, kw) {
 }
 
 function resetPublicSearch(type) {
+  publicMainSearchSeq++;
+  safeToggleDisplay('publicSearchLoading', false);
+
   var unifiedInp = document.getElementById('publicSearchInputUnified');
   if (unifiedInp) {
     unifiedInp.value = '';
@@ -1168,6 +1229,7 @@ function loadDashboardStats() {
 function loadDashboardBundle() {
   if (!currentToken || isDashboardBundleLoading) return;
   isDashboardBundleLoading = true;
+  var reqToken = currentToken;
 
   if (typeof initLaporanBulananFilters === 'function') initLaporanBulananFilters();
   if (typeof toggleAdminAnnouncementCard === 'function') toggleAdminAnnouncementCard(true);
@@ -1185,11 +1247,16 @@ function loadDashboardBundle() {
 
   google.script.run
     .withSuccessHandler(function(bundle) {
+      if (reqToken !== currentToken) {
+        isDashboardBundleLoading = false;
+        return;
+      }
       isDashboardBundleLoading = false;
       if (loadingLap) loadingLap.classList.add('d-none');
 
       if (!bundle || !bundle.success) {
-        if (handleAuthFailureIfExpired_(bundle)) return;
+        if (btnCetak) btnCetak.disabled = !lastLaporanBulananData;
+        if (handleAuthFailureIfExpired_(bundle, reqToken)) return;
         if (lastUpEl) lastUpEl.innerText = 'Gagal memuat';
         return;
       }
@@ -1219,15 +1286,17 @@ function loadDashboardBundle() {
         if (elPnd) elPnd.innerText = h.pindah || 0;
       }
 
-      if (bundle.laporan) {
+      if (bundle.laporan && bundle.laporan.period) {
         lastLaporanBulananData = bundle.laporan;
         if (typeof syncLaporanYearOptions === 'function') {
-          syncLaporanYearOptions(bundle.laporan.availableYears || [], bundle.laporan.period.year);
+          syncLaporanYearOptions(bundle.laporan.availableYears || [], bundle.laporan.period.year || tahun);
         }
         if (typeof renderLaporanBulananUI === 'function') {
           renderLaporanBulananUI(bundle.laporan);
         }
         if (btnCetak) btnCetak.disabled = false;
+      } else if (btnCetak) {
+        btnCetak.disabled = !lastLaporanBulananData;
       }
 
       if (bundle.stokBlangko && typeof renderStokBlangkoUI === 'function') {
@@ -1257,11 +1326,16 @@ function loadDashboardBundle() {
       }
     })
     .withFailureHandler(function(err) {
+      if (reqToken !== currentToken) {
+        isDashboardBundleLoading = false;
+        return;
+      }
       isDashboardBundleLoading = false;
       if (loadingLap) loadingLap.classList.add('d-none');
+      if (btnCetak) btnCetak.disabled = !lastLaporanBulananData;
       if (lastUpEl) lastUpEl.innerText = 'Error: ' + err.toString();
     })
-    .getDashboardBundle(currentToken, bulan, tahun);
+    .getDashboardBundle(reqToken, bulan, tahun);
 }
 
 
@@ -1447,18 +1521,20 @@ function loadAllPengajuanData() {
     });
   }
 
+  var reqToken = currentToken;
   google.script.run
     .withSuccessHandler(function(res) {
+      if (reqToken !== currentToken) return;
       if (!res || !res.success) {
-        if (handleAuthFailureIfExpired_(res)) return;
+        if (handleAuthFailureIfExpired_(res, reqToken)) return;
         if (infoEl) infoEl.innerText = 'Gagal memuat: ' + ((res && res.message) || 'Error');
         return;
       }
 
       allDataList = res.data || [];
       allDataList.sort(function(a, b) {
-        var timeA = parseDateStrToTime(a.createdAt || a.tglPengajuan);
-        var timeB = parseDateStrToTime(b.createdAt || b.tglPengajuan);
+        var timeA = parseDateStrToTime(a.createdAt) || parseDateStrToTime(a.tglPengajuan);
+        var timeB = parseDateStrToTime(b.createdAt) || parseDateStrToTime(b.tglPengajuan);
         if (timeB !== timeA) return timeB - timeA;
         return (b.idData || '').toString().localeCompare((a.idData || '').toString());
       });
@@ -1469,9 +1545,10 @@ function loadAllPengajuanData() {
       applyFilters();
     })
     .withFailureHandler(function(err) {
+      if (reqToken !== currentToken) return;
       if (infoEl) infoEl.innerText = 'Error: ' + err.toString();
     })
-    .getAllPengajuanData(currentToken);
+    .getAllPengajuanData(reqToken);
 }
 
 function syncFilterJenisKtpOptions() {
@@ -1504,9 +1581,34 @@ function syncFilterJenisKtpOptions() {
   }
 }
 
+function applyActiveKtpSort_() {
+  if (!currentSortCol) return;
+  var colKey = currentSortCol;
+  filteredDataList.sort(function(a, b) {
+    var valA = (a && a[colKey] !== undefined && a[colKey] !== null) ? a[colKey] : '';
+    var valB = (b && b[colKey] !== undefined && b[colKey] !== null) ? b[colKey] : '';
+
+    if (colKey === 'tglPengajuan' || colKey === 'tglPengambilan') {
+      var timeA = parseDateStrToTime(valA);
+      var timeB = parseDateStrToTime(valB);
+      return currentSortDir === 'asc' ? timeA - timeB : timeB - timeA;
+    }
+
+    if (colKey === 'jumlahBlangko') {
+      var numA = parseInt(valA, 10) || 0;
+      var numB = parseInt(valB, 10) || 0;
+      return currentSortDir === 'asc' ? numA - numB : numB - numA;
+    }
+
+    return currentSortDir === 'asc'
+      ? valA.toString().localeCompare(valB.toString(), undefined, { numeric: true })
+      : valB.toString().localeCompare(valA.toString(), undefined, { numeric: true });
+  });
+}
+
 function applyFilters() {
   var kw = ((document.getElementById('searchInput') || {}).value || '').toLowerCase().trim();
-  var st = ((document.getElementById('filterStatus') || {}).value || '').trim();
+  var st = normalizeStatusKey_((document.getElementById('filterStatus') || {}).value);
   var kel = ((document.getElementById('filterKelurahan') || {}).value || '').trim();
   var jns = ((document.getElementById('filterJenisPengajuan') || {}).value || '').trim();
   var sDate = ((document.getElementById('filterStartDate') || {}).value || '').trim();
@@ -1526,12 +1628,13 @@ function applyFilters() {
     if (kw && nikStr.indexOf(kw) === -1 && namaStr.indexOf(kw) === -1 && noKkStr.indexOf(kw) === -1) {
       return false;
     }
-    if (st && (r.status || '').toUpperCase().trim() !== st.toUpperCase()) return false;
-    if (kel && (r.kelurahan || '').toUpperCase().trim() !== kel.toUpperCase()) return false;
-    if (jns && (r.jnsPengajuan || '').toUpperCase().trim() !== jns.toUpperCase()) return false;
+    if (st && normalizeStatusKey_(r.status) !== st) return false;
+    if (kel && (r.kelurahan || '').toString().toUpperCase().trim() !== kel.toUpperCase()) return false;
+    if (jns && (r.jnsPengajuan || '').toString().toUpperCase().trim() !== jns.toUpperCase()) return false;
 
     if (sDate || eDate) {
-      var rowTime = parseDateStrToTime(r.tglPengajuan || r.createdAt);
+      var rowTime = parseDateStrToTime(r.tglPengajuan) || parseDateStrToTime(r.createdAt);
+      if (!rowTime) return false;
       if (sDate) {
         var sp = sDate.split('-');
         var startTime = new Date(parseInt(sp[0], 10), parseInt(sp[1], 10) - 1, parseInt(sp[2], 10), 0, 0, 0).getTime();
@@ -1546,6 +1649,7 @@ function applyFilters() {
     return true;
   });
 
+  applyActiveKtpSort_();
   currentPage = 1;
   renderAdminTable();
 }
@@ -1557,6 +1661,13 @@ function resetFilters() {
   if (document.getElementById('filterJenisPengajuan')) document.getElementById('filterJenisPengajuan').value = '';
   if (document.getElementById('filterStartDate')) document.getElementById('filterStartDate').value = '';
   if (document.getElementById('filterEndDate')) document.getElementById('filterEndDate').value = '';
+
+  currentSortCol = null;
+  currentSortDir = 'asc';
+  ['idData', 'nama', 'nik', 'noKk', 'kelurahan', 'jnsPengajuan', 'status', 'tglPengajuan', 'tglPengambilan', 'jumlahBlangko'].forEach(function(col) {
+    var icon = document.getElementById('sortIcon_' + col);
+    if (icon) icon.className = 'bi bi-arrow-down-up small text-muted';
+  });
 
   filteredDataList = (allDataList || []).slice();
   currentPage = 1;
@@ -1581,27 +1692,7 @@ function sortData(colKey) {
     activeIcon.className = (currentSortDir === 'asc' ? 'bi bi-sort-down small text-primary fw-bold' : 'bi bi-sort-up small text-primary fw-bold');
   }
 
-  filteredDataList.sort(function(a, b) {
-    var valA = a[colKey] || '';
-    var valB = b[colKey] || '';
-
-    if (colKey === 'tglPengajuan' || colKey === 'tglPengambilan') {
-      var timeA = parseDateStrToTime(valA);
-      var timeB = parseDateStrToTime(valB);
-      return currentSortDir === 'asc' ? timeA - timeB : timeB - timeA;
-    }
-
-    if (colKey === 'jumlahBlangko') {
-      var numA = parseInt(valA, 10) || 0;
-      var numB = parseInt(valB, 10) || 0;
-      return currentSortDir === 'asc' ? numA - numB : numB - numA;
-    }
-
-    return currentSortDir === 'asc'
-      ? valA.toString().localeCompare(valB.toString(), undefined, { numeric: true })
-      : valB.toString().localeCompare(valA.toString(), undefined, { numeric: true });
-  });
-
+  applyActiveKtpSort_();
   currentPage = 1;
   renderAdminTable();
 }
@@ -1632,8 +1723,8 @@ function renderAdminTable() {
   var isSuper = (role === 'ADMINISTRATOR');
 
   tbody.innerHTML = pageItems.map(function(item) {
-    var st = (item.status || '').toUpperCase().trim();
-    var isSudahDiambil = (st === 'SUDAH DIAMBIL' || st === 'SUDAH DI AMBIL');
+    var st = normalizeStatusKey_(item.status);
+    var isSudahDiambil = (st === 'SUDAH DIAMBIL');
     var lockEdit1 = !isSuper && (st === 'SELESAI' || isSudahDiambil);
     var lockEdit2 = !isSuper && (st !== 'SELESAI');
     var canEditKtp = isSuper || (canUserEdit('ktp') && !isSudahDiambil);
@@ -1647,6 +1738,9 @@ function renderAdminTable() {
       (item.jumlahCetak !== undefined && item.jumlahCetak !== null && item.jumlahCetak !== '') ? item.jumlahCetak :
       (item.JUMLAH_BLANGKO !== undefined && item.JUMLAH_BLANGKO !== null && item.JUMLAH_BLANGKO !== '') ? item.JUMLAH_BLANGKO :
       0;
+
+    var safeId = encodeJsParam(item.idData);
+    var safeSt = encodeJsParam(item.status);
 
     return `
       <tr>
@@ -1665,28 +1759,28 @@ function renderAdminTable() {
         </td>
         <td class="text-center">
           <div class="btn-group btn-group-sm" role="group">
-            <button class="btn btn-outline-info" title="Lihat Detail" onclick="openDetailKTPModal('${escapeHtml(item.idData)}')">
+            <button class="btn btn-outline-info" title="Lihat Detail" onclick="openDetailKTPModal(decodeURIComponent('${safeId}'))">
               <i class="bi bi-eye"></i>
             </button>
             <button class="btn btn-outline-warning" title="${lockEdit1 ? 'Terkunci: Status sudah SELESAI/DIAMBIL' : 'Edit Status Awal'}"
-              onclick="openEdit1Modal('${escapeHtml(item.idData)}', '${escapeHtml(item.status)}')" ${lockEdit1 ? 'disabled style="opacity: 0.45; cursor: not-allowed;"' : ''}>
+              onclick="openEdit1Modal(decodeURIComponent('${safeId}'), decodeURIComponent('${safeSt}'))" ${lockEdit1 ? 'disabled style="opacity: 0.45; cursor: not-allowed;"' : ''}>
               <i class="bi bi-pencil-square"></i>
             </button>
             <button class="btn btn-outline-success" title="${titleEdit2}"
-              onclick="openEdit2Modal('${escapeHtml(item.idData)}')" ${lockEdit2 ? 'disabled style="opacity: 0.45; cursor: not-allowed;"' : ''}>
+              onclick="openEdit2Modal(decodeURIComponent('${safeId}'))" ${lockEdit2 ? 'disabled style="opacity: 0.45; cursor: not-allowed;"' : ''}>
               <i class="bi bi-check2-circle"></i>
             </button>
             ${canPrintResiItem_(item)
-              ? `<button class="btn btn-outline-secondary" title="Cetak Resi KTP" onclick="printResiKTP('${escapeHtml(item.idData)}')"><i class="bi bi-printer"></i></button>`
+              ? `<button class="btn btn-outline-secondary" title="Cetak Resi KTP" onclick="printResiKTP(decodeURIComponent('${safeId}'))"><i class="bi bi-printer"></i></button>`
               : `<button class="btn btn-outline-secondary" disabled title="Operator hanya bisa cetak status Menunggu / Proses" style="opacity:0.4; cursor:not-allowed;"><i class="bi bi-printer"></i></button>`
             }
             ${canEditKtp ? `
-            <button class="btn btn-outline-primary" title="${isSuper ? 'Koreksi Admin' : 'Edit Data KTP'}" onclick="openEditAllKTPModal('${escapeHtml(item.idData)}')">
+            <button class="btn btn-outline-primary" title="${isSuper ? 'Koreksi Admin' : 'Edit Data KTP'}" onclick="openEditAllKTPModal(decodeURIComponent('${safeId}'))">
               <i class="bi bi-gear"></i>
             </button>
             ` : ''}
             ${isSuper ? `
-            <button class="btn btn-outline-danger" title="Hapus Data" onclick="confirmDeleteData('${escapeHtml(item.idData)}')">
+            <button class="btn btn-outline-danger" title="Hapus Data" onclick="confirmDeleteData(decodeURIComponent('${safeId}'))">
               <i class="bi bi-trash"></i>
             </button>
             ` : ''}
@@ -1774,8 +1868,12 @@ function openEdit1Modal(idData, status) {
   var jmlEl = document.getElementById('edit1JumlahBlangko');
   var catEl = document.getElementById('edit1Catatan');
 
+  var normSt = normalizeStatusKey_(status || (item && item.status));
+  var validEdit1 = (normSt === 'PROSES' || normSt === 'DITOLAK' || normSt === 'SELESAI');
+  var initialSt = validEdit1 ? normSt : (normSt === 'SUDAH DIAMBIL' ? 'SELESAI' : 'PROSES');
+
   if (idEl) idEl.value = idData;
-  if (stEl) stEl.value = (status === 'MENUNGGU' ? 'PROSES' : status);
+  if (stEl) stEl.value = initialSt;
   if (jmlEl) jmlEl.value = (item && item.jumlahBlangko) ? item.jumlahBlangko : '1';
   if (catEl) catEl.value = (item && item.catatan) ? item.catatan : '';
 
@@ -1787,9 +1885,14 @@ function openEdit1Modal(idData, status) {
 
 function submitEdit1() {
   var idData = (document.getElementById('edit1IdData') || {}).value;
-  var status = ((document.getElementById('edit1Status') || {}).value || '').toUpperCase().trim();
+  var status = normalizeStatusKey_((document.getElementById('edit1Status') || {}).value);
   var jumlahBlangko = '';
   var catatan = '';
+
+  if (!status || (status !== 'PROSES' && status !== 'DITOLAK' && status !== 'SELESAI')) {
+    Swal.fire('Validasi Gagal', 'Silakan pilih status baru terlebih dahulu.', 'warning');
+    return;
+  }
 
   if (status === 'SELESAI') {
     var jmlVal = parseInt((document.getElementById('edit1JumlahBlangko') || {}).value, 10);
@@ -1821,24 +1924,27 @@ function submitEdit1() {
     confirmButtonText: 'Ya, Simpan'
   }).then(function(res) {
     if (res.isConfirmed) {
-      Swal.showLoading();
+      var reqToken = currentToken;
+      showLoadingSwal_('Menyimpan Status...');
       google.script.run
         .withSuccessHandler(function(response) {
+          if (reqToken !== currentToken) return;
           Swal.close();
           if (response && response.success) {
             safeHideModal('modalEdit1');
             Swal.fire('Berhasil', response.message, 'success');
             loadAllPengajuanData();
           } else {
-            if (handleAuthFailureIfExpired_(response)) return;
+            if (handleAuthFailureIfExpired_(response, reqToken)) return;
             Swal.fire('Gagal', (response && response.message) || 'Gagal update status', 'error');
           }
         })
         .withFailureHandler(function(err) {
+          if (reqToken !== currentToken) return;
           Swal.close();
           Swal.fire('Error Server', err.toString(), 'error');
         })
-        .updateStatusAwal(currentToken, idData, status, jumlahBlangko, catatan);
+        .updateStatusAwal(reqToken, idData, status, jumlahBlangko, catatan);
     }
   });
 }
@@ -1905,29 +2011,32 @@ function openEdit2Modal(idData) {
     }
   }).then(function(result) {
     if (result.isConfirmed && result.value) {
-      Swal.showLoading();
+      var reqToken = currentToken;
+      showLoadingSwal_('Menyimpan Pengambilan...');
       google.script.run
         .withSuccessHandler(function(res) {
+          if (reqToken !== currentToken) return;
           Swal.close();
           if (res && res.success) {
             Swal.fire('Berhasil', res.message, 'success');
             loadAllPengajuanData();
           } else {
-            if (handleAuthFailureIfExpired_(res)) return;
+            if (handleAuthFailureIfExpired_(res, reqToken)) return;
             Swal.fire('Gagal', (res && res.message) || 'Gagal menyimpan.', 'error');
           }
         })
         .withFailureHandler(function(err) {
+          if (reqToken !== currentToken) return;
           Swal.close();
           Swal.fire('Error', err.toString(), 'error');
         })
-        .updatePengajuan2(currentToken, idData, result.value.status, result.value.tglAmbil, result.value.ket);
+        .updatePengajuan2(reqToken, idData, result.value.status, result.value.tglAmbil, result.value.ket);
     }
   });
 }
 
 function toggleEditAllKtpBlangkoFields() {
-  var st = ((document.getElementById('editAllKtpStatus') || {}).value || '').toUpperCase().trim();
+  var st = normalizeStatusKey_((document.getElementById('editAllKtpStatus') || {}).value);
   var wrap = document.getElementById('editAllKtpBlangkoWrapper');
   var jmlEl = document.getElementById('editAllKtpJumlahBlangko');
   var catWrap = document.getElementById('editAllKtpCatatanWrapper');
@@ -1935,7 +2044,7 @@ function toggleEditAllKtpBlangkoFields() {
 
   if (!wrap) return;
 
-  if (st === 'SELESAI' || st === 'SUDAH DIAMBIL' || st === 'SUDAH DI AMBIL') {
+  if (st === 'SELESAI' || st === 'SUDAH DIAMBIL') {
     wrap.classList.remove('d-none');
     if (jmlEl && (!jmlEl.value || parseInt(jmlEl.value, 10) < 1)) {
       jmlEl.value = '1';
@@ -1976,32 +2085,49 @@ function openEditAllKTPModal(idData) {
   }
 
   var role = (currentUser && currentUser.role) ? currentUser.role.toString().toUpperCase().trim() : '';
-  var st = (item.status || '').toUpperCase().trim();
-  if (role !== 'ADMINISTRATOR' && (st === 'SUDAH DIAMBIL' || st === 'SUDAH DI AMBIL')) {
+  var isSuper = (role === 'ADMINISTRATOR');
+  var st = normalizeStatusKey_(item.status) || 'MENUNGGU';
+  if (!isSuper && st === 'SUDAH DIAMBIL') {
     Swal.fire('Terkunci', 'Data KTP berstatus SUDAH DIAMBIL terkunci untuk Operator.', 'warning');
     return;
   }
 
-  document.getElementById('editAllKtpIdData').value = item.idData;
-  document.getElementById('editAllKtpTglPengajuan').value = formatToInputDate(item.tglPengajuan || item.createdAt);
-  document.getElementById('editAllKtpNik').value = (item.nik || '').replace("'", "");
+  document.getElementById('editAllKtpIdData').value = item.idData || '';
+  document.getElementById('editAllKtpTglPengajuan').value = formatToInputDate(item.tglPengajuan) || formatToInputDate(item.createdAt);
+  document.getElementById('editAllKtpNik').value = cleanSheetStr_(item.nik);
   document.getElementById('editAllKtpNama').value = item.nama || '';
-  document.getElementById('editAllKtpNoKk').value = (item.noKk || '').replace("'", "");
-  document.getElementById('editAllKtpNoHp').value = (item.noHp || item.noWhatsapp || '').replace("'", "");
+  document.getElementById('editAllKtpNoKk').value = cleanSheetStr_(item.noKk);
+  document.getElementById('editAllKtpNoHp').value = cleanSheetStr_(item.noHp || item.noWhatsapp);
   document.getElementById('editAllKtpEmail').value = item.email || '';
   document.getElementById('editAllKtpKelurahan').value = item.kelurahan || 'BALOI INDAH';
-  document.getElementById('editAllKtpRt').value = (item.rt || '').replace("'", "");
-  document.getElementById('editAllKtpRw').value = (item.rw || '').replace("'", "");
+  document.getElementById('editAllKtpRt').value = cleanSheetStr_(item.rt);
+  document.getElementById('editAllKtpRw').value = cleanSheetStr_(item.rw);
   document.getElementById('editAllKtpJnsPengajuan').value = item.jnsPengajuan || 'KTP PEMULA/SPTJM';
   document.getElementById('editAllKtpAlamat').value = item.alamat || '';
-  document.getElementById('editAllKtpStatus').value = item.status || 'MENUNGGU';
-  document.getElementById('editAllKtpTglAmbil').value = formatToInputDate(item.tglPengambilan);
+
+  var stEl = document.getElementById('editAllKtpStatus');
+  var tglAmbilEl = document.getElementById('editAllKtpTglAmbil');
+  if (stEl) {
+    stEl.value = st;
+    if (!stEl.value) stEl.value = 'MENUNGGU';
+    stEl.disabled = !isSuper;
+  }
+  if (tglAmbilEl) {
+    tglAmbilEl.value = formatToInputDate(item.tglPengambilan);
+    tglAmbilEl.disabled = !isSuper;
+  }
   document.getElementById('editAllKtpKet').value = item.ket || '';
 
   var jmlEl = document.getElementById('editAllKtpJumlahBlangko');
   var catEl = document.getElementById('editAllKtpCatatan');
-  if (jmlEl) jmlEl.value = item.jumlahBlangko || '1';
-  if (catEl) catEl.value = item.catatan || '';
+  if (jmlEl) {
+    jmlEl.value = item.jumlahBlangko || '1';
+    jmlEl.disabled = !isSuper;
+  }
+  if (catEl) {
+    catEl.value = item.catatan || '';
+    catEl.disabled = !isSuper;
+  }
   toggleEditAllKtpBlangkoFields();
 
   var m = document.getElementById('modalEditAllKTP');
@@ -2009,9 +2135,24 @@ function openEditAllKTPModal(idData) {
 }
 
 function submitEditAllKTP() {
+  if (!canUserEdit('ktp')) {
+    Swal.fire('Akses Ditolak', 'Akses edit data KTP sedang dinonaktifkan oleh Administrator.', 'error');
+    return;
+  }
+
   var idData = document.getElementById('editAllKtpIdData').value;
   var nik = (document.getElementById('editAllKtpNik').value || '').trim();
-  var statusVal = ((document.getElementById('editAllKtpStatus') || {}).value || '').toUpperCase().trim();
+  var role = (currentUser && currentUser.role) ? currentUser.role.toString().toUpperCase().trim() : '';
+  var isSuper = (role === 'ADMINISTRATOR');
+  var existingItem = (allDataList || []).find(function(x) { return x.idData === idData; });
+  var statusVal = isSuper
+    ? normalizeStatusKey_((document.getElementById('editAllKtpStatus') || {}).value)
+    : (normalizeStatusKey_(existingItem && existingItem.status) || normalizeStatusKey_((document.getElementById('editAllKtpStatus') || {}).value));
+
+  if (!isSuper && statusVal === 'SUDAH DIAMBIL') {
+    Swal.fire('Terkunci', 'Data KTP berstatus SUDAH DIAMBIL terkunci untuk Operator.', 'warning');
+    return;
+  }
 
   if (!/^\d{16}$/.test(nik)) {
     Swal.fire('Validasi', 'NIK harus terdiri dari 16 digit angka.', 'warning');
@@ -2024,23 +2165,36 @@ function submitEditAllKTP() {
     return;
   }
 
+  var tglAmbilVal = isSuper
+    ? (document.getElementById('editAllKtpTglAmbil').value || '')
+    : formatToInputDate(existingItem && existingItem.tglPengambilan);
+
+  if (isSuper && statusVal === 'SUDAH DIAMBIL' && !tglAmbilVal) {
+    Swal.fire('Validasi', 'Tanggal pengambilan wajib diisi jika status SUDAH DIAMBIL.', 'warning');
+    return;
+  }
+
   var jmlBlangko = '';
   var catatanBlangko = '';
 
-  if (statusVal === 'SELESAI' || statusVal === 'SUDAH DIAMBIL' || statusVal === 'SUDAH DI AMBIL') {
-    var parsedJml = parseInt((document.getElementById('editAllKtpJumlahBlangko') || {}).value, 10);
-    if (statusVal === 'SELESAI' && (isNaN(parsedJml) || parsedJml < 1)) {
-      Swal.fire('Validasi', 'Jumlah blangko wajib diisi minimal 1 jika status SELESAI.', 'warning');
+  if (statusVal === 'SELESAI' || statusVal === 'SUDAH DIAMBIL') {
+    var rawJml = isSuper
+      ? (document.getElementById('editAllKtpJumlahBlangko') || {}).value
+      : (existingItem && existingItem.jumlahBlangko ? existingItem.jumlahBlangko : (document.getElementById('editAllKtpJumlahBlangko') || {}).value);
+    var parsedJml = parseInt(rawJml, 10);
+    if (isNaN(parsedJml) || parsedJml < 1) {
+      Swal.fire('Validasi', 'Jumlah blangko wajib diisi minimal 1 jika status SELESAI atau SUDAH DIAMBIL.', 'warning');
       return;
     }
-    if (!isNaN(parsedJml) && parsedJml >= 1) {
-      jmlBlangko = parsedJml;
-      if (parsedJml > 1) {
-        catatanBlangko = ((document.getElementById('editAllKtpCatatan') || {}).value || '').trim().toUpperCase();
-        if (!catatanBlangko) {
-          Swal.fire('Validasi', 'Catatan wajib diisi jika jumlah blangko lebih dari 1.', 'warning');
-          return;
-        }
+    jmlBlangko = parsedJml;
+    if (parsedJml > 1) {
+      catatanBlangko = (isSuper
+        ? ((document.getElementById('editAllKtpCatatan') || {}).value || '')
+        : ((existingItem && existingItem.catatan) || '')
+      ).toString().trim().toUpperCase();
+      if (isSuper && !catatanBlangko) {
+        Swal.fire('Validasi', 'Catatan wajib diisi jika jumlah blangko lebih dari 1.', 'warning');
+        return;
       }
     }
   }
@@ -2049,7 +2203,7 @@ function submitEditAllKTP() {
     tglPengajuan: document.getElementById('editAllKtpTglPengajuan').value,
     nik: nik,
     nama: document.getElementById('editAllKtpNama').value.trim().toUpperCase(),
-    noKk: document.getElementById('editAllKtpNoKk').value.trim(),
+    noKk: noKkEdit,
     noHp: document.getElementById('editAllKtpNoHp').value.trim(),
     email: (document.getElementById('editAllKtpEmail').value || '').trim(),
     kelurahan: document.getElementById('editAllKtpKelurahan').value,
@@ -2058,35 +2212,34 @@ function submitEditAllKTP() {
     jnsPengajuan: document.getElementById('editAllKtpJnsPengajuan').value,
     alamat: document.getElementById('editAllKtpAlamat').value.trim().toUpperCase(),
     status: statusVal,
-    tglAmbil: document.getElementById('editAllKtpTglAmbil').value,
+    tglAmbil: tglAmbilVal,
     jumlahBlangko: jmlBlangko,
     catatan: catatanBlangko,
     ket: (document.getElementById('editAllKtpKet').value || '').trim().toUpperCase()
   };
 
-  Swal.fire({
-    title: 'Menyimpan Koreksi...',
-    allowOutsideClick: false,
-    didOpen: function() { Swal.showLoading(); }
-  });
+  var reqToken = currentToken;
+  showLoadingSwal_('Menyimpan Koreksi...');
 
   google.script.run
     .withSuccessHandler(function(res) {
+      if (reqToken !== currentToken) return;
       Swal.close();
       if (res && res.success) {
         safeHideModal('modalEditAllKTP');
         Swal.fire('Berhasil', res.message, 'success');
         loadAllPengajuanData();
       } else {
-        if (handleAuthFailureIfExpired_(res)) return;
+        if (handleAuthFailureIfExpired_(res, reqToken)) return;
         Swal.fire('Gagal', (res && res.message) || 'Gagal menyimpan perubahan.', 'error');
       }
     })
     .withFailureHandler(function(err) {
+      if (reqToken !== currentToken) return;
       Swal.close();
       Swal.fire('Error Server', err.toString(), 'error');
     })
-    .updateKoreksiAdminKTP(currentToken, idData, payload);
+    .updateKoreksiAdminKTP(reqToken, idData, payload);
 }
 
 function openDetailKTPModal(idData) {
@@ -2178,6 +2331,12 @@ function openDetailKTPModal(idData) {
 }
 
 function confirmDeleteData(idData) {
+  var role = (currentUser && currentUser.role) ? currentUser.role.toString().toUpperCase().trim() : '';
+  if (role !== 'ADMINISTRATOR') {
+    Swal.fire('Akses Ditolak', 'Hanya Administrator yang dapat menghapus data pengajuan KTP.', 'error');
+    return;
+  }
+
   Swal.fire({
     title: 'Hapus Data?',
     text: 'Data dengan ID ' + idData + ' akan dihapus permanen!',
@@ -2187,23 +2346,26 @@ function confirmDeleteData(idData) {
     confirmButtonText: 'Ya, Hapus'
   }).then(function(res) {
     if (res.isConfirmed) {
-      Swal.showLoading();
+      var reqToken = currentToken;
+      showLoadingSwal_('Menghapus Data...');
       google.script.run
         .withSuccessHandler(function(response) {
+          if (reqToken !== currentToken) return;
           Swal.close();
           if (response && response.success) {
             Swal.fire('Terhapus', response.message, 'success');
             loadAllPengajuanData();
           } else {
-            if (handleAuthFailureIfExpired_(response)) return;
+            if (handleAuthFailureIfExpired_(response, reqToken)) return;
             Swal.fire('Gagal', (response && response.message) || 'Gagal hapus', 'error');
           }
         })
         .withFailureHandler(function(err) {
+          if (reqToken !== currentToken) return;
           Swal.close();
           Swal.fire('Error Server', err.toString(), 'error');
         })
-        .deletePengajuan(currentToken, idData);
+        .deletePengajuan(reqToken, idData);
     }
   });
 }
@@ -2356,29 +2518,32 @@ function submitEditUser() {
     return;
   }
 
-  Swal.showLoading();
+  var reqToken = currentToken;
+  showLoadingSwal_('Menyimpan Perubahan...');
   google.script.run
     .withSuccessHandler(function(res) {
+      if (reqToken !== currentToken) return;
       Swal.close();
       if (res && res.success) {
         safeHideModal('modalEditUser');
         Swal.fire('Berhasil', res.message, 'success');
         loadUserList();
       } else {
-        if (handleAuthFailureIfExpired_(res)) return;
+        if (handleAuthFailureIfExpired_(res, reqToken)) return;
         Swal.fire('Gagal', (res && res.message) || 'Gagal mengubah data user.', 'error');
       }
     })
     .withFailureHandler(function(err) {
+      if (reqToken !== currentToken) return;
       Swal.close();
       Swal.fire('Error Server', err.toString(), 'error');
     })
-    .updateUserProfile(currentToken, idUser, nama, jenisUser);
+    .updateUserProfile(reqToken, idUser, nama, jenisUser);
 }
 
 function promptResetPassword(idUser, username) {
   Swal.fire({
-    title: 'Reset Password (' + username + ')',
+    title: 'Reset Password (' + escapeHtml(username) + ')',
     input: 'password',
     inputLabel: 'Masukkan Password Baru (Min. 8 Karakter)',
     inputPlaceholder: '••••••••',
@@ -2390,22 +2555,25 @@ function promptResetPassword(idUser, username) {
     }
   }).then(function(res) {
     if (res.isConfirmed && res.value) {
-      Swal.showLoading();
+      var reqToken = currentToken;
+      showLoadingSwal_('Mereset Password...');
       google.script.run
         .withSuccessHandler(function(response) {
+          if (reqToken !== currentToken) return;
           Swal.close();
           if (response && response.success) {
             Swal.fire('Berhasil', response.message, 'success');
           } else {
-            if (handleAuthFailureIfExpired_(response)) return;
+            if (handleAuthFailureIfExpired_(response, reqToken)) return;
             Swal.fire('Gagal', (response && response.message) || 'Gagal mereset password.', 'error');
           }
         })
         .withFailureHandler(function(err) {
+          if (reqToken !== currentToken) return;
           Swal.close();
           Swal.fire('Error Server', err.toString(), 'error');
         })
-        .resetPasswordUser(currentToken, idUser, res.value);
+        .resetPasswordUser(reqToken, idUser, res.value);
     }
   });
 }
@@ -2421,23 +2589,26 @@ function confirmDeleteUser(idUser) {
     cancelButtonText: 'Batal'
   }).then(function(res) {
     if (res.isConfirmed) {
-      Swal.showLoading();
+      var reqToken = currentToken;
+      showLoadingSwal_('Menghapus User...');
       google.script.run
         .withSuccessHandler(function(response) {
+          if (reqToken !== currentToken) return;
           Swal.close();
           if (response && response.success) {
             Swal.fire('Berhasil', response.message, 'success');
             loadUserList();
           } else {
-            if (handleAuthFailureIfExpired_(response)) return;
+            if (handleAuthFailureIfExpired_(response, reqToken)) return;
             Swal.fire('Gagal', (response && response.message) || 'Gagal menghapus user.', 'error');
           }
         })
         .withFailureHandler(function(err) {
+          if (reqToken !== currentToken) return;
           Swal.close();
           Swal.fire('Error Server', err.toString(), 'error');
         })
-        .deleteUser(currentToken, idUser);
+        .deleteUser(reqToken, idUser);
     }
   });
 }
@@ -2488,7 +2659,7 @@ function handleSimpanKK(e) {
     return false;
   }
 
-  if (!form.noKk || form.noKk.length !== 16 || isNaN(form.noKk)) {
+  if (!/^\d{16}$/.test(form.noKk)) {
     Swal.fire('Validasi Gagal', 'Nomor Kartu Keluarga harus terdiri dari 16 digit angka.', 'warning');
     return false;
   }
@@ -2498,43 +2669,40 @@ function handleSimpanKK(e) {
     return false;
   }
 
-  if (!form.noHp || !/^\d{8,15}$/.test(form.noHp)) {
-    Swal.fire('Validasi Gagal', 'No. WhatsApp / HP wajib diisi (8–15 digit angka).', 'warning');
+  if (!formatNomorWaIndonesia_(form.noHp)) {
+    Swal.fire('Validasi Gagal', 'No. WhatsApp / HP wajib diisi dengan format valid (8–15 digit angka).', 'warning');
     return false;
   }
 
-  Swal.fire({
-    title: 'Menyimpan Data...',
-    allowOutsideClick: false,
-    didOpen: function() { Swal.showLoading(); }
-  });
+  var reqToken = currentToken;
+  showLoadingSwal_('Menyimpan Data...');
 
   google.script.run
     .withSuccessHandler(function(res) {
+      if (reqToken !== currentToken) return;
       Swal.close();
       if (res && res.success) {
         Swal.fire('Berhasil', res.message, 'success');
-        var f = document.getElementById('formPengajuanKK');
-        if (f) f.reset();
-        var tgl = document.getElementById('kkTglPengajuan');
-        if (tgl) tgl.value = getTodayWIBString();
+        resetFormKK();
         loadDataPengajuanKK();
       } else {
-        if (handleAuthFailureIfExpired_(res)) return;
+        if (handleAuthFailureIfExpired_(res, reqToken)) return;
         Swal.fire('Gagal Menyimpan', (res && res.message) || 'Terjadi kesalahan sistem.', 'error');
       }
     })
     .withFailureHandler(function(err) {
+      if (reqToken !== currentToken) return;
       Swal.close();
       Swal.fire('Error Server', err.toString(), 'error');
     })
-    .simpanPengajuanKK(currentToken, form);
+    .simpanPengajuanKK(reqToken, form);
 
   return false;
 }
 
 function loadDataPengajuanKK() {
   if (!currentToken) return;
+  var reqToken = currentToken;
   var infoEl = document.getElementById('kkPaginationInfo');
   if (infoEl) infoEl.innerText = 'Memuat data...';
 
@@ -2546,8 +2714,9 @@ function loadDataPengajuanKK() {
 
   google.script.run
     .withSuccessHandler(function(res) {
+      if (reqToken !== currentToken) return;
       if (!res || !res.success) {
-        if (handleAuthFailureIfExpired_(res)) return;
+        if (handleAuthFailureIfExpired_(res, reqToken)) return;
         if (infoEl) infoEl.innerText = 'Gagal memuat data';
         return;
       }
@@ -2557,27 +2726,38 @@ function loadDataPengajuanKK() {
       applyKKFilters();
     })
     .withFailureHandler(function(err) {
+      if (reqToken !== currentToken) return;
       if (infoEl) infoEl.innerText = 'Error server: ' + err.toString();
     })
-    .getDataPengajuanKK(currentToken);
+    .getDataPengajuanKK(reqToken);
 }
 
 function applyKKFilters() {
   var kw = ((document.getElementById('kkSearchInput') || {}).value || '').toLowerCase().trim();
-  var st = (document.getElementById('kkFilterStatus') || {}).value || '';
+  var st = normalizeStatusKey_((document.getElementById('kkFilterStatus') || {}).value);
   var kel = (document.getElementById('kkFilterKelurahan') || {}).value || '';
   var sDate = (document.getElementById('kkFilterStart') || {}).value || '';
   var eDate = (document.getElementById('kkFilterEnd') || {}).value || '';
 
-  filteredKKList = allKKList.filter(function(row) {
-    if (kw && (row.noKk || '').toLowerCase().indexOf(kw) === -1 && (row.namaKepala || '').toLowerCase().indexOf(kw) === -1 && (row.noHp || '').toLowerCase().indexOf(kw) === -1) {
+  if (sDate && eDate && sDate > eDate) {
+    Swal.fire('Validasi', 'Tanggal awal tidak boleh lebih besar dari tanggal akhir.', 'warning');
+    return;
+  }
+
+  filteredKKList = (allKKList || []).filter(function(row) {
+    if (!row) return false;
+    var noKkStr = (row.noKk || '').toString().toLowerCase();
+    var namaStr = (row.namaKepala || '').toString().toLowerCase();
+    var noHpStr = (row.noHp || '').toString().toLowerCase();
+    if (kw && noKkStr.indexOf(kw) === -1 && namaStr.indexOf(kw) === -1 && noHpStr.indexOf(kw) === -1) {
       return false;
     }
-    if (st && row.status !== st) return false;
-    if (kel && row.kelurahan !== kel) return false;
+    if (st && normalizeStatusKey_(row.status) !== st) return false;
+    if (kel && (row.kelurahan || '').toString().toUpperCase().trim() !== kel.toUpperCase().trim()) return false;
 
     if (sDate || eDate) {
-      var rowTime = parseDateStrToTime(row.tglPengajuan || row.createdAt);
+      var rowTime = parseDateStrToTime(row.tglPengajuan) || parseDateStrToTime(row.createdAt);
+      if (!rowTime) return false;
       if (sDate) {
         var sp = sDate.split('-');
         var startTime = new Date(sp[0], parseInt(sp[1], 10) - 1, sp[2], 0, 0, 0).getTime();
@@ -2625,17 +2805,19 @@ function renderKKTable() {
     var role = (currentUser && currentUser.role) ? currentUser.role.toString().toUpperCase().trim() : '';
     var isSuper = (role === 'ADMINISTRATOR');
 
-    pageItems.forEach(function(r) {
-      var stUpper = (r.status || '').toUpperCase().trim();
+    tbody.innerHTML = pageItems.map(function(r) {
+      var stUpper = normalizeStatusKey_(r.status);
       var isSelesai = (stUpper === 'SELESAI');
-      var isSudahDiambil = (stUpper === 'SUDAH DIAMBIL' || stUpper === 'SUDAH DI AMBIL');
+      var isSudahDiambil = (stUpper === 'SUDAH DIAMBIL');
       var isLocked = (!isSuper && isSudahDiambil);
       var canEditKk = isSuper || (canUserEdit('kk') && !isSudahDiambil);
       var hasWaNo = !!formatNomorWaIndonesia_(r.noHp);
+      var safeId = encodeJsParam(r.idData);
+      var safeSt = encodeJsParam(stUpper || r.status);
 
       var waBtnHtml = isSelesai
         ? `
-            <button type="button" class="btn btn-outline-success" title="${hasWaNo ? 'Kirim Pesan WA (KK Selesai)' : 'No. WA belum diisi — klik untuk input manual'}" onclick="kirimWaKKSelesai('${escapeHtml(r.idData)}')">
+            <button type="button" class="btn btn-outline-success" title="${hasWaNo ? 'Kirim Pesan WA (KK Selesai)' : 'No. WA belum diisi — klik untuk input manual'}" onclick="kirimWaKKSelesai(decodeURIComponent('${safeId}'))">
               <i class="bi bi-whatsapp"></i>
             </button>
         `
@@ -2643,7 +2825,7 @@ function renderKKTable() {
 
       var editBtnHtml = canEditKk
         ? `
-            <button type="button" class="btn btn-outline-primary" title="${isSuper ? 'Koreksi Admin' : 'Edit Data KK'}" onclick="openEditAllKKModal('${escapeHtml(r.idData)}')">
+            <button type="button" class="btn btn-outline-primary" title="${isSuper ? 'Koreksi Admin' : 'Edit Data KK'}" onclick="openEditAllKKModal(decodeURIComponent('${safeId}'))">
               <i class="bi bi-gear"></i>
             </button>
         `
@@ -2651,13 +2833,13 @@ function renderKKTable() {
 
       var deleteBtnHtml = isSuper
         ? `
-            <button type="button" class="btn btn-outline-danger" title="Hapus Data KK" onclick="confirmDeleteKK('${escapeHtml(r.idData)}')">
+            <button type="button" class="btn btn-outline-danger" title="Hapus Data KK" onclick="confirmDeleteKK(decodeURIComponent('${safeId}'))">
               <i class="bi bi-trash"></i>
             </button>
         `
         : '';
 
-      tbody.innerHTML += `
+      return `
         <tr>
           <td class="font-monospace fw-semibold text-nowrap">${escapeHtml(r.idData)}</td>
           <td class="text-nowrap">${escapeHtml(r.tglPengajuan || '-')}</td>
@@ -2671,10 +2853,10 @@ function renderKKTable() {
           <td class="text-nowrap">${escapeHtml(r.operator || '-')}</td>
           <td class="text-center text-nowrap">
             <div class="btn-group btn-group-sm" role="group">
-              <button type="button" class="btn btn-outline-info" title="Lihat Detail" onclick="openDetailKKModal('${escapeHtml(r.idData)}')">
+              <button type="button" class="btn btn-outline-info" title="Lihat Detail" onclick="openDetailKKModal(decodeURIComponent('${safeId}'))">
                 <i class="bi bi-eye"></i>
               </button>
-              <button type="button" class="btn btn-outline-warning" title="${isLocked ? 'Terkunci: Data sudah DIAMBIL' : 'Ubah Status'}" onclick="ubahStatusKKModal('${escapeHtml(r.idData)}', '${escapeHtml(r.status)}')" ${isLocked ? 'disabled style="opacity: 0.45; cursor: not-allowed;"' : ''}>
+              <button type="button" class="btn btn-outline-warning" title="${isLocked ? 'Terkunci: Data sudah DIAMBIL' : 'Ubah Status'}" onclick="ubahStatusKKModal(decodeURIComponent('${safeId}'), decodeURIComponent('${safeSt}'))" ${isLocked ? 'disabled style="opacity: 0.45; cursor: not-allowed;"' : ''}>
                 <i class="bi ${isLocked ? 'bi-lock-fill' : 'bi-pencil-square'}"></i>
               </button>
               ${waBtnHtml}
@@ -2684,7 +2866,7 @@ function renderKKTable() {
           </td>
         </tr>
       `;
-    });
+    }).join('');
   }
 
   var infoEl = document.getElementById('kkPaginationInfo');
@@ -2723,14 +2905,15 @@ function changeKKPage(p) {
 function changeKKPageSize(size) { kkPageSize = parseInt(size, 10) || 10; currentKKPage = 1; renderKKTable(); }
 
 function formatNomorWaIndonesia_(rawNoHp) {
-  var digits = String(rawNoHp || '').replace(/\D/g, '').trim();
-  if (!digits) return '';
+  var rawDigits = String(rawNoHp || '').replace(/\D/g, '').trim();
+  if (!rawDigits || rawDigits.length < 8 || rawDigits.length > 15) return '';
+  var digits = rawDigits;
   if (digits.indexOf('0') === 0) {
     digits = '62' + digits.substring(1);
   } else if (digits.indexOf('8') === 0) {
     digits = '62' + digits;
   }
-  if (digits.length < 10 || digits.length > 16) return '';
+  if (digits.length < 9 || digits.length > 17) return '';
   return digits;
 }
 
@@ -2772,13 +2955,16 @@ function buildPesanWaKKSelesai_(item) {
 }
 
 function kirimWaKKSelesai(idData, fallbackItem) {
-  var item = (allKKList || []).find(function(x) { return x.idData === idData; }) || fallbackItem;
+  var cachedItem = (allKKList || []).find(function(x) { return x.idData === idData; });
+  var item = fallbackItem
+    ? Object.assign({}, cachedItem || {}, fallbackItem)
+    : cachedItem;
   if (!item) {
     Swal.fire('Error', 'Data pengajuan KK tidak ditemukan.', 'error');
     return;
   }
 
-  var stUpper = (item.status || '').toString().toUpperCase().trim();
+  var stUpper = normalizeStatusKey_(item.status);
   if (stUpper !== 'SELESAI') {
     Swal.fire('Informasi', 'Tombol kirim WA hanya tersedia untuk pengajuan KK yang berstatus SELESAI.', 'info');
     return;
@@ -2819,6 +3005,7 @@ function kirimWaKKSelesai(idData, fallbackItem) {
 }
 
 function ubahStatusKKModal(idData, currentStatus) {
+  var normCurrent = normalizeStatusKey_(currentStatus) || 'PROSES';
   Swal.fire({
     title: 'Ubah Status Pengajuan KK',
     input: 'select',
@@ -2827,7 +3014,7 @@ function ubahStatusKKModal(idData, currentStatus) {
       'SELESAI': 'SELESAI',
       'SUDAH DIAMBIL': 'SUDAH DIAMBIL'
     },
-    inputValue: currentStatus,
+    inputValue: normCurrent,
     showCancelButton: true,
     confirmButtonText: 'Simpan',
     cancelButtonText: 'Batal'
@@ -2835,11 +3022,14 @@ function ubahStatusKKModal(idData, currentStatus) {
     if (result.isConfirmed && result.value) {
       var targetStatus = result.value;
       var existingItem = (allKKList || []).find(function(x) { return x.idData === idData; });
-      Swal.showLoading();
+      var reqToken = currentToken;
+      showLoadingSwal_('Menyimpan Status KK...');
       google.script.run
         .withSuccessHandler(function(res) {
+          if (reqToken !== currentToken) return;
           Swal.close();
           if (res && res.success) {
+            if (existingItem) existingItem.status = targetStatus;
             loadDataPengajuanKK();
             if (targetStatus === 'SELESAI') {
               var waItem = Object.assign({}, existingItem || { idData: idData }, { status: 'SELESAI' });
@@ -2860,15 +3050,16 @@ function ubahStatusKKModal(idData, currentStatus) {
               Swal.fire('Berhasil', res.message, 'success');
             }
           } else {
-            if (handleAuthFailureIfExpired_(res)) return;
+            if (handleAuthFailureIfExpired_(res, reqToken)) return;
             Swal.fire('Gagal', (res && res.message) || 'Gagal mengubah status', 'error');
           }
         })
         .withFailureHandler(function(err) {
+          if (reqToken !== currentToken) return;
           Swal.close();
           Swal.fire('Error Server', err.toString(), 'error');
         })
-        .updateStatusKK(currentToken, idData, targetStatus);
+        .updateStatusKK(reqToken, idData, targetStatus);
     }
   });
 }
@@ -2883,12 +3074,13 @@ function openDetailKKModal(idData) {
   var modalBody = document.getElementById('detailKKContent');
   if (!modalBody) return;
 
-  var isSelesai = (item.status || '').toString().toUpperCase().trim() === 'SELESAI';
+  var isSelesai = normalizeStatusKey_(item.status) === 'SELESAI';
+  var safeId = encodeJsParam(item.idData);
   var waActionHtml = isSelesai
     ? `
       <div class="col-12 mt-3 pt-3 border-top d-flex justify-content-between align-items-center flex-wrap gap-2">
         <div class="small text-muted"><i class="bi bi-check-circle-fill text-success me-1"></i>Berkas berstatus <strong>SELESAI</strong> dan siap diberitahukan ke pemohon.</div>
-        <button type="button" class="btn btn-success btn-sm fw-semibold" onclick="kirimWaKKSelesai('${escapeHtml(item.idData)}')">
+        <button type="button" class="btn btn-success btn-sm fw-semibold" onclick="kirimWaKKSelesai(decodeURIComponent('${safeId}'))">
           <i class="bi bi-whatsapp me-1"></i> Kirim Info WA (KK Siap Diambil)
         </button>
       </div>
@@ -2939,32 +3131,41 @@ function openEditAllKKModal(idData) {
   if (!item) return;
 
   var role = (currentUser && currentUser.role) ? currentUser.role.toString().toUpperCase().trim() : '';
-  var st = (item.status || '').toUpperCase().trim();
-  if (role !== 'ADMINISTRATOR' && (st === 'SUDAH DIAMBIL' || st === 'SUDAH DI AMBIL')) {
+  var st = normalizeStatusKey_(item.status) || 'PROSES';
+  if (role !== 'ADMINISTRATOR' && st === 'SUDAH DIAMBIL') {
     Swal.fire('Terkunci', 'Data KK berstatus SUDAH DIAMBIL terkunci untuk Operator.', 'warning');
     return;
   }
 
-  document.getElementById('editKKIdData').value = item.idData;
-  document.getElementById('editKKNoKk').value = item.noKk;
-  document.getElementById('editKKNamaKepala').value = item.namaKepala;
+  document.getElementById('editKKIdData').value = item.idData || '';
+  document.getElementById('editKKNoKk').value = cleanSheetStr_(item.noKk);
+  document.getElementById('editKKNamaKepala').value = item.namaKepala || '';
   var editNoHpEl = document.getElementById('editKKNoHp');
-  if (editNoHpEl) editNoHpEl.value = (item.noHp || '').replace(/'/g, '');
-  document.getElementById('editKKKelurahan').value = item.kelurahan;
-  document.getElementById('editKKRt').value = item.rt;
-  document.getElementById('editKKRw').value = item.rw;
-  document.getElementById('editKKAlamat').value = item.alamat;
-  document.getElementById('editKKJnsPengajuan').value = item.jnsPengajuan;
-  document.getElementById('editKKStatus').value = item.status;
+  if (editNoHpEl) editNoHpEl.value = cleanSheetStr_(item.noHp);
+  document.getElementById('editKKKelurahan').value = item.kelurahan || '';
+  document.getElementById('editKKRt').value = cleanSheetStr_(item.rt);
+  document.getElementById('editKKRw').value = cleanSheetStr_(item.rw);
+  document.getElementById('editKKAlamat').value = item.alamat || '';
+  document.getElementById('editKKJnsPengajuan').value = item.jnsPengajuan || '';
+  var kkStEl = document.getElementById('editKKStatus');
+  if (kkStEl) {
+    kkStEl.value = st;
+    if (!kkStEl.value) kkStEl.value = 'PROSES';
+  }
 
   var tglEl = document.getElementById('editKkTglPengajuan');
-  if (tglEl) tglEl.value = formatToInputDate(item.tglPengajuan);
+  if (tglEl) tglEl.value = formatToInputDate(item.tglPengajuan) || formatToInputDate(item.createdAt);
 
   var m = document.getElementById('modalEditAllKK');
   if (m) bootstrap.Modal.getOrCreateInstance(m).show();
 }
 
 function submitEditAllKK() {
+  if (!canUserEdit('kk')) {
+    Swal.fire('Akses Ditolak', 'Akses edit data KK sedang dinonaktifkan oleh Administrator.', 'error');
+    return;
+  }
+
   var form = {
     idData: document.getElementById('editKKIdData').value,
     tglPengajuan: (document.getElementById('editKkTglPengajuan') || {}).value || '',
@@ -2976,7 +3177,7 @@ function submitEditAllKK() {
     rw: ((document.getElementById('editKKRw') || {}).value || '').trim(),
     alamat: ((document.getElementById('editKKAlamat') || {}).value || '').trim(),
     jnsPengajuan: (document.getElementById('editKKJnsPengajuan') || {}).value,
-    status: (document.getElementById('editKKStatus') || {}).value
+    status: normalizeStatusKey_((document.getElementById('editKKStatus') || {}).value) || 'PROSES'
   };
 
   if (!form.tglPengajuan) {
@@ -2998,24 +3199,27 @@ function submitEditAllKK() {
     cancelButtonText: 'Batal'
   }).then(function(result) {
     if (result.isConfirmed) {
-      Swal.showLoading();
+      var reqToken = currentToken;
+      showLoadingSwal_('Menyimpan Perubahan KK...');
       google.script.run
         .withSuccessHandler(function(res) {
+          if (reqToken !== currentToken) return;
           Swal.close();
           if (res && res.success) {
             safeHideModal('modalEditAllKK');
             Swal.fire('Berhasil', res.message, 'success');
             loadDataPengajuanKK();
           } else {
-            if (handleAuthFailureIfExpired_(res)) return;
+            if (handleAuthFailureIfExpired_(res, reqToken)) return;
             Swal.fire('Gagal', (res && res.message) || 'Gagal mengubah data KK.', 'error');
           }
         })
         .withFailureHandler(function(err) {
+          if (reqToken !== currentToken) return;
           Swal.close();
           Swal.fire('Error Server', err.toString(), 'error');
         })
-        .updateSeluruhDataKK(currentToken, form);
+        .updateSeluruhDataKK(reqToken, form);
     }
   });
 }
@@ -3037,23 +3241,26 @@ function confirmDeleteKK(idData) {
     cancelButtonText: 'Batal'
   }).then(function(res) {
     if (res.isConfirmed) {
-      Swal.showLoading();
+      var reqToken = currentToken;
+      showLoadingSwal_('Menghapus Data KK...');
       google.script.run
         .withSuccessHandler(function(response) {
+          if (reqToken !== currentToken) return;
           Swal.close();
           if (response && response.success) {
             Swal.fire('Terhapus', response.message, 'success');
             loadDataPengajuanKK();
           } else {
-            if (handleAuthFailureIfExpired_(response)) return;
+            if (handleAuthFailureIfExpired_(response, reqToken)) return;
             Swal.fire('Gagal Menghapus', (response && response.message) || 'Terjadi kesalahan sistem.', 'error');
           }
         })
         .withFailureHandler(function(err) {
+          if (reqToken !== currentToken) return;
           Swal.close();
           Swal.fire('Error Server', err.toString(), 'error');
         })
-        .deletePengajuanKK(currentToken, idData);
+        .deletePengajuanKK(reqToken, idData);
     }
   });
 }
@@ -3131,20 +3338,19 @@ function handleSimpanKematian() {
     ket: (document.getElementById('kmKet').value || '').trim().toUpperCase()
   };
 
-  Swal.fire({
-    title: 'Menyimpan Data...',
-    allowOutsideClick: false,
-    didOpen: function() { Swal.showLoading(); }
-  });
+  var reqToken = currentToken;
+  showLoadingSwal_('Menyimpan Data...');
 
   google.script.run
     .withSuccessHandler(function(res) {
+      if (reqToken !== currentToken) return;
       Swal.close();
       if (res && res.success) {
         var idMatch = (res.message || '').match(/KM-\d{8}-\d{4}/);
         var savedId = idMatch ? idMatch[0] : '';
         var savedItem = {
           idData: savedId || '-',
+          status: payload.status || 'MENUNGGU',
           tglPengajuan: formatDisplayDate(payload.tglPengajuan || getTodayWIBString()),
           namaKepala: payload.namaKepala || '',
           noKk: payload.noKk || '',
@@ -3165,33 +3371,39 @@ function handleSimpanKematian() {
         resetFormKematian();
         loadDataKematian();
 
-        Swal.fire({
-          icon: 'success',
-          title: 'Berhasil Disimpan',
-          text: res.message,
-          showCancelButton: true,
-          confirmButtonText: '<i class="bi bi-printer me-1"></i> Cetak Resi',
-          cancelButtonText: 'Tutup',
-          confirmButtonColor: '#0d6efd'
-        }).then(function(act) {
-          if (act.isConfirmed) {
-            printResiKematian(savedId, savedItem);
-          }
-        });
+        if (canPrintResiItem_(savedItem)) {
+          Swal.fire({
+            icon: 'success',
+            title: 'Berhasil Disimpan',
+            text: res.message,
+            showCancelButton: true,
+            confirmButtonText: '<i class="bi bi-printer me-1"></i> Cetak Resi',
+            cancelButtonText: 'Tutup',
+            confirmButtonColor: '#0d6efd'
+          }).then(function(act) {
+            if (act.isConfirmed) {
+              printResiKematian(savedId, savedItem);
+            }
+          });
+        } else {
+          Swal.fire('Berhasil Disimpan', res.message, 'success');
+        }
       } else {
-        if (handleAuthFailureIfExpired_(res)) return;
+        if (handleAuthFailureIfExpired_(res, reqToken)) return;
         Swal.fire('Gagal', (res && res.message) || 'Gagal menyimpan.', 'error');
       }
     })
     .withFailureHandler(function(err) {
+      if (reqToken !== currentToken) return;
       Swal.close();
       Swal.fire('Error Server', err.toString(), 'error');
     })
-    .simpanPengajuanKematian(currentToken, payload);
+    .simpanPengajuanKematian(reqToken, payload);
 }
 
 function loadDataKematian() {
   if (!currentToken) return;
+  var reqToken = currentToken;
   var infoEl = document.getElementById('kmPaginationInfo');
   if (infoEl) infoEl.innerText = 'Memuat data...';
 
@@ -3203,8 +3415,9 @@ function loadDataKematian() {
 
   google.script.run
     .withSuccessHandler(function(res) {
+      if (reqToken !== currentToken) return;
       if (!res || !res.success) {
-        if (handleAuthFailureIfExpired_(res)) return;
+        if (handleAuthFailureIfExpired_(res, reqToken)) return;
         if (infoEl) infoEl.innerText = 'Gagal memuat data';
         return;
       }
@@ -3222,14 +3435,15 @@ function loadDataKematian() {
       applyKematianFilters();
     })
     .withFailureHandler(function(err) {
+      if (reqToken !== currentToken) return;
       if (infoEl) infoEl.innerText = 'Error server: ' + err.toString();
     })
-    .getDataPengajuanKematian(currentToken);
+    .getDataPengajuanKematian(reqToken);
 }
 
 function applyKematianFilters() {
   var kw = ((document.getElementById('kmSearchInput') || {}).value || '').toLowerCase().trim();
-  var st = (document.getElementById('kmFilterStatus') || {}).value || '';
+  var st = normalizeStatusKey_((document.getElementById('kmFilterStatus') || {}).value);
   var kel = (document.getElementById('kmFilterKelurahan') || {}).value || '';
   var sDate = (document.getElementById('kmFilterStart') || {}).value || '';
   var eDate = (document.getElementById('kmFilterEnd') || {}).value || '';
@@ -3239,15 +3453,19 @@ function applyKematianFilters() {
     return;
   }
 
-  filteredKematianList = allKematianList.filter(function(r) {
-    if (kw && r.nikMeninggal.toLowerCase().indexOf(kw) === -1 && r.namaMeninggal.toLowerCase().indexOf(kw) === -1) {
+  filteredKematianList = (allKematianList || []).filter(function(r) {
+    if (!r) return false;
+    var nikStr = (r.nikMeninggal || '').toString().toLowerCase();
+    var namaStr = (r.namaMeninggal || '').toString().toLowerCase();
+    if (kw && nikStr.indexOf(kw) === -1 && namaStr.indexOf(kw) === -1) {
       return false;
     }
-    if (st && r.status !== st) return false;
-    if (kel && r.kelurahan !== kel) return false;
+    if (st && normalizeStatusKey_(r.status) !== st) return false;
+    if (kel && (r.kelurahan || '').toString().toUpperCase().trim() !== kel.toUpperCase().trim()) return false;
 
     if (sDate || eDate) {
-      var rowTime = parseDateStrToTime(r.tglPengajuan || r.createdAt);
+      var rowTime = parseDateStrToTime(r.tglPengajuan) || parseDateStrToTime(r.createdAt);
+      if (!rowTime) return false;
       if (sDate) {
         var sp = sDate.split('-');
         var startTime = new Date(sp[0], parseInt(sp[1], 10) - 1, sp[2], 0, 0, 0).getTime();
@@ -3301,14 +3519,15 @@ function renderKematianTable() {
   var isSuper = (role === 'ADMINISTRATOR');
 
   tbody.innerHTML = pageItems.map(function(item) {
-    var st = (item.status || '').toUpperCase().trim();
-    var isSudahDiambil = (st === 'SUDAH DIAMBIL' || st === 'SUDAH DI AMBIL');
+    var st = normalizeStatusKey_(item.status);
+    var isSudahDiambil = (st === 'SUDAH DIAMBIL');
     var lockEdit1 = !isSuper && (st === 'SELESAI' || isSudahDiambil);
     var lockEdit2 = !isSuper && (st !== 'SELESAI');
     var canEditKm = isSuper || (canUserEdit('kematian') && !isSudahDiambil);
     var titleEdit2 = !isSuper
       ? (isSudahDiambil ? 'Terkunci: Berkas sudah DIAMBIL' : (st !== 'SELESAI' ? 'Terkunci: Status harus SELESAI terlebih dahulu' : 'Update Penyelesaian'))
       : 'Update Penyelesaian';
+    var safeId = encodeJsParam(item.idData);
 
     return `
       <tr>
@@ -3327,28 +3546,28 @@ function renderKematianTable() {
         </td>
         <td class="text-center text-nowrap">
           <div class="btn-group btn-group-sm" role="group">
-            <button class="btn btn-outline-info" title="Lihat Detail" onclick="openDetailKematianModal('${escapeHtml(item.idData)}')">
+            <button class="btn btn-outline-info" title="Lihat Detail" onclick="openDetailKematianModal(decodeURIComponent('${safeId}'))">
               <i class="bi bi-eye"></i>
             </button>
             <button class="btn btn-outline-warning" title="${lockEdit1 ? 'Terkunci: Status sudah SELESAI/DIAMBIL' : 'Ubah Status Awal'}"
-              onclick="openEdit1KematianModal('${escapeHtml(item.idData)}')" ${lockEdit1 ? 'disabled style="opacity: 0.45; cursor: not-allowed;"' : ''}>
+              onclick="openEdit1KematianModal(decodeURIComponent('${safeId}'))" ${lockEdit1 ? 'disabled style="opacity: 0.45; cursor: not-allowed;"' : ''}>
               <i class="bi bi-pencil-square"></i>
             </button>
             <button class="btn btn-outline-success" title="${titleEdit2}"
-              onclick="openEdit2KematianModal('${escapeHtml(item.idData)}')" ${lockEdit2 ? 'disabled style="opacity: 0.45; cursor: not-allowed;"' : ''}>
+              onclick="openEdit2KematianModal(decodeURIComponent('${safeId}'))" ${lockEdit2 ? 'disabled style="opacity: 0.45; cursor: not-allowed;"' : ''}>
               <i class="bi bi-check2-circle"></i>
             </button>
             ${canPrintResiItem_(item)
-              ? `<button class="btn btn-outline-secondary" title="Cetak Resi Akte Kematian" onclick="printResiKematian('${escapeHtml(item.idData)}')"><i class="bi bi-printer"></i></button>`
+              ? `<button class="btn btn-outline-secondary" title="Cetak Resi Akte Kematian" onclick="printResiKematian(decodeURIComponent('${safeId}'))"><i class="bi bi-printer"></i></button>`
               : `<button class="btn btn-outline-secondary" disabled title="Operator hanya bisa cetak status Menunggu / Proses" style="opacity:0.4; cursor:not-allowed;"><i class="bi bi-printer"></i></button>`
             }
             ${canEditKm ? `
-            <button class="btn btn-outline-primary" title="${isSuper ? 'Koreksi Admin' : 'Edit Data Akte Kematian'}" onclick="openEditAllKematianModal('${escapeHtml(item.idData)}')">
+            <button class="btn btn-outline-primary" title="${isSuper ? 'Koreksi Admin' : 'Edit Data Akte Kematian'}" onclick="openEditAllKematianModal(decodeURIComponent('${safeId}'))">
               <i class="bi bi-gear"></i>
             </button>
             ` : ''}
             ${isSuper ? `
-            <button class="btn btn-outline-danger" title="Hapus Data" onclick="confirmDeleteKematian('${escapeHtml(item.idData)}')">
+            <button class="btn btn-outline-danger" title="Hapus Data" onclick="confirmDeleteKematian(decodeURIComponent('${safeId}'))">
               <i class="bi bi-trash"></i>
             </button>
             ` : ''}
@@ -3402,6 +3621,10 @@ function openDetailKematianModal(idData) {
   var body = document.getElementById('detailKematianContent');
   if (!body) return;
 
+  var alamatPelaporFull = (item.alamatPelapor ? escapeHtml(item.alamatPelapor) + ', ' : '') +
+    'RT ' + escapeHtml(item.rt || '-') + ' / RW ' + escapeHtml(item.rw || '-') + ', ' +
+    escapeHtml(item.kelurahanPelapor || '-') + ', ' + escapeHtml(item.kecamatanPelapor || '-');
+
   body.innerHTML = `
     <div class="row g-3 small">
       <div class="col-md-6 border-end">
@@ -3422,7 +3645,7 @@ function openDetailKematianModal(idData) {
         <table class="table table-sm table-borderless">
           <tr><td style="width:40%" class="text-muted">Pelapor</td><td>: <strong>${escapeHtml(item.namaPelapor)}</strong> (${escapeHtml(item.hubungan)})</td></tr>
           <tr><td class="text-muted">NIK / Kontak</td><td>: ${escapeHtml(item.nikPelapor)} / ${escapeHtml(item.noHpPelapor)}</td></tr>
-          <tr><td class="text-muted">Alamat Pelapor</td><td>: RT ${escapeHtml(item.rt)} / RW ${escapeHtml(item.rw)}, ${escapeHtml(item.kelurahanPelapor)}, ${escapeHtml(item.kecamatanPelapor)}</td></tr>
+          <tr><td class="text-muted">Alamat Pelapor</td><td>: ${alamatPelaporFull}</td></tr>
           <tr><td class="text-muted">Saksi 1</td><td>: ${escapeHtml(item.namaSaksi1)} (${escapeHtml(item.nikSaksi1)})</td></tr>
           <tr><td class="text-muted">Saksi 2</td><td>: ${escapeHtml(item.namaSaksi2)} (${escapeHtml(item.nikSaksi2)})</td></tr>
           <tr><td class="text-muted">Cetak KTP / KK</td><td>: ${escapeHtml(item.cetakKtp)} / ${escapeHtml(item.cetakKk)}</td></tr>
@@ -3459,6 +3682,7 @@ function openEdit1KematianModal(idData) {
   var item = allKematianList.find(function(x) { return x.idData === idData; });
   if (!item) return;
 
+  var curSt = normalizeStatusKey_(item.status);
   Swal.fire({
     title: 'Edit 1 - Perubahan Status',
     html: `
@@ -3466,9 +3690,9 @@ function openEdit1KematianModal(idData) {
         <p class="mb-2"><strong>ID:</strong> ${escapeHtml(item.idData)} - ${escapeHtml(item.namaMeninggal)}</p>
         <label class="fw-bold mb-1">Status Baru:</label>
         <select id="swalKmStatus1" class="form-select">
-          <option value="PROSES" ${item.status === 'PROSES' ? 'selected' : ''}>PROSES</option>
-          <option value="DITOLAK" ${item.status === 'DITOLAK' ? 'selected' : ''}>DITOLAK</option>
-          <option value="SELESAI" ${item.status === 'SELESAI' ? 'selected' : ''}>SELESAI</option>
+          <option value="PROSES" ${curSt === 'PROSES' ? 'selected' : ''}>PROSES</option>
+          <option value="DITOLAK" ${curSt === 'DITOLAK' ? 'selected' : ''}>DITOLAK</option>
+          <option value="SELESAI" ${curSt === 'SELESAI' ? 'selected' : ''}>SELESAI</option>
         </select>
       </div>
     `,
@@ -3480,23 +3704,26 @@ function openEdit1KematianModal(idData) {
     }
   }).then(function(res) {
     if (res.isConfirmed && res.value) {
-      Swal.showLoading();
+      var reqToken = currentToken;
+      showLoadingSwal_('Menyimpan Status...');
       google.script.run
         .withSuccessHandler(function(resp) {
+          if (reqToken !== currentToken) return;
           Swal.close();
           if (resp && resp.success) {
             Swal.fire('Berhasil', resp.message, 'success');
             loadDataKematian();
           } else {
-            if (handleAuthFailureIfExpired_(resp)) return;
+            if (handleAuthFailureIfExpired_(resp, reqToken)) return;
             Swal.fire('Gagal', (resp && resp.message) || 'Gagal mengubah status.', 'error');
           }
         })
         .withFailureHandler(function(err) {
+          if (reqToken !== currentToken) return;
           Swal.close();
           Swal.fire('Error Server', err.toString(), 'error');
         })
-        .updateStatusKematian1(currentToken, idData, res.value);
+        .updateStatusKematian1(reqToken, idData, res.value);
     }
   });
 }
@@ -3506,7 +3733,7 @@ function openEdit2KematianModal(idData) {
   if (!item) return;
 
   var defDate = formatToInputDate(item.tglPengambilan);
-  var curSt = (item.status || '').toUpperCase().trim();
+  var curSt = normalizeStatusKey_(item.status);
 
   Swal.fire({
     title: 'Edit 2 - Penyelesaian',
@@ -3516,7 +3743,7 @@ function openEdit2KematianModal(idData) {
         <div class="mb-2">
           <label class="fw-bold mb-1">Status:</label>
           <select id="swalKmStatus2" class="form-select">
-            <option value="SUDAH DIAMBIL" ${(curSt === 'SUDAH DIAMBIL' || curSt === 'SUDAH DI AMBIL') ? 'selected' : ''}>SUDAH DIAMBIL</option>
+            <option value="SUDAH DIAMBIL" ${curSt === 'SUDAH DIAMBIL' ? 'selected' : ''}>SUDAH DIAMBIL</option>
           </select>
         </div>
         <div class="mb-2">
@@ -3533,11 +3760,11 @@ function openEdit2KematianModal(idData) {
     confirmButtonText: 'Simpan',
     cancelButtonText: 'Batal',
     preConfirm: function() {
-      var st = document.getElementById('swalKmStatus2').value;
+      var st = normalizeStatusKey_(document.getElementById('swalKmStatus2').value);
       var tg = document.getElementById('swalKmTglAmbil').value;
       var kt = document.getElementById('swalKmKet').value.trim();
 
-      if ((st === 'SUDAH DIAMBIL' || st === 'SUDAH DI AMBIL') && !tg) {
+      if (st === 'SUDAH DIAMBIL' && !tg) {
         Swal.showValidationMessage('Tanggal pengambilan wajib diisi jika status "SUDAH DIAMBIL"!');
         return false;
       }
@@ -3545,28 +3772,37 @@ function openEdit2KematianModal(idData) {
     }
   }).then(function(res) {
     if (res.isConfirmed && res.value) {
-      Swal.showLoading();
+      var reqToken = currentToken;
+      showLoadingSwal_('Menyimpan Penyelesaian...');
       google.script.run
         .withSuccessHandler(function(resp) {
+          if (reqToken !== currentToken) return;
           Swal.close();
           if (resp && resp.success) {
             Swal.fire('Berhasil', resp.message, 'success');
             loadDataKematian();
           } else {
-            if (handleAuthFailureIfExpired_(resp)) return;
+            if (handleAuthFailureIfExpired_(resp, reqToken)) return;
             Swal.fire('Gagal', (resp && resp.message) || 'Gagal menyimpan penyelesaian.', 'error');
           }
         })
         .withFailureHandler(function(err) {
+          if (reqToken !== currentToken) return;
           Swal.close();
           Swal.fire('Error Server', err.toString(), 'error');
         })
-        .updateStatusKematian2(currentToken, idData, res.value.status, res.value.tglAmbil, res.value.ket);
+        .updateStatusKematian2(reqToken, idData, res.value.status, res.value.tglAmbil, res.value.ket);
     }
   });
 }
 
 function confirmDeleteKematian(idData) {
+  var role = (currentUser && currentUser.role) ? currentUser.role.toString().toUpperCase().trim() : '';
+  if (role !== 'ADMINISTRATOR') {
+    Swal.fire('Akses Ditolak', 'Hanya Administrator yang berhak menghapus data akte kematian.', 'error');
+    return;
+  }
+
   Swal.fire({
     title: 'Konfirmasi Hapus',
     text: 'Yakin ingin menghapus data pengajuan kematian ' + idData + '?',
@@ -3577,23 +3813,26 @@ function confirmDeleteKematian(idData) {
     cancelButtonText: 'Batal'
   }).then(function(res) {
     if (res.isConfirmed) {
-      Swal.showLoading();
+      var reqToken = currentToken;
+      showLoadingSwal_('Menghapus Data Kematian...');
       google.script.run
         .withSuccessHandler(function(resp) {
+          if (reqToken !== currentToken) return;
           Swal.close();
           if (resp && resp.success) {
             Swal.fire('Terhapus', resp.message, 'success');
             loadDataKematian();
           } else {
-            if (handleAuthFailureIfExpired_(resp)) return;
+            if (handleAuthFailureIfExpired_(resp, reqToken)) return;
             Swal.fire('Gagal', (resp && resp.message) || 'Gagal menghapus data.', 'error');
           }
         })
         .withFailureHandler(function(err) {
+          if (reqToken !== currentToken) return;
           Swal.close();
           Swal.fire('Error Server', err.toString(), 'error');
         })
-        .deletePengajuanKematian(currentToken, idData);
+        .deletePengajuanKematian(reqToken, idData);
     }
   });
 }
@@ -3611,21 +3850,22 @@ function openEditAllKematianModal(idData) {
   }
 
   var role = (currentUser && currentUser.role) ? currentUser.role.toString().toUpperCase().trim() : '';
-  var st = (item.status || '').toUpperCase().trim();
-  if (role !== 'ADMINISTRATOR' && (st === 'SUDAH DIAMBIL' || st === 'SUDAH DI AMBIL')) {
+  var isSuper = (role === 'ADMINISTRATOR');
+  var st = normalizeStatusKey_(item.status) || 'MENUNGGU';
+  if (!isSuper && st === 'SUDAH DIAMBIL') {
     Swal.fire('Terkunci', 'Data Akte Kematian berstatus SUDAH DIAMBIL terkunci untuk Operator.', 'warning');
     return;
   }
 
-  document.getElementById('editAllKmIdData').value = item.idData;
-  document.getElementById('editAllKmTglPengajuan').value = formatToInputDate(item.tglPengajuan || item.createdAt);
+  document.getElementById('editAllKmIdData').value = item.idData || '';
+  document.getElementById('editAllKmTglPengajuan').value = formatToInputDate(item.tglPengajuan) || formatToInputDate(item.createdAt);
   document.getElementById('editAllKmNamaKepala').value = item.namaKepala || '';
-  document.getElementById('editAllKmNoKk').value = (item.noKk || '').replace("'", "");
+  document.getElementById('editAllKmNoKk').value = cleanSheetStr_(item.noKk);
   document.getElementById('editAllKmKelurahan').value = item.kelurahan || '';
   document.getElementById('editAllKmKewarganegaraan').value = item.kewarganegaraan || 'WNI';
   document.getElementById('editAllKmAnakKe').value = item.anakKe || 1;
 
-  document.getElementById('editAllKmNikMeninggal').value = (item.nikMeninggal || '').replace("'", "");
+  document.getElementById('editAllKmNikMeninggal').value = cleanSheetStr_(item.nikMeninggal);
   document.getElementById('editAllKmNamaMeninggal').value = item.namaMeninggal || '';
   document.getElementById('editAllKmTglKematian').value = formatToInputDate(item.tglKematian);
   document.getElementById('editAllKmPklKematian').value = item.pklKematian || '';
@@ -3633,26 +3873,36 @@ function openEditAllKematianModal(idData) {
   document.getElementById('editAllKmSebabKematian').value = item.sebabKematian || 'SAKIT BIASA/TUA';
   document.getElementById('editAllKmMenerangkan').value = item.menerangkan || 'DOKTER';
 
-  document.getElementById('editAllKmNikPelapor').value = (item.nikPelapor || '').replace("'", "");
+  document.getElementById('editAllKmNikPelapor').value = cleanSheetStr_(item.nikPelapor);
   document.getElementById('editAllKmNamaPelapor').value = item.namaPelapor || '';
   document.getElementById('editAllKmHubungan').value = item.hubungan || 'AYAH';
-  document.getElementById('editAllKmNoHpPelapor').value = (item.noHpPelapor || '').replace("'", "");
+  document.getElementById('editAllKmNoHpPelapor').value = cleanSheetStr_(item.noHpPelapor);
   document.getElementById('editAllKmEmail').value = item.email || '';
-  document.getElementById('editAllKmRt').value = (item.rt || '').replace("'", "");
-  document.getElementById('editAllKmRw').value = (item.rw || '').replace("'", "");
+  document.getElementById('editAllKmRt').value = cleanSheetStr_(item.rt);
+  document.getElementById('editAllKmRw').value = cleanSheetStr_(item.rw);
   document.getElementById('editAllKmKelurahanPelapor').value = item.kelurahanPelapor || '';
   document.getElementById('editAllKmKecamatanPelapor').value = item.kecamatanPelapor || '';
   document.getElementById('editAllKmAlamatPelapor').value = item.alamatPelapor || '';
 
-  document.getElementById('editAllKmNikSaksi1').value = (item.nikSaksi1 || '').replace("'", "");
+  document.getElementById('editAllKmNikSaksi1').value = cleanSheetStr_(item.nikSaksi1);
   document.getElementById('editAllKmNamaSaksi1').value = item.namaSaksi1 || '';
-  document.getElementById('editAllKmNikSaksi2').value = (item.nikSaksi2 || '').replace("'", "");
+  document.getElementById('editAllKmNikSaksi2').value = cleanSheetStr_(item.nikSaksi2);
   document.getElementById('editAllKmNamaSaksi2').value = item.namaSaksi2 || '';
 
   document.getElementById('editAllKmCetakKtp').value = item.cetakKtp || 'TIDAK';
   document.getElementById('editAllKmCetakKk').value = item.cetakKk || 'TIDAK';
-  document.getElementById('editAllKmStatus').value = item.status || 'MENUNGGU';
-  document.getElementById('editAllKmTglAmbil').value = formatToInputDate(item.tglPengambilan);
+
+  var kmStEl = document.getElementById('editAllKmStatus');
+  var kmTglAmbilEl = document.getElementById('editAllKmTglAmbil');
+  if (kmStEl) {
+    kmStEl.value = st;
+    if (!kmStEl.value) kmStEl.value = 'MENUNGGU';
+    kmStEl.disabled = !isSuper;
+  }
+  if (kmTglAmbilEl) {
+    kmTglAmbilEl.value = formatToInputDate(item.tglPengambilan);
+    kmTglAmbilEl.disabled = !isSuper;
+  }
   document.getElementById('editAllKmKet').value = item.ket || '';
 
   var m = document.getElementById('modalEditAllKematian');
@@ -3660,7 +3910,24 @@ function openEditAllKematianModal(idData) {
 }
 
 function submitEditAllKematian() {
+  if (!canUserEdit('kematian')) {
+    Swal.fire('Akses Ditolak', 'Akses edit data Akte Kematian sedang dinonaktifkan oleh Administrator.', 'error');
+    return;
+  }
+
   var idData = document.getElementById('editAllKmIdData').value;
+  var role = (currentUser && currentUser.role) ? currentUser.role.toString().toUpperCase().trim() : '';
+  var isSuper = (role === 'ADMINISTRATOR');
+  var existingItem = (allKematianList || []).find(function(x) { return x.idData === idData; });
+  var statusVal = isSuper
+    ? normalizeStatusKey_((document.getElementById('editAllKmStatus') || {}).value)
+    : (normalizeStatusKey_(existingItem && existingItem.status) || normalizeStatusKey_((document.getElementById('editAllKmStatus') || {}).value));
+
+  if (!isSuper && statusVal === 'SUDAH DIAMBIL') {
+    Swal.fire('Terkunci', 'Data Akte Kematian berstatus SUDAH DIAMBIL terkunci untuk Operator.', 'warning');
+    return;
+  }
+
   var noKkKm = (document.getElementById('editAllKmNoKk').value || '').trim();
   var nikMeninggal = (document.getElementById('editAllKmNikMeninggal').value || '').trim();
   var nikPelapor = (document.getElementById('editAllKmNikPelapor').value || '').trim();
@@ -3688,10 +3955,19 @@ function submitEditAllKematian() {
     return;
   }
 
+  var tglAmbilVal = isSuper
+    ? (document.getElementById('editAllKmTglAmbil').value || '')
+    : formatToInputDate(existingItem && existingItem.tglPengambilan);
+
+  if (isSuper && statusVal === 'SUDAH DIAMBIL' && !tglAmbilVal) {
+    Swal.fire('Validasi', 'Tanggal pengambilan wajib diisi jika status SUDAH DIAMBIL.', 'warning');
+    return;
+  }
+
   var payload = {
     tglPengajuan: document.getElementById('editAllKmTglPengajuan').value,
     namaKepala: document.getElementById('editAllKmNamaKepala').value.trim().toUpperCase(),
-    noKk: document.getElementById('editAllKmNoKk').value.trim(),
+    noKk: noKkKm,
     kelurahan: document.getElementById('editAllKmKelurahan').value,
     kewarganegaraan: document.getElementById('editAllKmKewarganegaraan').value,
     anakKe: document.getElementById('editAllKmAnakKe').value,
@@ -3702,7 +3978,7 @@ function submitEditAllKematian() {
     tempatKematian: document.getElementById('editAllKmTempat').value.trim().toUpperCase(),
     sebabKematian: document.getElementById('editAllKmSebabKematian').value,
     menerangkan: document.getElementById('editAllKmMenerangkan').value,
-    nikPelapor: document.getElementById('editAllKmNikPelapor').value.trim(),
+    nikPelapor: nikPelapor,
     namaPelapor: document.getElementById('editAllKmNamaPelapor').value.trim().toUpperCase(),
     hubungan: document.getElementById('editAllKmHubungan').value,
     noHpPelapor: document.getElementById('editAllKmNoHpPelapor').value.trim(),
@@ -3712,40 +3988,39 @@ function submitEditAllKematian() {
     kelurahanPelapor: document.getElementById('editAllKmKelurahanPelapor').value.trim().toUpperCase(),
     kecamatanPelapor: document.getElementById('editAllKmKecamatanPelapor').value.trim().toUpperCase(),
     alamatPelapor: document.getElementById('editAllKmAlamatPelapor').value.trim().toUpperCase(),
-    nikSaksi1: document.getElementById('editAllKmNikSaksi1').value.trim(),
+    nikSaksi1: nikSaksi1,
     namaSaksi1: document.getElementById('editAllKmNamaSaksi1').value.trim().toUpperCase(),
-    nikSaksi2: document.getElementById('editAllKmNikSaksi2').value.trim(),
+    nikSaksi2: nikSaksi2,
     namaSaksi2: document.getElementById('editAllKmNamaSaksi2').value.trim().toUpperCase(),
     cetakKtp: document.getElementById('editAllKmCetakKtp').value,
     cetakKk: document.getElementById('editAllKmCetakKk').value,
-    status: document.getElementById('editAllKmStatus').value,
-    tglAmbil: document.getElementById('editAllKmTglAmbil').value,
+    status: statusVal,
+    tglAmbil: tglAmbilVal,
     ket: (document.getElementById('editAllKmKet').value || '').trim().toUpperCase()
   };
 
-  Swal.fire({
-    title: 'Menyimpan Koreksi...',
-    allowOutsideClick: false,
-    didOpen: function() { Swal.showLoading(); }
-  });
+  var reqToken = currentToken;
+  showLoadingSwal_('Menyimpan Koreksi...');
 
   google.script.run
     .withSuccessHandler(function(res) {
+      if (reqToken !== currentToken) return;
       Swal.close();
       if (res && res.success) {
         safeHideModal('modalEditAllKematian');
         Swal.fire('Berhasil', res.message, 'success');
         loadDataKematian();
       } else {
-        if (handleAuthFailureIfExpired_(res)) return;
+        if (handleAuthFailureIfExpired_(res, reqToken)) return;
         Swal.fire('Gagal', (res && res.message) || 'Gagal menyimpan perubahan.', 'error');
       }
     })
     .withFailureHandler(function(err) {
+      if (reqToken !== currentToken) return;
       Swal.close();
       Swal.fire('Error Server', err.toString(), 'error');
     })
-    .updateKoreksiAdminKematian(currentToken, idData, payload);
+    .updateKoreksiAdminKematian(reqToken, idData, payload);
 }
 
 function openExportKematianModal() {
@@ -3762,7 +4037,7 @@ function openExportKematianModal() {
           <input type="date" id="swalKmExpEnd" class="form-control form-control-sm">
         </div>
         <div class="text-muted" style="font-size: 0.8rem;">
-          File akan diunduh dalam format <strong>.xlsx</strong> murni berdasarkan tanggal pengajuan.
+          File akan diunduh dalam format <strong>.xlsx</strong> berdasarkan tanggal pengajuan.
         </div>
       </div>
     `,
@@ -3805,28 +4080,27 @@ function openExportKematianModal() {
         return;
       }
 
-      Swal.fire({
-        title: 'Membuat File Excel...',
-        text: 'Sedang mengekspor ' + rowsToExport.length + ' data...',
-        allowOutsideClick: false,
-        didOpen: function() { Swal.showLoading(); }
-      });
+      var reqToken = currentToken;
+      showLoadingSwal_('Membuat File Excel...', 'Sedang mengekspor ' + rowsToExport.length + ' data...');
 
       google.script.run
         .withSuccessHandler(function(resp) {
+          if (reqToken !== currentToken) return;
           Swal.close();
           if (resp && resp.success && resp.base64) {
             downloadBase64Excel(resp.base64, resp.mimeType, resp.fileName || 'Data_Pengajuan_Kematian.xlsx');
             Swal.fire('Berhasil', 'File Excel Akte Kematian (' + rowsToExport.length + ' data) berhasil diunduh.', 'success');
           } else {
+            if (handleAuthFailureIfExpired_(resp, reqToken)) return;
             Swal.fire('Pemberitahuan', (resp && resp.message) || 'Data tidak ditemukan.', 'info');
           }
         })
         .withFailureHandler(function(err) {
+          if (reqToken !== currentToken) return;
           Swal.close();
           Swal.fire('Error Server', err.toString(), 'error');
         })
-        .generateExcelFromKematianRows(currentToken, rowsToExport, sDate, eDate);
+        .generateExcelFromKematianRows(reqToken, rowsToExport, sDate, eDate);
     }
   });
 }
@@ -3846,38 +4120,77 @@ function renderBadgeJenisKepindahan(jenis) {
   return '<span class="badge bg-secondary">' + escapeHtml(val || '-') + '</span>';
 }
 
+function resetFormPindah() {
+  var f = document.getElementById('formPengajuanPindah');
+  if (f) f.reset();
+  var tglEl = document.getElementById('pndTglPengajuan');
+  if (tglEl) tglEl.value = getTodayWIBString();
+  var containerAnggota = document.getElementById('containerAnggotaPindah');
+  if (containerAnggota) containerAnggota.classList.add('d-none');
+  var fieldsEl = document.getElementById('dynamicAnggotaFields');
+  if (fieldsEl) fieldsEl.innerHTML = '';
+}
+
 function renderDynamicAnggotaInput(containerId, count, existingData) {
   var wrapper = document.getElementById(containerId);
   if (!wrapper) return;
 
+  var isEdit = (containerId === 'editContainerAnggota');
+  var fieldsContainer = isEdit
+    ? document.getElementById('editDynamicAnggotaFields')
+    : document.getElementById('dynamicAnggotaFields');
+  var prefix = isEdit ? 'editAnggota' : 'anggota';
+
   var num = parseInt(count, 10);
   if (isNaN(num) || num < 1) {
     wrapper.classList.add('d-none');
+    if (fieldsContainer) fieldsContainer.innerHTML = '';
     return;
   }
+
+  var MAX_ANGGOTA = 15;
+  if (num > MAX_ANGGOTA) {
+    num = MAX_ANGGOTA;
+    var countInput = document.getElementById(isEdit ? 'editPndJumlahAnggota' : 'pndJumlahAnggota');
+    if (countInput) countInput.value = String(MAX_ANGGOTA);
+  }
+
   wrapper.classList.remove('d-none');
-
-  var fieldsContainer = (containerId === 'editContainerAnggota')
-    ? document.getElementById('editDynamicAnggotaFields')
-    : document.getElementById('dynamicAnggotaFields');
-
   if (!fieldsContainer) return;
-  fieldsContainer.innerHTML = '';
-  var prefix = (containerId === 'editContainerAnggota') ? 'editAnggota' : 'anggota';
 
+  // Pertahankan data yang sudah diketik user jika existingData tidak dikirim
+  var sourceData = existingData;
+  if (!Array.isArray(sourceData)) {
+    sourceData = [];
+    for (var k = 1; k <= MAX_ANGGOTA; k++) {
+      var prevNikEl = document.getElementById(prefix + '_nik_' + k);
+      var prevNamaEl = document.getElementById(prefix + '_nama_' + k);
+      if (prevNikEl || prevNamaEl) {
+        sourceData.push({
+          nik: prevNikEl ? prevNikEl.value : '',
+          nama: prevNamaEl ? prevNamaEl.value : ''
+        });
+      } else {
+        break;
+      }
+    }
+  }
+
+  var htmlParts = [];
   for (var i = 1; i <= num; i++) {
-    var exist = (existingData && existingData[i - 1]) ? existingData[i - 1] : { nik: '', nama: '' };
-    fieldsContainer.innerHTML += `
+    var exist = (sourceData && sourceData[i - 1]) ? sourceData[i - 1] : { nik: '', nama: '' };
+    htmlParts.push(`
       <div class="col-md-6 mb-2">
         <label class="form-label small fw-bold">NIK Anggota ${i} *</label>
-        <input type="text" id="${prefix}_nik_${i}" class="form-control form-control-sm font-monospace" maxlength="16" placeholder="16 Digit NIK" value="${escapeHtml(exist.nik || '')}">
+        <input type="text" id="${prefix}_nik_${i}" class="form-control form-control-sm font-monospace" maxlength="16" inputmode="numeric" placeholder="16 Digit NIK" oninput="this.value=this.value.replace(/[^0-9]/g,'')" value="${escapeHtml(cleanSheetStr_(exist.nik))}">
       </div>
       <div class="col-md-6 mb-2">
         <label class="form-label small fw-bold">Nama Anggota ${i} *</label>
         <input type="text" id="${prefix}_nama_${i}" class="form-control form-control-sm text-uppercase" placeholder="NAMA LENGKAP" value="${escapeHtml(exist.nama || '')}">
       </div>
-    `;
+    `);
   }
+  fieldsContainer.innerHTML = htmlParts.join('');
 }
 
 function handleSimpanPindah(e) {
@@ -3922,13 +4235,13 @@ function handleSimpanPindah(e) {
     return false;
   }
 
-  if (noKk.length !== 16 || isNaN(noKk)) {
+  if (!/^\d{16}$/.test(noKk)) {
     Swal.fire('Validasi Gagal', 'Nomor Kartu Keluarga harus terdiri dari 16 digit angka.', 'warning');
     return false;
   }
 
-  if (!jml || jml < 1) {
-    Swal.fire('Validasi Gagal', 'Silakan tentukan Jumlah Anggota Pindah.', 'warning');
+  if (!jml || jml < 1 || jml > 15) {
+    Swal.fire('Validasi Gagal', 'Jumlah Anggota Pindah harus antara 1 sampai 15 orang.', 'warning');
     return false;
   }
 
@@ -3937,7 +4250,7 @@ function handleSimpanPindah(e) {
     var nikVal = getVal('anggota_nik_' + i);
     var namaVal = getVal('anggota_nama_' + i).toUpperCase();
 
-    if (!nikVal || nikVal.length !== 16 || isNaN(nikVal)) {
+    if (!/^\d{16}$/.test(nikVal)) {
       Swal.fire('Validasi Gagal', 'NIK Anggota ke-' + i + ' harus 16 digit angka.', 'warning');
       return false;
     }
@@ -3972,40 +4285,35 @@ function handleSimpanPindah(e) {
     ket: ket
   };
 
-  Swal.fire({
-    title: 'Menyimpan Pengajuan...',
-    allowOutsideClick: false,
-    didOpen: function() { Swal.showLoading(); }
-  });
+  var reqToken = currentToken;
+  showLoadingSwal_('Menyimpan Pengajuan...');
 
   google.script.run
     .withSuccessHandler(function(res) {
+      if (reqToken !== currentToken) return;
       Swal.close();
       if (res && res.success) {
         Swal.fire('Berhasil', res.message, 'success');
-        var f = document.getElementById('formPengajuanPindah');
-        if (f) f.reset();
-        var containerAnggota = document.getElementById('containerAnggotaPindah');
-        if (containerAnggota) containerAnggota.classList.add('d-none');
-        var tglEl = document.getElementById('pndTglPengajuan');
-        if (tglEl) tglEl.value = getTodayWIBString();
+        resetFormPindah();
         loadDataPengajuanPindah();
       } else {
-        if (handleAuthFailureIfExpired_(res)) return;
+        if (handleAuthFailureIfExpired_(res, reqToken)) return;
         Swal.fire('Gagal Menyimpan', (res && res.message) || 'Terjadi kesalahan sistem.', 'error');
       }
     })
     .withFailureHandler(function(err) {
+      if (reqToken !== currentToken) return;
       Swal.close();
       Swal.fire('Error Server', err.toString(), 'error');
     })
-    .simpanPengajuanPindah(currentToken, form);
+    .simpanPengajuanPindah(reqToken, form);
 
   return false;
 }
 
 function loadDataPengajuanPindah() {
   if (!currentToken) return;
+  var reqToken = currentToken;
   var infoEl = document.getElementById('pndPaginationInfo');
   if (infoEl) infoEl.innerText = 'Memuat data...';
 
@@ -4017,8 +4325,9 @@ function loadDataPengajuanPindah() {
 
   google.script.run
     .withSuccessHandler(function(res) {
+      if (reqToken !== currentToken) return;
       if (!res || !res.success) {
-        if (handleAuthFailureIfExpired_(res)) return;
+        if (handleAuthFailureIfExpired_(res, reqToken)) return;
         if (infoEl) infoEl.innerText = 'Gagal memuat data';
         return;
       }
@@ -4026,9 +4335,10 @@ function loadDataPengajuanPindah() {
       applyPindahFilters();
     })
     .withFailureHandler(function(err) {
+      if (reqToken !== currentToken) return;
       if (infoEl) infoEl.innerText = 'Error server: ' + err.toString();
     })
-    .getAdminPengajuanPindah(currentToken);
+    .getAdminPengajuanPindah(reqToken);
 }
 
 function applyPindahFilters() {
@@ -4037,24 +4347,27 @@ function applyPindahFilters() {
   var jenisFilter = ((document.getElementById('pndFilterJenis') || {}).value || '').toUpperCase().trim();
   var sortDir = (document.getElementById('pndSortTanggal') || {}).value || 'DESC';
 
-  filteredPindahList = allPindahList.filter(function(row) {
-    if (kw && (row.noKk || '').toLowerCase().indexOf(kw) === -1 && (row.namaKepala || '').toLowerCase().indexOf(kw) === -1) {
+  filteredPindahList = (allPindahList || []).filter(function(row) {
+    if (!row) return false;
+    var noKkStr = (row.noKk || '').toString().toLowerCase();
+    var namaStr = (row.namaKepala || '').toString().toLowerCase();
+    if (kw && noKkStr.indexOf(kw) === -1 && namaStr.indexOf(kw) === -1) {
       return false;
     }
     if (kec) {
-      var asalMatch = (row.kecamatanAsal || '').toLowerCase().indexOf(kec) > -1;
-      var tujuanMatch = (row.kecamatanTujuan || '').toLowerCase().indexOf(kec) > -1;
+      var asalMatch = (row.kecamatanAsal || '').toString().toLowerCase().indexOf(kec) > -1;
+      var tujuanMatch = (row.kecamatanTujuan || '').toString().toLowerCase().indexOf(kec) > -1;
       if (!asalMatch && !tujuanMatch) return false;
     }
-    if (jenisFilter && (row.jenisKepindahan || '').toUpperCase().trim() !== jenisFilter) {
+    if (jenisFilter && (row.jenisKepindahan || '').toString().toUpperCase().trim() !== jenisFilter) {
       return false;
     }
     return true;
   });
 
   filteredPindahList.sort(function(a, b) {
-    var timeA = parseDateStrToTime(a.createdAt || a.tglPengajuan);
-    var timeB = parseDateStrToTime(b.createdAt || b.tglPengajuan);
+    var timeA = parseDateStrToTime(a.createdAt) || parseDateStrToTime(a.tglPengajuan);
+    var timeB = parseDateStrToTime(b.createdAt) || parseDateStrToTime(b.tglPengajuan);
     return sortDir === 'ASC' ? timeA - timeB : timeB - timeA;
   });
 
@@ -4090,10 +4403,11 @@ function renderPindahTable() {
     var isSuper = (role === 'ADMINISTRATOR');
     var canEditPindah = isSuper || canUserEdit('pindah');
 
-    pageItems.forEach(function(r) {
+    tbody.innerHTML = pageItems.map(function(r) {
+      var safeId = encodeJsParam(r.idData);
       var editBtnHtml = canEditPindah
         ? `
-          <button class="btn btn-outline-primary btn-sm py-0 px-2 me-1" title="Edit Data" onclick="openEditPindahModal('${escapeHtml(r.idData)}')">
+          <button class="btn btn-outline-primary btn-sm py-0 px-2 me-1" title="Edit Data" onclick="openEditPindahModal(decodeURIComponent('${safeId}'))">
             <i class="bi bi-pencil"></i> Edit
           </button>
         `
@@ -4101,13 +4415,13 @@ function renderPindahTable() {
 
       var deleteBtnHtml = isSuper
         ? `
-          <button class="btn btn-outline-danger btn-sm py-0 px-2" title="Hapus Data" onclick="confirmDeletePindah('${escapeHtml(r.idData)}')">
+          <button class="btn btn-outline-danger btn-sm py-0 px-2" title="Hapus Data" onclick="confirmDeletePindah(decodeURIComponent('${safeId}'))">
             <i class="bi bi-trash"></i>
           </button>
         `
         : '';
 
-      tbody.innerHTML += `
+      return `
         <tr>
           <td class="font-monospace fw-semibold text-nowrap">${escapeHtml(r.idData)}</td>
           <td class="fw-semibold">${escapeHtml(r.namaKepala)}</td>
@@ -4122,7 +4436,7 @@ function renderPindahTable() {
           </td>
           <td class="text-nowrap">${escapeHtml(r.operator || '-')}</td>
           <td class="text-center text-nowrap">
-            <button class="btn btn-outline-info btn-sm py-0 px-2 me-1" title="Detail Data" onclick="openDetailPindahModal('${escapeHtml(r.idData)}')">
+            <button class="btn btn-outline-info btn-sm py-0 px-2 me-1" title="Detail Data" onclick="openDetailPindahModal(decodeURIComponent('${safeId}'))">
               <i class="bi bi-eye"></i> Detail
             </button>
             ${editBtnHtml}
@@ -4130,7 +4444,7 @@ function renderPindahTable() {
           </td>
         </tr>
       `;
-    });
+    }).join('');
   }
 
   var infoEl = document.getElementById('pndPaginationInfo');
@@ -4266,32 +4580,33 @@ function openEditPindahModal(idData) {
 
   setVal('editPndIdData', item.idData);
   setVal('editPndNamaKepala', item.namaKepala);
-  setVal('editPndNoKk', item.noKk);
-  setVal('editPndNoHp', item.noHpPelapor);
+  setVal('editPndNoKk', cleanSheetStr_(item.noKk));
+  setVal('editPndNoHp', cleanSheetStr_(item.noHpPelapor));
 
   setVal('editPndKecamatanAsal', item.kecamatanAsal);
   setVal('editPndKelurahanAsal', item.kelurahanAsal);
-  setVal('editPndRtAsal', item.rtAsal);
-  setVal('editPndRwAsal', item.rwAsal);
+  setVal('editPndRtAsal', cleanSheetStr_(item.rtAsal));
+  setVal('editPndRwAsal', cleanSheetStr_(item.rwAsal));
   setVal('editPndAlamatAsal', item.alamatAsal);
 
   setVal('editPndKecamatanTujuan', item.kecamatanTujuan);
   setVal('editPndKelurahanTujuan', item.kelurahanTujuan);
-  setVal('editPndRtTujuan', item.rtTujuan);
-  setVal('editPndRwTujuan', item.rwTujuan);
+  setVal('editPndRtTujuan', cleanSheetStr_(item.rtTujuan));
+  setVal('editPndRwTujuan', cleanSheetStr_(item.rwTujuan));
   setVal('editPndAlamatTujuan', item.alamatTujuan);
 
   setVal('editPndAlasan', item.alasanPindah);
-  setVal('editPndJenisKepindahan', (item.jenisKepindahan === 'PINDAH DATANG') ? 'PINDAH DATANG' : 'PINDAH KELUAR');
+  var normJenis = (item.jenisKepindahan || '').toString().toUpperCase().trim();
+  setVal('editPndJenisKepindahan', (normJenis === 'PINDAH DATANG') ? 'PINDAH DATANG' : 'PINDAH KELUAR');
   setVal('editPndJumlahAnggota', item.jumlahAnggota || 1);
   setVal('editPndCetakKtp', item.cetakKtp || 'TIDAK');
   setVal('editPndCetakKk', item.cetakKk || 'TIDAK');
   setVal('editPndKet', item.ket || '');
 
   var tglEl = document.getElementById('editPndTglPengajuan');
-  if (tglEl) tglEl.value = formatToInputDate(item.tglPengajuan);
+  if (tglEl) tglEl.value = formatToInputDate(item.tglPengajuan) || formatToInputDate(item.createdAt);
 
-  var jmlAnggota = parseInt(item.jumlahAnggota, 10) || 1;
+  var jmlAnggota = Math.min(Math.max(parseInt(item.jumlahAnggota, 10) || 1, 1), 15);
   renderDynamicAnggotaInput('editContainerAnggota', jmlAnggota, item.anggota || []);
 
   var modalEl = document.getElementById('modalEditPindah');
@@ -4300,13 +4615,18 @@ function openEditPindahModal(idData) {
 }
 
 function submitEditPindah() {
+  if (!canUserEdit('pindah')) {
+    Swal.fire('Akses Ditolak', 'Akses edit data Surat Pindah sedang dinonaktifkan oleh Administrator.', 'error');
+    return;
+  }
+
   var getVal = function(id) { return ((document.getElementById(id) || {}).value || '').trim(); };
 
   var idData = getVal('editPndIdData');
   var noKk = getVal('editPndNoKk');
   var jenisKepindahan = getVal('editPndJenisKepindahan').toUpperCase();
 
-  if (noKk.length !== 16 || isNaN(noKk)) {
+  if (!/^\d{16}$/.test(noKk)) {
     Swal.fire('Validasi', 'Nomor KK harus 16 digit angka.', 'warning');
     return;
   }
@@ -4317,8 +4637,8 @@ function submitEditPindah() {
   }
 
   var jml = parseInt(getVal('editPndJumlahAnggota'), 10) || 0;
-  if (jml < 1) {
-    Swal.fire('Validasi', 'Jumlah anggota pindah minimal 1 orang.', 'warning');
+  if (jml < 1 || jml > 15) {
+    Swal.fire('Validasi', 'Jumlah anggota pindah harus antara 1 sampai 15 orang.', 'warning');
     return;
   }
 
@@ -4327,7 +4647,7 @@ function submitEditPindah() {
     var nikVal = getVal('editAnggota_nik_' + i);
     var namaVal = getVal('editAnggota_nama_' + i).toUpperCase();
 
-    if (!nikVal || nikVal.length !== 16 || isNaN(nikVal)) {
+    if (!/^\d{16}$/.test(nikVal)) {
       Swal.fire('Validasi', 'NIK Anggota ke-' + i + ' harus 16 digit angka.', 'warning');
       return;
     }
@@ -4372,24 +4692,27 @@ function submitEditPindah() {
     cancelButtonText: 'Batal'
   }).then(function(result) {
     if (result.isConfirmed) {
-      Swal.showLoading();
+      var reqToken = currentToken;
+      showLoadingSwal_('Menyimpan Perubahan...');
       google.script.run
         .withSuccessHandler(function(res) {
+          if (reqToken !== currentToken) return;
           Swal.close();
           if (res && res.success) {
             safeHideModal('modalEditPindah');
             Swal.fire('Berhasil', res.message, 'success');
             loadDataPengajuanPindah();
           } else {
-            if (handleAuthFailureIfExpired_(res)) return;
+            if (handleAuthFailureIfExpired_(res, reqToken)) return;
             Swal.fire('Gagal', (res && res.message) || 'Gagal mengubah data.', 'error');
           }
         })
         .withFailureHandler(function(err) {
+          if (reqToken !== currentToken) return;
           Swal.close();
           Swal.fire('Error Server', err.toString(), 'error');
         })
-        .updatePengajuanPindah(currentToken, payload);
+        .updatePengajuanPindah(reqToken, payload);
     }
   });
 }
@@ -4411,23 +4734,26 @@ function confirmDeletePindah(idData) {
     cancelButtonText: 'Batal'
   }).then(function(res) {
     if (res.isConfirmed) {
-      Swal.showLoading();
+      var reqToken = currentToken;
+      showLoadingSwal_('Menghapus Data Surat Pindah...');
       google.script.run
         .withSuccessHandler(function(response) {
+          if (reqToken !== currentToken) return;
           Swal.close();
           if (response && response.success) {
             Swal.fire('Terhapus', response.message, 'success');
             loadDataPengajuanPindah();
           } else {
-            if (handleAuthFailureIfExpired_(response)) return;
+            if (handleAuthFailureIfExpired_(response, reqToken)) return;
             Swal.fire('Gagal Menghapus', (response && response.message) || 'Terjadi kesalahan sistem.', 'error');
           }
         })
         .withFailureHandler(function(err) {
+          if (reqToken !== currentToken) return;
           Swal.close();
           Swal.fire('Error Server', err.toString(), 'error');
         })
-        .deletePengajuanPindah(currentToken, idData);
+        .deletePengajuanPindah(reqToken, idData);
     }
   });
 }
@@ -4489,28 +4815,27 @@ function openExportPindahModal() {
         return;
       }
 
-      Swal.fire({
-        title: 'Membuat File Excel...',
-        text: 'Sedang mengekspor ' + rowsToExport.length + ' data...',
-        allowOutsideClick: false,
-        didOpen: function() { Swal.showLoading(); }
-      });
+      var reqToken = currentToken;
+      showLoadingSwal_('Membuat File Excel...', 'Sedang mengekspor ' + rowsToExport.length + ' data...');
 
       google.script.run
         .withSuccessHandler(function(resp) {
+          if (reqToken !== currentToken) return;
           Swal.close();
           if (resp && resp.success && resp.base64) {
             downloadBase64Excel(resp.base64, resp.mimeType, resp.fileName || 'Data_Pengajuan_Surat_Pindah.xlsx');
             Swal.fire('Berhasil', 'File Excel Surat Pindah (' + rowsToExport.length + ' data) berhasil diunduh.', 'success');
           } else {
+            if (handleAuthFailureIfExpired_(resp, reqToken)) return;
             Swal.fire('Pemberitahuan', (resp && resp.message) || 'Gagal mengekspor data.', 'info');
           }
         })
         .withFailureHandler(function(err) {
+          if (reqToken !== currentToken) return;
           Swal.close();
           Swal.fire('Error Server', err.toString(), 'error');
         })
-        .generateExcelFromPindahRows(currentToken, rowsToExport, sDate, eDate);
+        .generateExcelFromPindahRows(reqToken, rowsToExport, sDate, eDate);
     }
   });
 }
@@ -4538,23 +4863,27 @@ function submitExportExcel() {
     return;
   }
 
-  Swal.showLoading();
+  var reqToken = currentToken;
+  showLoadingSwal_('Membuat File Excel KTP...');
   google.script.run
     .withSuccessHandler(function(res) {
+      if (reqToken !== currentToken) return;
       Swal.close();
       if (res && res.success && res.base64) {
         safeHideModal('modalExport');
         downloadBase64Excel(res.base64, res.mimeType, res.fileName);
         Swal.fire('Berhasil', 'File Excel KTP berhasil diunduh.', 'success');
       } else {
+        if (handleAuthFailureIfExpired_(res, reqToken)) return;
         Swal.fire('Export Gagal', (res && res.message) || 'Gagal export KTP', 'error');
       }
     })
     .withFailureHandler(function(err) {
+      if (reqToken !== currentToken) return;
       Swal.close();
       Swal.fire('Error', err.toString(), 'error');
     })
-    .exportDataKeExcel(currentToken, sDate, eDate);
+    .exportDataKeExcel(reqToken, sDate, eDate);
 }
 
 function openExportKKModal() {
@@ -4614,28 +4943,27 @@ function openExportKKModal() {
         return;
       }
 
-      Swal.fire({
-        title: 'Membuat File Excel KK...',
-        text: 'Sedang mengekspor ' + rowsToExport.length + ' data...',
-        allowOutsideClick: false,
-        didOpen: function() { Swal.showLoading(); }
-      });
+      var reqToken = currentToken;
+      showLoadingSwal_('Membuat File Excel KK...', 'Sedang mengekspor ' + rowsToExport.length + ' data...');
 
       google.script.run
         .withSuccessHandler(function(resp) {
+          if (reqToken !== currentToken) return;
           Swal.close();
           if (resp && resp.success && resp.base64) {
             downloadBase64Excel(resp.base64, resp.mimeType, resp.fileName || 'Data_Pengajuan_KK.xlsx');
             Swal.fire('Berhasil', 'File Excel KK (' + rowsToExport.length + ' data) berhasil diunduh.', 'success');
           } else {
+            if (handleAuthFailureIfExpired_(resp, reqToken)) return;
             Swal.fire('Pemberitahuan', (resp && resp.message) || 'Gagal mengekspor file.', 'info');
           }
         })
         .withFailureHandler(function(err) {
+          if (reqToken !== currentToken) return;
           Swal.close();
           Swal.fire('Error Server', err.toString(), 'error');
         })
-        .generateExcelFromKKRows(currentToken, rowsToExport, sDate, eDate);
+        .generateExcelFromKKRows(reqToken, rowsToExport, sDate, eDate);
     }
   });
 }
@@ -4647,8 +4975,13 @@ function openExportKKModal() {
 
 // --- SISI WARGA (PUBLIK) ---
 var isWargaChatFetching = false;
+var isWargaMsgSending = false;
+var wargaChatFetchSeq = 0;
+var wargaWelcomeNama = '';
 var isOperatorRoomsFetching = false;
 var isOperatorConvFetching = false;
+var isOperatorMsgSending = false;
+var operatorConvFetchSeq = 0;
 
 var wargaLastNotifiedReplyCount = null;
 var wargaLatestReplyTotal = 0;
@@ -4696,10 +5029,10 @@ function ensureWargaUnreadBadge() {
   var widget = document.getElementById('liveChatWidget');
   if (!widget) return null;
 
-  var triggerBtn = widget.querySelector('button[onclick*="toggleChatBox"]');
+  var chatBox = document.getElementById('chatBoxContainer');
+  var triggerBtn = document.getElementById('btnOpenChat');
   if (!triggerBtn) {
     var btns = widget.querySelectorAll('button');
-    var chatBox = document.getElementById('chatBoxContainer');
     for (var i = 0; i < btns.length; i++) {
       if (!chatBox || !chatBox.contains(btns[i])) {
         triggerBtn = btns[i];
@@ -4757,30 +5090,38 @@ function playWargaReplySound() {
   var now = Date.now();
   if ((now - wargaLastSoundAt) < 2500) return;
 
+  var playNotes = function(ctx) {
+    if (!ctx || ctx.state !== 'running') return;
+    try {
+      wargaLastSoundAt = Date.now();
+      var t0 = ctx.currentTime;
+      var notes = [
+        { freq: 784,  start: t0,        dur: 0.14, peak: 0.18 },
+        { freq: 1046, start: t0 + 0.13, dur: 0.24, peak: 0.20 }
+      ];
+      notes.forEach(function(n) {
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(n.freq, n.start);
+        gain.gain.setValueAtTime(0.0001, n.start);
+        gain.gain.exponentialRampToValueAtTime(n.peak, n.start + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, n.start + n.dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(n.start);
+        osc.stop(n.start + n.dur + 0.02);
+      });
+    } catch (e) {}
+  };
+
   var ctx = initChatAudioContext();
   if (!ctx) return;
-
-  try {
-    wargaLastSoundAt = now;
-    var t0 = ctx.currentTime;
-    var notes = [
-      { freq: 784,  start: t0,        dur: 0.14, peak: 0.18 },
-      { freq: 1046, start: t0 + 0.13, dur: 0.24, peak: 0.20 }
-    ];
-    notes.forEach(function(n) {
-      var osc = ctx.createOscillator();
-      var gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(n.freq, n.start);
-      gain.gain.setValueAtTime(0.0001, n.start);
-      gain.gain.exponentialRampToValueAtTime(n.peak, n.start + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.0001, n.start + n.dur);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(n.start);
-      osc.stop(n.start + n.dur + 0.02);
-    });
-  } catch (e) {}
+  if (ctx.state === 'running') {
+    playNotes(ctx);
+  } else if (ctx.state === 'suspended' && typeof ctx.resume === 'function') {
+    ctx.resume().then(function() { playNotes(ctx); }).catch(function() {});
+  }
 }
 
 function showWargaReplyToast(latestReply) {
@@ -4836,6 +5177,7 @@ function initWargaBackgroundNotif() {
     sessionStorage.removeItem('wargaChatDate');
     if (savedRoom) sessionStorage.removeItem(getWargaReadKey(savedRoom));
     wargaRoomId = null;
+    wargaWelcomeNama = '';
     wargaLastNotifiedReplyCount = null;
     wargaLatestReplyTotal = 0;
     updateWargaUnreadUI(0);
@@ -4845,6 +5187,7 @@ function initWargaBackgroundNotif() {
 
   if (savedRoom && savedNama) {
     wargaRoomId = savedRoom;
+    wargaWelcomeNama = savedNama;
     ensureWargaUnreadBadge();
     startWargaPolling(!isWargaChatBoxOpen());
   }
@@ -4887,13 +5230,20 @@ function toggleChatBox() {
       if (savedRoom) sessionStorage.removeItem(getWargaReadKey(savedRoom));
       savedRoom = null;
       savedNama = null;
+      wargaRoomId = null;
+      wargaWelcomeNama = '';
       wargaLastNotifiedReplyCount = null;
       wargaLatestReplyTotal = 0;
+      stopWargaPolling();
+      updateWargaUnreadUI(0);
+      var msgAreaReset = document.getElementById('chatMessagesArea');
+      if (msgAreaReset) msgAreaReset.innerHTML = '';
       unlockWargaChatUI();
     }
 
     if (savedRoom && savedNama) {
       wargaRoomId = savedRoom;
+      wargaWelcomeNama = savedNama;
       document.getElementById('chatRegisterStep').classList.add('d-none');
       document.getElementById('chatConversationStep').classList.remove('d-none');
       var btnEnd = document.getElementById('btnEndChatWarga');
@@ -4901,6 +5251,8 @@ function toggleChatBox() {
       clearWargaUnreadNotif();
       startWargaPolling(false);
     } else {
+      wargaRoomId = null;
+      stopWargaPolling();
       unlockWargaChatUI();
       document.getElementById('chatRegisterStep').classList.remove('d-none');
       document.getElementById('chatConversationStep').classList.add('d-none');
@@ -4921,6 +5273,9 @@ function toggleChatBox() {
           if (statusEl) statusEl.innerText = 'Offline (Luar Jam Kerja)';
           if (closedAlert) closedAlert.classList.remove('d-none');
         }
+      })
+      .withFailureHandler(function() {
+        if (statusEl) statusEl.innerText = 'Status jam kerja tidak tersedia';
       })
       .checkJamKerjaLiveChat();
 
@@ -4948,6 +5303,7 @@ function startWargaChat() {
   }
 
   wargaRoomId = generateSecureRoomId();
+  wargaWelcomeNama = nama;
   sessionStorage.setItem('wargaChatRoomId', wargaRoomId);
   sessionStorage.setItem('wargaChatNama', nama);
   sessionStorage.setItem('wargaChatDate', getTodayWIBString());
@@ -4957,6 +5313,9 @@ function startWargaChat() {
   updateWargaUnreadUI(0);
 
   unlockWargaChatUI();
+  var areaEl = document.getElementById('chatMessagesArea');
+  if (areaEl) areaEl.innerHTML = '';
+
   document.getElementById('chatRegisterStep').classList.add('d-none');
   document.getElementById('chatConversationStep').classList.remove('d-none');
   var btnEnd = document.getElementById('btnEndChatWarga');
@@ -4967,27 +5326,47 @@ function startWargaChat() {
 }
 
 function sendWargaMessage() {
+  if (!wargaRoomId || isWargaMsgSending) return;
   var inputEl = document.getElementById('chatInputWargaMsg');
+  var btnKirim = document.getElementById('btnKirimWargaMsg');
   var pesan = inputEl ? inputEl.value.trim() : '';
-  var nama = sessionStorage.getItem('wargaChatNama') || 'Warga';
+  var nama = sessionStorage.getItem('wargaChatNama') || wargaWelcomeNama || 'Warga';
 
   if (!pesan) return;
-  inputEl.value = '';
+  isWargaMsgSending = true;
+  if (inputEl) {
+    inputEl.value = '';
+    inputEl.disabled = true;
+  }
+  if (btnKirim) btnKirim.disabled = true;
 
-  renderWargaMessageBubble('Saya', pesan, true);
-
+  var targetRoom = wargaRoomId;
   google.script.run
     .withSuccessHandler(function(res) {
+      isWargaMsgSending = false;
+      if (targetRoom !== wargaRoomId) return;
+      if (inputEl) inputEl.disabled = false;
+      if (btnKirim) btnKirim.disabled = false;
+
       if (!res || !res.success) {
+        if (inputEl && !inputEl.value) inputEl.value = pesan;
         Swal.fire('Info', (res && res.message) || 'Gagal mengirim pesan', 'warning');
       } else {
         loadWargaChatMessages(true);
+        if (inputEl) inputEl.focus();
       }
     })
     .withFailureHandler(function(err) {
+      isWargaMsgSending = false;
+      if (targetRoom !== wargaRoomId) return;
+      if (inputEl) {
+        inputEl.disabled = false;
+        if (!inputEl.value) inputEl.value = pesan;
+      }
+      if (btnKirim) btnKirim.disabled = false;
       Swal.fire('Error', err.toString(), 'error');
     })
-    .sendChatMessage(wargaRoomId, 'WARGA', nama, pesan, null);
+    .sendChatMessage(targetRoom, 'WARGA', nama, pesan, null);
 }
 
 function loadWargaChatMessages(force) {
@@ -5003,11 +5382,12 @@ function loadWargaChatMessages(force) {
 
   isWargaChatFetching = true;
   var targetRoom = wargaRoomId;
+  var reqSeq = ++wargaChatFetchSeq;
 
   google.script.run
     .withSuccessHandler(function(res) {
-      isWargaChatFetching = false;
-      if (targetRoom !== wargaRoomId || !res || !res.success) return;
+      if (reqSeq === wargaChatFetchSeq) isWargaChatFetching = false;
+      if (reqSeq !== wargaChatFetchSeq || targetRoom !== wargaRoomId || !res || !res.success) return;
 
       var msgs = res.messages || [];
 
@@ -5053,7 +5433,12 @@ function loadWargaChatMessages(force) {
       if (box) {
         box.innerHTML = '';
         if (msgs.length === 0) {
-          box.innerHTML = '<div class="text-muted text-center small my-auto">Tulis pesan untuk memulai obrolan</div>';
+          var wNama = wargaWelcomeNama || sessionStorage.getItem('wargaChatNama') || '';
+          if (wNama) {
+            renderWargaMessageBubble('Sistem', 'Halo ' + wNama + ', silakan sampaikan pertanyaan atau kendala Anda. Operator kami akan segera membalas.', false);
+          } else {
+            box.innerHTML = '<div class="text-muted text-center small my-auto">Tulis pesan untuk memulai obrolan</div>';
+          }
         } else {
           msgs.forEach(function(m) {
             var isMe = (m.senderType === 'WARGA');
@@ -5081,7 +5466,7 @@ function loadWargaChatMessages(force) {
       }
     })
     .withFailureHandler(function() {
-      isWargaChatFetching = false;
+      if (reqSeq === wargaChatFetchSeq) isWargaChatFetching = false;
     })
     .getChatMessagesByRoom(targetRoom, false, null);
 }
@@ -5110,6 +5495,7 @@ function resetWargaChatBaru() {
   sessionStorage.removeItem('wargaChatNama');
   sessionStorage.removeItem('wargaChatDate');
   wargaRoomId = null;
+  wargaWelcomeNama = '';
   wargaLastNotifiedReplyCount = null;
   wargaLatestReplyTotal = 0;
   stopWargaPolling();
@@ -5145,12 +5531,18 @@ function confirmEndWargaChat() {
       stopWargaPolling();
 
       google.script.run
-        .withSuccessHandler(function() {
+        .withSuccessHandler(function(res) {
+          if (res && res.success === false) {
+            if (wargaRoomId === closingRoomId) startWargaPolling(!isWargaChatBoxOpen());
+            Swal.fire('Gagal', res.message || 'Gagal mengakhiri sesi percakapan.', 'error');
+            return;
+          }
           if (closingRoomId) sessionStorage.removeItem(getWargaReadKey(closingRoomId));
           sessionStorage.removeItem('wargaChatRoomId');
           sessionStorage.removeItem('wargaChatNama');
           sessionStorage.removeItem('wargaChatDate');
           wargaRoomId = null;
+          wargaWelcomeNama = '';
           wargaLastNotifiedReplyCount = null;
           wargaLatestReplyTotal = 0;
           updateWargaUnreadUI(0);
@@ -5168,6 +5560,7 @@ function confirmEndWargaChat() {
           Swal.fire('Selesai', 'Terima kasih, sesi percakapan telah selesai.', 'success');
         })
         .withFailureHandler(function(err) {
+          if (wargaRoomId === closingRoomId) startWargaPolling(!isWargaChatBoxOpen());
           Swal.fire('Error', err.toString(), 'error');
         })
         .endLiveChatSession(closingRoomId, 'WARGA', null);
@@ -5243,10 +5636,12 @@ function handleToggleLiveChat(checkboxEl) {
       return;
     }
 
+    var reqToken = currentToken;
     checkboxEl.disabled = true;
     google.script.run
       .withSuccessHandler(function(res) {
         checkboxEl.disabled = false;
+        if (reqToken !== currentToken) return;
         if (res && res.success) {
           updateLiveChatToggleUI(res.enabled);
           Swal.fire({
@@ -5260,6 +5655,7 @@ function handleToggleLiveChat(checkboxEl) {
         } else {
           checkboxEl.checked = !targetState;
           updateLiveChatToggleUI(!targetState);
+          if (handleAuthFailureIfExpired_(res, reqToken)) return;
           Swal.fire('Gagal', (res && res.message) ? res.message : 'Gagal mengubah status.', 'error');
         }
       })
@@ -5269,7 +5665,7 @@ function handleToggleLiveChat(checkboxEl) {
         updateLiveChatToggleUI(!targetState);
         Swal.fire('Error', 'Terjadi kesalahan koneksi ke server.', 'error');
       })
-      .setLiveChatStatus(currentToken, targetState);
+      .setLiveChatStatus(reqToken, targetState);
   });
 }
 
@@ -5299,11 +5695,15 @@ function syncPublicLiveChatVisibility() {
         }
       })
       .withFailureHandler(function() {
+        var vPub = document.getElementById('viewPublic');
+        if (!vPub || vPub.classList.contains('d-none')) return;
         safeToggleDisplay('liveChatWidget', true);
         initWargaBackgroundNotif();
       })
       .getLiveChatStatus();
   } catch (e) {
+    var vPubCatch = document.getElementById('viewPublic');
+    if (!vPubCatch || vPubCatch.classList.contains('d-none')) return;
     safeToggleDisplay('liveChatWidget', true);
     initWargaBackgroundNotif();
   }
@@ -5327,8 +5727,8 @@ function initChatAudioContext() {
     var AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtx) return null;
     if (!chatAudioCtx) chatAudioCtx = new AudioCtx();
-    if (chatAudioCtx.state === 'suspended') {
-      chatAudioCtx.resume();
+    if (chatAudioCtx.state === 'suspended' && typeof chatAudioCtx.resume === 'function') {
+      chatAudioCtx.resume().catch(function() {});
     }
     return chatAudioCtx;
   } catch (e) {
@@ -5365,34 +5765,42 @@ function playChatNotifSound(forceTest) {
   var now = Date.now();
   if (!forceTest && (now - lastChatSoundAt) < 2500) return;
 
+  var playNotes = function(ctx) {
+    if (!ctx || ctx.state !== 'running') return;
+    try {
+      lastChatSoundAt = Date.now();
+      var t0 = ctx.currentTime;
+
+      var notes = [
+        { freq: 880,  start: t0,        dur: 0.16, peak: 0.22 },
+        { freq: 1174, start: t0 + 0.14, dur: 0.28, peak: 0.25 }
+      ];
+
+      notes.forEach(function(n) {
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(n.freq, n.start);
+
+        gain.gain.setValueAtTime(0.0001, n.start);
+        gain.gain.exponentialRampToValueAtTime(n.peak, n.start + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, n.start + n.dur);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(n.start);
+        osc.stop(n.start + n.dur + 0.02);
+      });
+    } catch (e) {}
+  };
+
   var ctx = initChatAudioContext();
   if (!ctx) return;
-
-  try {
-    lastChatSoundAt = now;
-    var t0 = ctx.currentTime;
-
-    var notes = [
-      { freq: 880,  start: t0,        dur: 0.16, peak: 0.22 },
-      { freq: 1174, start: t0 + 0.14, dur: 0.28, peak: 0.25 }
-    ];
-
-    notes.forEach(function(n) {
-      var osc = ctx.createOscillator();
-      var gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(n.freq, n.start);
-
-      gain.gain.setValueAtTime(0.0001, n.start);
-      gain.gain.exponentialRampToValueAtTime(n.peak, n.start + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.0001, n.start + n.dur);
-
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(n.start);
-      osc.stop(n.start + n.dur + 0.02);
-    });
-  } catch (e) {}
+  if (ctx.state === 'running') {
+    playNotes(ctx);
+  } else if (ctx.state === 'suspended' && typeof ctx.resume === 'function') {
+    ctx.resume().then(function() { playNotes(ctx); }).catch(function() {});
+  }
 }
 
 function toggleChatSound() {
@@ -5426,10 +5834,26 @@ function closeOperatorChatModal() {
     clearInterval(operatorPollingTimer);
     operatorPollingTimer = null;
   }
+  activeOperatorRoomId = null;
+  var titleEl = document.getElementById('operatorActiveUserTitle');
+  if (titleEl) titleEl.innerHTML = 'Pilih percakapan di sebelah kiri';
+  var box = document.getElementById('operatorChatArea');
+  if (box) box.innerHTML = '<div class="text-center text-muted small my-auto">Pilih sesi percakapan warga di sebelah kiri untuk membalas.</div>';
+  var msgInput = document.getElementById('operatorMsgInput');
+  var btnSend = document.getElementById('btnOperatorSend');
+  var btnEnd = document.getElementById('btnEndChatOperator');
+  if (msgInput) { msgInput.disabled = true; msgInput.value = ''; }
+  if (btnSend) btnSend.disabled = true;
+  if (btnEnd) btnEnd.classList.add('d-none');
 }
 
-function applyOperatorRoomsResponse(res) {
-  if (!res || !res.success) return;
+function applyOperatorRoomsResponse(res, reqToken) {
+  if (!res) return;
+  if (res.success === false) {
+    handleAuthFailureIfExpired_(res, reqToken);
+    return;
+  }
+  if (!res.success) return;
 
   var currentUnread = parseInt(res.totalUnread, 10) || 0;
   if (lastUnreadChatTotal !== null && currentUnread > lastUnreadChatTotal) {
@@ -5455,6 +5879,7 @@ function applyOperatorRoomsResponse(res) {
   if (!listEl) return;
 
   if (rooms.length === 0) {
+    activeOperatorRoomId = null;
     listEl.innerHTML = '<div class="text-center text-muted small py-4">Belum ada pesan masuk</div>';
     return;
   }
@@ -5484,16 +5909,18 @@ function loadOperatorRooms(force) {
   if (!currentToken) return;
   if (!force && isOperatorRoomsFetching) return;
   isOperatorRoomsFetching = true;
+  var reqToken = currentToken;
 
   google.script.run
     .withSuccessHandler(function(res) {
       isOperatorRoomsFetching = false;
-      applyOperatorRoomsResponse(res);
+      if (reqToken !== currentToken) return;
+      applyOperatorRoomsResponse(res, reqToken);
     })
     .withFailureHandler(function() {
       isOperatorRoomsFetching = false;
     })
-    .getActiveChatRooms(currentToken);
+    .getActiveChatRooms(reqToken);
 }
 
 function selectOperatorRoom(roomId, namaWarga) {
@@ -5502,26 +5929,36 @@ function selectOperatorRoom(roomId, namaWarga) {
   var titleEl = document.getElementById('operatorActiveUserTitle');
   if (titleEl) titleEl.innerHTML = `<i class="bi bi-person-fill me-1 text-primary"></i> Sedang berbicara dengan: <b>${escapeHtml(namaWarga)}</b>`;
 
+  var box = document.getElementById('operatorChatArea');
+  if (box) box.innerHTML = '<div class="text-center text-muted small my-auto"><span class="spinner-border spinner-border-sm me-2"></span>Memuat percakapan...</div>';
+
   var btnEnd = document.getElementById('btnEndChatOperator');
-  if (btnEnd) btnEnd.classList.remove('d-none');
+  if (btnEnd) btnEnd.classList.add('d-none');
 
   var msgInput = document.getElementById('operatorMsgInput');
   var btnSend = document.getElementById('btnOperatorSend');
-  if (msgInput) msgInput.disabled = false;
-  if (btnSend) btnSend.disabled = false;
+  if (msgInput) msgInput.disabled = true;
+  if (btnSend) btnSend.disabled = true;
 
   loadOperatorConversation(roomId, true);
 }
 
 function loadOperatorConversation(roomId, force) {
-  if (!roomId) return;
+  if (!roomId || !currentToken) return;
   if (!force && isOperatorConvFetching) return;
   isOperatorConvFetching = true;
 
+  var reqToken = currentToken;
+  var reqSeq = ++operatorConvFetchSeq;
+
   google.script.run
     .withSuccessHandler(function(res) {
-      isOperatorConvFetching = false;
-      if (roomId !== activeOperatorRoomId || !res || !res.success) return;
+      if (reqSeq === operatorConvFetchSeq) isOperatorConvFetching = false;
+      if (reqToken !== currentToken || reqSeq !== operatorConvFetchSeq || roomId !== activeOperatorRoomId) return;
+      if (!res || !res.success) {
+        handleAuthFailureIfExpired_(res, reqToken);
+        return;
+      }
 
       var box = document.getElementById('operatorChatArea');
       if (!box) return;
@@ -5535,8 +5972,8 @@ function loadOperatorConversation(roomId, force) {
         if (btnSend) btnSend.disabled = true;
         if (btnEnd) btnEnd.classList.add('d-none');
       } else {
-        if (msgInput) msgInput.disabled = false;
-        if (btnSend) btnSend.disabled = false;
+        if (msgInput && !isOperatorMsgSending) msgInput.disabled = false;
+        if (btnSend && !isOperatorMsgSending) btnSend.disabled = false;
         if (btnEnd) btnEnd.classList.remove('d-none');
       }
 
@@ -5557,7 +5994,7 @@ function loadOperatorConversation(roomId, force) {
 
       var html = '';
       res.messages.forEach(function(m) {
-        var isMe = (m.senderType === 'OPERATOR');
+        var isMe = isAdminOrOperatorSender(m.senderType);
         var isSystem = (m.senderType === 'SYSTEM');
 
         if (isSystem) {
@@ -5571,7 +6008,9 @@ function loadOperatorConversation(roomId, force) {
         } else {
           var align = isMe ? 'align-self-end text-end' : 'align-self-start text-start';
           var bg = isMe ? 'bg-primary text-white' : 'bg-white text-dark border';
-          var senderLabel = isMe ? 'Saya (Operator)' : (m.nama || 'Warga');
+          var stUpper = (m.senderType || '').toString().toUpperCase().trim();
+          var staffTitle = (stUpper === 'ADMINISTRATOR' || stUpper === 'ADMIN') ? 'Administrator' : 'Operator';
+          var senderLabel = isMe ? (m.nama ? m.nama + ' (' + staffTitle + ')' : 'Saya (' + staffTitle + ')') : (m.nama || 'Warga');
 
           html += `
             <div class="${align}" style="max-width: 75%; min-width: 140px;">
@@ -5589,35 +6028,69 @@ function loadOperatorConversation(roomId, force) {
       box.scrollTop = box.scrollHeight;
     })
     .withFailureHandler(function() {
-      isOperatorConvFetching = false;
+      if (reqSeq === operatorConvFetchSeq) isOperatorConvFetching = false;
     })
-    .getChatMessagesByRoom(roomId, true, currentToken);
+    .getChatMessagesByRoom(roomId, true, reqToken);
 }
 
 function sendOperatorMessage() {
+  if (!currentToken || !activeOperatorRoomId || isOperatorMsgSending) return;
   var inputEl = document.getElementById('operatorMsgInput');
+  var btnSend = document.getElementById('btnOperatorSend');
   var pesan = inputEl ? inputEl.value.trim() : '';
 
-  if (!pesan || !activeOperatorRoomId) return;
-  inputEl.value = '';
+  if (!pesan) return;
+  var targetRoomId = activeOperatorRoomId;
+  var reqToken = currentToken;
+  isOperatorMsgSending = true;
+
+  if (inputEl) {
+    inputEl.value = '';
+    inputEl.disabled = true;
+  }
+  if (btnSend) btnSend.disabled = true;
 
   google.script.run
     .withSuccessHandler(function(res) {
+      isOperatorMsgSending = false;
+      if (reqToken !== currentToken) return;
+      if (targetRoomId === activeOperatorRoomId) {
+        if (inputEl) inputEl.disabled = false;
+        if (btnSend) btnSend.disabled = false;
+      }
+
       if (!res || !res.success) {
+        if (handleAuthFailureIfExpired_(res, reqToken)) return;
+        if (targetRoomId === activeOperatorRoomId && inputEl && !inputEl.value) {
+          inputEl.value = pesan;
+        }
         Swal.fire('Error', (res && res.message) || 'Gagal membalas pesan.', 'error');
       } else {
-        loadOperatorConversation(activeOperatorRoomId, true);
+        if (targetRoomId === activeOperatorRoomId) {
+          loadOperatorConversation(targetRoomId, true);
+          if (inputEl) inputEl.focus();
+        }
       }
     })
     .withFailureHandler(function(err) {
+      isOperatorMsgSending = false;
+      if (reqToken !== currentToken) return;
+      if (targetRoomId === activeOperatorRoomId) {
+        if (inputEl) {
+          inputEl.disabled = false;
+          if (!inputEl.value) inputEl.value = pesan;
+        }
+        if (btnSend) btnSend.disabled = false;
+      }
       Swal.fire('Error Server', err.toString(), 'error');
     })
-    .sendChatMessage(activeOperatorRoomId, 'OPERATOR', 'Operator', pesan, currentToken);
+    .sendChatMessage(targetRoomId, 'OPERATOR', 'Operator', pesan, reqToken);
 }
 
 function confirmEndOperatorChat() {
-  if (!activeOperatorRoomId) return;
+  if (!activeOperatorRoomId || !currentToken) return;
 
+  var targetRoomId = activeOperatorRoomId;
   Swal.fire({
     title: 'Tutup Sesi Obrolan Ini?',
     text: 'Sesi warga ini akan ditandai berakhir di riwayat percakapan.',
@@ -5628,24 +6101,34 @@ function confirmEndOperatorChat() {
     cancelButtonText: 'Batal'
   }).then(function(result) {
     if (result.isConfirmed) {
+      var reqToken = currentToken;
       google.script.run
-        .withSuccessHandler(function() {
+        .withSuccessHandler(function(res) {
+          if (reqToken !== currentToken) return;
+          if (res && res.success === false) {
+            if (handleAuthFailureIfExpired_(res, reqToken)) return;
+            Swal.fire('Gagal', res.message || 'Gagal mengakhiri sesi chat.', 'error');
+            return;
+          }
+
           Swal.fire('Ditutup', 'Sesi chat telah berhasil diakhiri.', 'success');
 
-          var msgInput = document.getElementById('operatorMsgInput');
-          var btnSend = document.getElementById('btnOperatorSend');
-          var btnEnd = document.getElementById('btnEndChatOperator');
-          if (msgInput) msgInput.disabled = true;
-          if (btnSend) btnSend.disabled = true;
-          if (btnEnd) btnEnd.classList.add('d-none');
-
-          loadOperatorConversation(activeOperatorRoomId, true);
+          if (targetRoomId === activeOperatorRoomId) {
+            var msgInput = document.getElementById('operatorMsgInput');
+            var btnSend = document.getElementById('btnOperatorSend');
+            var btnEnd = document.getElementById('btnEndChatOperator');
+            if (msgInput) msgInput.disabled = true;
+            if (btnSend) btnSend.disabled = true;
+            if (btnEnd) btnEnd.classList.add('d-none');
+            loadOperatorConversation(targetRoomId, true);
+          }
           loadOperatorRooms(true);
         })
         .withFailureHandler(function(err) {
+          if (reqToken !== currentToken) return;
           Swal.fire('Error Server', err.toString(), 'error');
         })
-        .endLiveChatSession(activeOperatorRoomId, 'OPERATOR', currentToken);
+        .endLiveChatSession(targetRoomId, 'OPERATOR', reqToken);
     }
   });
 }
@@ -5721,6 +6204,7 @@ function loadActivityLogs() {
 }
 
 function confirmClearAllLogs() {
+  if (!currentToken) return;
   Swal.fire({
     title: 'Kosongkan Riwayat Log?',
     text: 'Semua catatan log aktivitas saat ini akan dibersihkan permanen.',
@@ -5731,22 +6215,26 @@ function confirmClearAllLogs() {
     cancelButtonText: 'Batal'
   }).then(function(result) {
     if (result.isConfirmed) {
-      Swal.showLoading();
+      var reqToken = currentToken;
+      showLoadingSwal_('Mengosongkan Riwayat Log...');
       google.script.run
         .withSuccessHandler(function(res) {
+          if (reqToken !== currentToken) return;
           Swal.close();
           if (res && res.success) {
             Swal.fire('Berhasil', res.message, 'success');
             loadActivityLogs();
           } else {
+            if (handleAuthFailureIfExpired_(res, reqToken)) return;
             Swal.fire('Gagal', (res && res.message) || 'Terjadi kesalahan.', 'error');
           }
         })
         .withFailureHandler(function(err) {
+          if (reqToken !== currentToken) return;
           Swal.close();
           Swal.fire('Error', err.toString(), 'error');
         })
-        .clearAllActivityLogs(currentToken);
+        .clearAllActivityLogs(reqToken);
     }
   });
 }
@@ -5812,26 +6300,38 @@ function validateBackupFilterInput() {
   return { sheetName: sheetName, startDate: startDate, endDate: endDate };
 }
 
+function isBackupFormSyncedWithState_() {
+  var curSheet = (document.getElementById('bkpTargetSheet') || {}).value || '';
+  var curStart = (document.getElementById('bkpStartDate') || {}).value || '';
+  var curEnd = (document.getElementById('bkpEndDate') || {}).value || '';
+  return (
+    curSheet === backupFilterState.sheetName &&
+    curStart === backupFilterState.startDate &&
+    curEnd === backupFilterState.endDate
+  );
+}
+
 function handlePreviewBackupData() {
   var input = validateBackupFilterInput();
-  if (!input) return;
+  if (!input || !currentToken) return;
 
   var isPindah = (input.sheetName === 'DATA_PINDAH');
   resetBackupPreviewState();
 
-  Swal.fire({
-    title: 'Memeriksa Data...',
-    text: isPindah
+  var reqToken = currentToken;
+  showLoadingSwal_(
+    'Memeriksa Data...',
+    isPindah
       ? 'Mencari semua data Surat Pindah pada rentang tanggal terpilih.'
-      : 'Mencari data berstatus SUDAH DIAMBIL pada rentang tanggal terpilih.',
-    allowOutsideClick: false,
-    didOpen: function() { Swal.showLoading(); }
-  });
+      : 'Mencari data berstatus SUDAH DIAMBIL pada rentang tanggal terpilih.'
+  );
 
   google.script.run
     .withSuccessHandler(function(res) {
+      if (reqToken !== currentToken) return;
       Swal.close();
       if (!res || !res.success) {
+        if (handleAuthFailureIfExpired_(res, reqToken)) return;
         Swal.fire('Gagal', (res && res.message) || 'Gagal memeriksa data.', 'error');
         return;
       }
@@ -5894,63 +6394,77 @@ function handlePreviewBackupData() {
       }
     })
     .withFailureHandler(function(err) {
+      if (reqToken !== currentToken) return;
       Swal.close();
       Swal.fire('Error Server', err.toString(), 'error');
     })
-    .previewBackupDeleteData(currentToken, input.sheetName, input.startDate, input.endDate);
+    .previewBackupDeleteData(reqToken, input.sheetName, input.startDate, input.endDate);
 }
 
 function handleDownloadBackupExcel() {
-  if (!backupFilterState.sheetName || backupFilterState.totalMatched <= 0) {
-    Swal.fire('Perhatian', 'Silakan klik Cek Data terlebih dahulu.', 'warning');
+  if (!currentToken) return;
+  if (!backupFilterState.sheetName || backupFilterState.totalMatched <= 0 || !isBackupFormSyncedWithState_()) {
+    Swal.fire('Perhatian', 'Filter telah berubah atau data belum diperiksa. Silakan klik Cek Data terlebih dahulu.', 'warning');
     return;
   }
 
-  Swal.fire({
-    title: 'Membuat File Backup Excel...',
-    text: 'Sedang mengekspor ' + backupFilterState.totalMatched + ' data...',
-    allowOutsideClick: false,
-    didOpen: function() { Swal.showLoading(); }
-  });
+  var reqToken = currentToken;
+  var snapSheet = backupFilterState.sheetName;
+  var snapStart = backupFilterState.startDate;
+  var snapEnd = backupFilterState.endDate;
+
+  showLoadingSwal_('Membuat File Backup Excel...', 'Sedang mengekspor ' + backupFilterState.totalMatched + ' data...');
 
   google.script.run
     .withSuccessHandler(function(res) {
+      if (reqToken !== currentToken) return;
       Swal.close();
       if (res && res.success && res.base64) {
+        var exportedTotal = parseInt(res.total, 10) || 0;
+        if (exportedTotal <= 0) {
+          Swal.fire('Perhatian', 'Tidak ada data yang diekspor ke file backup.', 'warning');
+          return;
+        }
         downloadBase64Excel(res.base64, res.mimeType, res.fileName);
+        backupFilterState.totalMatched = exportedTotal;
         backupFilterState.backedUp = true;
+
+        var badge = document.getElementById('bkpTotalBadge');
+        if (badge) badge.innerText = exportedTotal + ' Data Ditemukan';
 
         var btnDelete = document.getElementById('btnRunDeleteBackup');
         var indicator = document.getElementById('bkpStatusIndicator');
         if (btnDelete) btnDelete.disabled = false;
         if (indicator) {
-          indicator.innerHTML = '<span class="text-success fw-semibold"><i class="bi bi-check-circle-fill me-1"></i>Backup selesai (' + res.total + ' data). Tombol Hapus Data sekarang aktif.</span>';
+          indicator.innerHTML = '<span class="text-success fw-semibold"><i class="bi bi-check-circle-fill me-1"></i>Backup selesai (' + exportedTotal + ' data). Tombol Hapus Data sekarang aktif.</span>';
         }
 
         Swal.fire(
           'Backup Berhasil',
-          'File backup (' + res.total + ' data) telah diunduh. Periksa isi file Excel sebelum melanjutkan penghapusan.',
+          'File backup (' + exportedTotal + ' data) telah diunduh. Periksa isi file Excel sebelum melanjutkan penghapusan.',
           'success'
         );
       } else {
+        if (handleAuthFailureIfExpired_(res, reqToken)) return;
         Swal.fire('Backup Gagal', (res && res.message) || 'Gagal membuat file backup.', 'error');
       }
     })
     .withFailureHandler(function(err) {
+      if (reqToken !== currentToken) return;
       Swal.close();
       Swal.fire('Error Server', err.toString(), 'error');
     })
-    .backupDataByFilterToExcel(
-      currentToken,
-      backupFilterState.sheetName,
-      backupFilterState.startDate,
-      backupFilterState.endDate
-    );
+    .backupDataByFilterToExcel(reqToken, snapSheet, snapStart, snapEnd);
 }
 
 function handleDeleteFilteredData() {
-  if (!backupFilterState.sheetName || backupFilterState.totalMatched <= 0) {
-    Swal.fire('Perhatian', 'Silakan cek data terlebih dahulu.', 'warning');
+  var role = (currentUser && currentUser.role) ? currentUser.role.toString().toUpperCase().trim() : '';
+  if (!currentToken || role !== 'ADMINISTRATOR') {
+    Swal.fire('Akses Ditolak', 'Hanya Administrator yang memiliki izin untuk menghapus data.', 'error');
+    return;
+  }
+  if (!backupFilterState.sheetName || backupFilterState.totalMatched <= 0 || !isBackupFormSyncedWithState_()) {
+    Swal.fire('Perhatian', 'Filter tidak sesuai dengan hasil pemeriksaan terakhir. Silakan klik Cek Data dan Backup ulang.', 'warning');
     return;
   }
   if (!backupFilterState.backedUp) {
@@ -5958,7 +6472,12 @@ function handleDeleteFilteredData() {
     return;
   }
 
-  var statusDesc = (backupFilterState.sheetName === 'DATA_PINDAH')
+  var snapSheet = backupFilterState.sheetName;
+  var snapStart = backupFilterState.startDate;
+  var snapEnd = backupFilterState.endDate;
+  var snapTotal = backupFilterState.totalMatched;
+
+  var statusDesc = (snapSheet === 'DATA_PINDAH')
     ? 'semua status (berdasarkan tanggal pengajuan)'
     : 'berstatus <strong>SUDAH DIAMBIL</strong>';
 
@@ -5966,7 +6485,7 @@ function handleDeleteFilteredData() {
     title: 'Konfirmasi Hapus Permanen',
     html: `
       <div class="text-start small">
-        <p class="mb-2">Anda akan menghapus permanen <strong>${backupFilterState.totalMatched} data</strong> ${statusDesc} dari tabel <strong>${escapeHtml(backupFilterState.sheetName)}</strong> pada tanggal <strong>${escapeHtml(formatDisplayDate(backupFilterState.startDate))}</strong> s.d. <strong>${escapeHtml(formatDisplayDate(backupFilterState.endDate))}</strong>.</p>
+        <p class="mb-2">Anda akan menghapus permanen <strong>${snapTotal} data</strong> ${statusDesc} dari tabel <strong>${escapeHtml(snapSheet)}</strong> pada tanggal <strong>${escapeHtml(formatDisplayDate(snapStart))}</strong> s.d. <strong>${escapeHtml(formatDisplayDate(snapEnd))}</strong>.</p>
         <p class="text-danger fw-bold mb-1">Tindakan ini tidak dapat dibatalkan!</p>
         <p class="mb-0">Ketik <code>HAPUS</code> di bawah ini untuk melanjutkan:</p>
       </div>
@@ -5984,34 +6503,63 @@ function handleDeleteFilteredData() {
       }
     }
   }).then(function(result) {
-    if (result.isConfirmed) {
-      Swal.fire({
-        title: 'Menghapus Data...',
-        allowOutsideClick: false,
-        didOpen: function() { Swal.showLoading(); }
-      });
+    if (!result.isConfirmed) return;
 
-      google.script.run
-        .withSuccessHandler(function(res) {
+    var reqToken = currentToken;
+    showLoadingSwal_('Memverifikasi Jumlah Data...', 'Memastikan tidak ada data baru sebelum penghapusan...');
+
+    // Verifikasi ulang jumlah data agar data baru yang belum ter-backup tidak ikut terhapus (anti-TOCTOU)
+    google.script.run
+      .withSuccessHandler(function(checkRes) {
+        if (reqToken !== currentToken) return;
+        if (!checkRes || !checkRes.success) {
           Swal.close();
-          if (res && res.success) {
-            Swal.fire('Berhasil Dihapus', res.message, 'success');
-            resetBackupPreviewState();
-          } else {
-            Swal.fire('Gagal Menghapus', (res && res.message) || 'Terjadi kesalahan saat menghapus data.', 'error');
-          }
-        })
-        .withFailureHandler(function(err) {
+          if (handleAuthFailureIfExpired_(checkRes, reqToken)) return;
+          Swal.fire('Gagal Verifikasi', (checkRes && checkRes.message) || 'Gagal memverifikasi jumlah data sebelum menghapus.', 'error');
+          return;
+        }
+
+        var latestTotal = parseInt(checkRes.total, 10) || 0;
+        if (latestTotal !== snapTotal) {
           Swal.close();
-          Swal.fire('Error Server', err.toString(), 'error');
-        })
-        .deleteDataByFilter(
-          currentToken,
-          backupFilterState.sheetName,
-          backupFilterState.startDate,
-          backupFilterState.endDate
-        );
-    }
+          backupFilterState.backedUp = false;
+          backupFilterState.totalMatched = latestTotal;
+          var btnDelete = document.getElementById('btnRunDeleteBackup');
+          if (btnDelete) btnDelete.disabled = true;
+          Swal.fire(
+            'Jumlah Data Berubah',
+            'Saat backup ada ' + snapTotal + ' data, sekarang ditemukan ' + latestTotal + ' data. Penghapusan dibatalkan demi keamanan — silakan lakukan Cek Data dan Backup Excel ulang.',
+            'warning'
+          );
+          return;
+        }
+
+        showLoadingSwal_('Menghapus Data...');
+        google.script.run
+          .withSuccessHandler(function(res) {
+            if (reqToken !== currentToken) return;
+            Swal.close();
+            if (res && res.success) {
+              Swal.fire('Berhasil Dihapus', res.message, 'success');
+              resetBackupPreviewState();
+            } else {
+              if (handleAuthFailureIfExpired_(res, reqToken)) return;
+              Swal.fire('Gagal Menghapus', (res && res.message) || 'Terjadi kesalahan saat menghapus data.', 'error');
+            }
+          })
+          .withFailureHandler(function(err) {
+            if (reqToken !== currentToken) return;
+            Swal.close();
+            Swal.fire('Error Server', err.toString(), 'error');
+          })
+          .deleteDataByFilter(reqToken, snapSheet, snapStart, snapEnd);
+      })
+      .withFailureHandler(function(err) {
+        if (reqToken !== currentToken) return;
+        Swal.close();
+        Swal.fire('Error Server', err.toString(), 'error');
+      })
+      .previewBackupDeleteData(reqToken, snapSheet, snapStart, snapEnd);
   });
 }
 
@@ -6055,10 +6603,14 @@ function initLaporanBulananFilters() {
   }
 }
 
+var laporanBulananReqSeq = 0;
+
 function loadLaporanBulanan() {
   if (!currentToken) return;
   initLaporanBulananFilters();
 
+  var reqSeq = ++laporanBulananReqSeq;
+  var reqToken = currentToken;
   var bulan = (document.getElementById('lapFilterBulan') || {}).value || 'ALL';
   var tahun = (document.getElementById('lapFilterTahun') || {}).value || new Date().getFullYear().toString();
   var loadingEl = document.getElementById('lapBulananLoading');
@@ -6069,35 +6621,42 @@ function loadLaporanBulanan() {
 
   google.script.run
     .withSuccessHandler(function(res) {
+      if (reqToken !== currentToken || reqSeq !== laporanBulananReqSeq) return;
       if (loadingEl) loadingEl.classList.add('d-none');
-      if (!res || !res.success) {
-        if (handleAuthFailureIfExpired_(res)) return;
+      if (!res || !res.success || !res.period) {
+        if (btnCetak) btnCetak.disabled = !lastLaporanBulananData;
+        if (handleAuthFailureIfExpired_(res, reqToken)) return;
         Swal.fire('Gagal Memuat Laporan', (res && res.message) || 'Terjadi kesalahan.', 'error');
         return;
       }
 
       lastLaporanBulananData = res;
-      syncLaporanYearOptions(res.availableYears || [], res.period.year);
+      syncLaporanYearOptions(res.availableYears || [], res.period.year || tahun);
       renderLaporanBulananUI(res);
       if (btnCetak) btnCetak.disabled = false;
     })
     .withFailureHandler(function(err) {
+      if (reqToken !== currentToken || reqSeq !== laporanBulananReqSeq) return;
       if (loadingEl) loadingEl.classList.add('d-none');
+      if (btnCetak) btnCetak.disabled = !lastLaporanBulananData;
       Swal.fire('Error Server', err.toString(), 'error');
     })
-    .getLaporanBulananDashboard(currentToken, bulan, tahun);
+    .getLaporanBulananDashboard(reqToken, bulan, tahun);
 }
 
 function syncLaporanYearOptions(years, selectedYear) {
   var selTahun = document.getElementById('lapFilterTahun');
-  if (!selTahun || !years.length) return;
+  if (!selTahun || !Array.isArray(years) || !years.length) return;
   selTahun.innerHTML = years.map(function(y) {
-    return '<option value="' + escapeHtml(y) + '"' + (y === selectedYear ? ' selected' : '') + '>' + escapeHtml(y) + '</option>';
+    return '<option value="' + escapeHtml(y) + '"' + (String(y) === String(selectedYear) ? ' selected' : '') + '>' + escapeHtml(y) + '</option>';
   }).join('');
 }
 
 function renderLaporanBulananUI(res) {
-  var labelPeriode = (NAMA_BULAN_ID[res.period.month] || res.period.month) + ' ' + res.period.year;
+  if (!res) return;
+  var period = res.period || { month: 'ALL', year: new Date().getFullYear() };
+  var summary = res.summary || { ktp: 0, kk: 0, kematian: 0, pindah: 0, total: 0 };
+  var labelPeriode = (NAMA_BULAN_ID[period.month] || period.month) + ' ' + period.year;
   var subEl = document.getElementById('lapPeriodeSubtitle');
   if (subEl) subEl.innerText = 'Periode: ' + labelPeriode;
 
@@ -6106,11 +6665,11 @@ function renderLaporanBulananUI(res) {
     if (el) el.innerText = val;
   };
 
-  setVal('lapSumKtp', res.summary.ktp);
-  setVal('lapSumKk', res.summary.kk);
-  setVal('lapSumKematian', res.summary.kematian);
-  setVal('lapSumPindah', res.summary.pindah);
-  setVal('lapSumTotal', res.summary.total);
+  setVal('lapSumKtp', summary.ktp || 0);
+  setVal('lapSumKk', summary.kk || 0);
+  setVal('lapSumKematian', summary.kematian || 0);
+  setVal('lapSumPindah', summary.pindah || 0);
+  setVal('lapSumTotal', summary.total || 0);
 
   renderTabelRekapKelurahan(res);
   renderTabelRekapStatus(res);
@@ -6122,8 +6681,12 @@ function renderTabelRekapKelurahan(res) {
   var tbody = document.getElementById('tbodyRekapKelurahan');
   if (!tbody) return;
 
-  var rowsHtml = res.kelurahanOrder.map(function(kel) {
-    var d = res.kelurahan[kel] || { ktp: 0, kk: 0, kematian: 0, pindah: 0, total: 0 };
+  var kelOrder = Array.isArray(res.kelurahanOrder) ? res.kelurahanOrder : [];
+  var kelMap = res.kelurahan || {};
+  var summary = res.summary || { ktp: 0, kk: 0, kematian: 0, pindah: 0, total: 0 };
+
+  var rowsHtml = kelOrder.map(function(kel) {
+    var d = kelMap[kel] || { ktp: 0, kk: 0, kematian: 0, pindah: 0, total: 0 };
     if (kel === 'LAINNYA' && d.total === 0) return '';
     return `
       <tr>
@@ -6140,11 +6703,11 @@ function renderTabelRekapKelurahan(res) {
   rowsHtml += `
     <tr class="table-primary fw-bold">
       <td>TOTAL KESELURUHAN</td>
-      <td class="text-center">${res.summary.ktp}</td>
-      <td class="text-center">${res.summary.kk}</td>
-      <td class="text-center">${res.summary.kematian}</td>
-      <td class="text-center">${res.summary.pindah}</td>
-      <td class="text-center">${res.summary.total}</td>
+      <td class="text-center">${summary.ktp || 0}</td>
+      <td class="text-center">${summary.kk || 0}</td>
+      <td class="text-center">${summary.kematian || 0}</td>
+      <td class="text-center">${summary.pindah || 0}</td>
+      <td class="text-center">${summary.total || 0}</td>
     </tr>
   `;
 
@@ -6198,8 +6761,10 @@ function renderChartKelurahan(res) {
   if (!ctx || typeof Chart === 'undefined') return;
   if (chartKelurahanInstance) chartKelurahanInstance.destroy();
 
-  var labels = res.kelurahanOrder.filter(function(k) {
-    return k !== 'LAINNYA' || (res.kelurahan[k] && res.kelurahan[k].total > 0);
+  var kelOrder = Array.isArray(res.kelurahanOrder) ? res.kelurahanOrder : [];
+  var kelMap = res.kelurahan || {};
+  var labels = kelOrder.filter(function(k) {
+    return k !== 'LAINNYA' || (kelMap[k] && kelMap[k].total > 0);
   });
 
   chartKelurahanInstance = new Chart(ctx, {
@@ -6209,7 +6774,7 @@ function renderChartKelurahan(res) {
       datasets: [
         {
           label: 'KTP-el',
-          data: labels.map(function(k) { return (res.kelurahan[k] || {}).ktp || 0; }),
+          data: labels.map(function(k) { return (kelMap[k] || {}).ktp || 0; }),
           backgroundColor: '#4472C4',
           borderRadius: 0,
           categoryPercentage: 0.55,
@@ -6218,7 +6783,7 @@ function renderChartKelurahan(res) {
         },
         {
           label: 'Kartu Keluarga',
-          data: labels.map(function(k) { return (res.kelurahan[k] || {}).kk || 0; }),
+          data: labels.map(function(k) { return (kelMap[k] || {}).kk || 0; }),
           backgroundColor: '#ED7D31',
           borderRadius: 0,
           categoryPercentage: 0.55,
@@ -6227,7 +6792,7 @@ function renderChartKelurahan(res) {
         },
         {
           label: 'Akte Kematian',
-          data: labels.map(function(k) { return (res.kelurahan[k] || {}).kematian || 0; }),
+          data: labels.map(function(k) { return (kelMap[k] || {}).kematian || 0; }),
           backgroundColor: '#A5A5A5',
           borderRadius: 0,
           categoryPercentage: 0.55,
@@ -6236,7 +6801,7 @@ function renderChartKelurahan(res) {
         },
         {
           label: 'Surat Pindah',
-          data: labels.map(function(k) { return (res.kelurahan[k] || {}).pindah || 0; }),
+          data: labels.map(function(k) { return (kelMap[k] || {}).pindah || 0; }),
           backgroundColor: '#FFC000',
           borderRadius: 0,
           categoryPercentage: 0.55,
@@ -6352,12 +6917,15 @@ function printLaporanBulanan() {
   }
 
   var res = lastLaporanBulananData;
-  var labelPeriode = (NAMA_BULAN_ID[res.period.month] || res.period.month) + ' ' + res.period.year;
+  var period = res.period || { month: 'ALL', year: new Date().getFullYear() };
+  var kelMap = res.kelurahan || {};
+  var kelOrder = Array.isArray(res.kelurahanOrder) ? res.kelurahanOrder : [];
+  var labelPeriode = (NAMA_BULAN_ID[period.month] || period.month) + ' ' + period.year;
   var tglCetak = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
   var pencetak = (currentUser && currentUser.nama) ? currentUser.nama : 'Administrator';
 
-  var kelRows = res.kelurahanOrder.map(function(kel, idx) {
-    var d = res.kelurahan[kel] || { ktp: 0, kk: 0, kematian: 0, pindah: 0, total: 0 };
+  var kelRows = kelOrder.map(function(kel, idx) {
+    var d = kelMap[kel] || { ktp: 0, kk: 0, kematian: 0, pindah: 0, total: 0 };
     if (kel === 'LAINNYA' && d.total === 0) return '';
     return `
       <tr>
@@ -6604,15 +7172,27 @@ function printLaporanBulanan() {
   iframe.style.border = '0';
   document.body.appendChild(iframe);
 
+  var hasPrinted = false;
+  function triggerLaporanPrint() {
+    if (hasPrinted) return;
+    if (!iframe || !iframe.isConnected || !iframe.contentWindow) return;
+    hasPrinted = true;
+    try {
+      iframe.contentWindow.focus();
+      iframe.contentWindow.print();
+    } catch (e) {}
+  }
+
+  iframe.onload = function() {
+    setTimeout(triggerLaporanPrint, 120);
+  };
+
   var doc = iframe.contentWindow.document;
   doc.open();
   doc.write(printHtml);
   doc.close();
 
-  iframe.onload = function() {
-    iframe.contentWindow.focus();
-    iframe.contentWindow.print();
-  };
+  setTimeout(triggerLaporanPrint, 500);
 }
 
 
@@ -6656,6 +7236,7 @@ function loadPublicAnnouncement() {
       renderPublicBanner(res.data);
       populateAnnouncementForm(res.data);
     })
+    .withFailureHandler(function() {})
     .getPublicAnnouncement();
 }
 
@@ -6837,7 +7418,7 @@ function saveAnnouncementSettings() {
 // ==========================================================
 // 14E. MODUL HAK AKSES EDIT DATA OPERATOR (PER LAYANAN)
 // ==========================================================
-function fetchOperatorEditPermissions(callback, forceFetch) {
+function fetchOperatorEditPermissions(callback, forceFetch, onError) {
   if (!currentToken) return;
 
   var role = (currentUser && currentUser.role) ? currentUser.role.toString().toUpperCase().trim() : '';
@@ -6846,8 +7427,10 @@ function fetchOperatorEditPermissions(callback, forceFetch) {
     return;
   }
 
+  var reqToken = currentToken;
   google.script.run
     .withSuccessHandler(function(res) {
+      if (reqToken !== currentToken) return;
       if (res && res.success && res.permissions) {
         operatorEditPerms = {
           ktp: res.permissions.ktp === true,
@@ -6855,13 +7438,25 @@ function fetchOperatorEditPermissions(callback, forceFetch) {
           kk: res.permissions.kk === true,
           pindah: res.permissions.pindah === true
         };
+        if (typeof callback === 'function') callback(operatorEditPerms);
+      } else {
+        if (handleAuthFailureIfExpired_(res, reqToken)) return;
+        if (typeof onError === 'function') {
+          onError((res && res.message) || 'Gagal memuat pengaturan hak akses dari server.');
+        } else if (typeof callback === 'function') {
+          callback(operatorEditPerms);
+        }
       }
-      if (typeof callback === 'function') callback(operatorEditPerms);
     })
-    .withFailureHandler(function() {
-      if (typeof callback === 'function') callback(operatorEditPerms);
+    .withFailureHandler(function(err) {
+      if (reqToken !== currentToken) return;
+      if (typeof onError === 'function') {
+        onError(err ? err.toString() : 'Gagal terhubung ke server.');
+      } else if (typeof callback === 'function') {
+        callback(operatorEditPerms);
+      }
     })
-    .getOperatorEditPermissions(currentToken);
+    .getOperatorEditPermissions(reqToken);
 }
 
 function updatePermBadgeUI(key, isEnabled) {
@@ -6913,9 +7508,15 @@ function loadOperatorEditPermissionsUI() {
     return;
   }
 
+  var btnSave = document.getElementById('btnSaveEditPerms');
+  if (btnSave) btnSave.disabled = true;
+
   fetchOperatorEditPermissions(function(perms) {
     applyEditPermsToForm(perms);
-  }, true);
+    if (btnSave) btnSave.disabled = false;
+  }, true, function(errMsg) {
+    Swal.fire('Gagal Memuat Hak Akses', errMsg + ' Tombol simpan dinonaktifkan agar tidak menimpa pengaturan server.', 'error');
+  });
 }
 
 function saveOperatorEditPermissionsUI() {
@@ -6968,15 +7569,25 @@ function saveOperatorEditPermissionsUI() {
 // ==========================================================
 // 14F. MODUL STOK & SISA BLANGKO KTP-EL (BERSIH TANPA KOREKSI)
 // ==========================================================
+var isDeletingStokBlangko = false;
+
 function loadStokBlangkoSummary() {
   if (!currentToken) return;
+  var reqToken = currentToken;
   google.script.run
     .withSuccessHandler(function(res) {
+      if (reqToken !== currentToken) return;
       if (res && res.success && res.data) {
         renderStokBlangkoUI(res.data);
+      } else if (res && res.success === false) {
+        handleAuthFailureIfExpired_(res, reqToken);
       }
     })
-    .getStokBlangkoSummary(currentToken);
+    .withFailureHandler(function(err) {
+      if (reqToken !== currentToken) return;
+      console.error('Gagal memuat stok blangko:', err);
+    })
+    .getStokBlangkoSummary(reqToken);
 }
 
 function loadStokBlangko() {
@@ -7027,9 +7638,10 @@ function renderStokBlangkoUI(data) {
 
   tbody.innerHTML = riwayat.map(function(item) {
     var isKurang = (item.jenis === 'KOREKSI' || item.jenis === 'KELUAR');
+    var jmlNum = Math.abs(parseInt(item.jumlah, 10) || 0);
     var badgeJml = isKurang
-      ? '<span class="badge bg-danger-subtle text-danger">-' + (item.jumlah || 0) + '</span>'
-      : '<span class="badge bg-success-subtle text-success">+' + (item.jumlah || 0) + '</span>';
+      ? '<span class="badge bg-danger-subtle text-danger">-' + escapeHtml(String(jmlNum)) + '</span>'
+      : '<span class="badge bg-success-subtle text-success">+' + escapeHtml(String(jmlNum)) + '</span>';
 
     var safeId = encodeJsParam(item.idStok || '');
     var btnHapus = isAdmin
@@ -7085,11 +7697,13 @@ function submitBlangkoMasuk(e) {
 
   var btn = document.getElementById('btnSimpanBlangko');
   if (btn) btn.disabled = true;
-  Swal.showLoading();
+  var reqToken = currentToken;
+  showLoadingSwal_('Menyimpan Stok Blangko...');
 
   google.script.run
     .withSuccessHandler(function(res) {
       if (btn) btn.disabled = false;
+      if (reqToken !== currentToken) return;
       Swal.close();
 
       if (res && res.success) {
@@ -7101,16 +7715,17 @@ function submitBlangkoMasuk(e) {
         if (res.data) renderStokBlangkoUI(res.data);
         Swal.fire('Berhasil', res.message || 'Blangko masuk berhasil disimpan.', 'success');
       } else {
-        if (handleAuthFailureIfExpired_(res)) return;
+        if (handleAuthFailureIfExpired_(res, reqToken)) return;
         Swal.fire('Gagal', (res && res.message) || 'Gagal menyimpan stok blangko.', 'error');
       }
     })
     .withFailureHandler(function(err) {
       if (btn) btn.disabled = false;
+      if (reqToken !== currentToken) return;
       Swal.close();
       Swal.fire('Error', err.toString(), 'error');
     })
-    .simpanBlangkoMasuk(currentToken, {
+    .simpanBlangkoMasuk(reqToken, {
       tanggal: tanggal,
       jenis: 'MASUK',
       jumlah: jumlah,
@@ -7119,7 +7734,7 @@ function submitBlangkoMasuk(e) {
 }
 
 function hapusRiwayatStokBlangko(idStok) {
-  if (!currentToken || !idStok) return;
+  if (!currentToken || !idStok || isDeletingStokBlangko) return;
 
   Swal.fire({
     title: 'Hapus Riwayat Stok?',
@@ -7130,25 +7745,31 @@ function hapusRiwayatStokBlangko(idStok) {
     confirmButtonText: 'Ya, Hapus',
     cancelButtonText: 'Batal'
   }).then(function(result) {
-    if (!result.isConfirmed) return;
+    if (!result.isConfirmed || isDeletingStokBlangko) return;
 
-    Swal.showLoading();
+    isDeletingStokBlangko = true;
+    var reqToken = currentToken;
+    showLoadingSwal_('Menghapus Riwayat Stok...');
     google.script.run
       .withSuccessHandler(function(res) {
+        isDeletingStokBlangko = false;
+        if (reqToken !== currentToken) return;
         Swal.close();
         if (res && res.success) {
           if (res.data) renderStokBlangkoUI(res.data);
           Swal.fire('Terhapus', res.message || 'Riwayat stok berhasil dihapus.', 'success');
         } else {
-          if (handleAuthFailureIfExpired_(res)) return;
+          if (handleAuthFailureIfExpired_(res, reqToken)) return;
           Swal.fire('Gagal', (res && res.message) || 'Gagal menghapus riwayat.', 'error');
         }
       })
       .withFailureHandler(function(err) {
+        isDeletingStokBlangko = false;
+        if (reqToken !== currentToken) return;
         Swal.close();
         Swal.fire('Error', err.toString(), 'error');
       })
-      .hapusRiwayatBlangko(currentToken, idStok);
+      .hapusRiwayatBlangko(reqToken, idStok);
   });
 }
 
@@ -7195,15 +7816,24 @@ function exportToXlsxInstant(fileName, sheetName, headers, rows) {
 }
 
 function extractIsoDateForExport(tglStr, idData, prefixRegex) {
-  if (tglStr && tglStr.indexOf('-') > -1) {
-    var p = tglStr.split(' ')[0].split('-');
-    if (p.length === 3) {
-      if (p[0].length === 2 && p[2].length === 4) return p[2] + '-' + p[1] + '-' + p[0];
-      if (p[0].length === 4) return p[0] + '-' + p[1] + '-' + p[2];
+  if (tglStr !== undefined && tglStr !== null) {
+    var cleanDate = String(tglStr).trim().split('T')[0].split(' ')[0];
+    var sep = cleanDate.indexOf('-') > -1 ? '-' : (cleanDate.indexOf('/') > -1 ? '/' : '');
+    if (sep) {
+      var p = cleanDate.split(sep);
+      if (p.length === 3) {
+        var pad2 = function(v) { return ('0' + String(v).trim()).slice(-2); };
+        if (p[0].length === 4 && /^\d{4}$/.test(p[0]) && /^\d{1,2}$/.test(p[1]) && /^\d{1,2}$/.test(p[2])) {
+          return p[0] + '-' + pad2(p[1]) + '-' + pad2(p[2]);
+        }
+        if (p[2].length === 4 && /^\d{1,2}$/.test(p[0]) && /^\d{1,2}$/.test(p[1]) && /^\d{4}$/.test(p[2])) {
+          return p[2] + '-' + pad2(p[1]) + '-' + pad2(p[0]);
+        }
+      }
     }
   }
   if (idData && prefixRegex) {
-    var m = idData.match(prefixRegex);
+    var m = String(idData).match(prefixRegex);
     if (m) return m[1] + '-' + m[2] + '-' + m[3];
   }
   return '';
@@ -7211,6 +7841,8 @@ function extractIsoDateForExport(tglStr, idData, prefixRegex) {
 
 function exportKtpInstant(startStr, endStr) {
   var list = (typeof allDataList !== 'undefined' && Array.isArray(allDataList)) ? allDataList : [];
+  if (list.length === 0) return false;
+
   var filtered = list.filter(function(r) {
     if (!r) return false;
     var iso = extractIsoDateForExport(r.tglPengajuan, r.idData, /KTP-(\d{4})(\d{2})(\d{2})/);
@@ -7923,7 +8555,7 @@ function buildResiHtmlShell_(cfg) {
           <div class="sec-box">
             <div class="sec-head">Cek Status Berkas Mandiri</div>
             <div class="qr-box">
-              <img src="${qrUrls.primary}" alt="QR Cek Status" class="qr-img" onerror="this.onerror=null;this.src='${qrUrls.fallback}';">
+              <img src="${qrUrls.primary}" alt="QR Cek Status" class="qr-img" data-fallback-src="${qrUrls.fallback}" onerror="if(!this.dataset.fallbackState){this.dataset.fallbackState='switching';this.src=this.dataset.fallbackSrc;}else{this.dataset.fallbackState='failed';this.onerror=null;}">
               <div class="qr-title">SCAN UNTUK CEK STATUS ONLINE</div>
               <div class="qr-desc">Scan memakai Kamera HP / Google Lens lalu masukkan NIK untuk melacak status berkas secara real-time.</div>
             </div>
@@ -7948,7 +8580,19 @@ function buildResiHtmlShell_(cfg) {
 </html>`;
 }
 
+var resiPrintFallbackTimer_ = null;
+var resiPrintDelayTimer_ = null;
+
 function openResiPrintFrame_(htmlContent) {
+  if (resiPrintFallbackTimer_) {
+    clearTimeout(resiPrintFallbackTimer_);
+    resiPrintFallbackTimer_ = null;
+  }
+  if (resiPrintDelayTimer_) {
+    clearTimeout(resiPrintDelayTimer_);
+    resiPrintDelayTimer_ = null;
+  }
+
   var oldFrame = document.getElementById('printResiFrame');
   if (oldFrame) oldFrame.remove();
 
@@ -7965,18 +8609,46 @@ function openResiPrintFrame_(htmlContent) {
   var hasPrinted = false;
   function triggerPrint() {
     if (hasPrinted) return;
+    if (!iframe || !iframe.isConnected || !iframe.contentWindow) return;
     hasPrinted = true;
-    setTimeout(function() {
+    if (resiPrintFallbackTimer_) {
+      clearTimeout(resiPrintFallbackTimer_);
+      resiPrintFallbackTimer_ = null;
+    }
+    resiPrintDelayTimer_ = setTimeout(function() {
+      resiPrintDelayTimer_ = null;
+      if (!iframe || !iframe.isConnected || !iframe.contentWindow) return;
       iframe.contentWindow.focus();
       iframe.contentWindow.print();
     }, 200);
   }
 
   iframe.onload = function() {
-    var img = iframe.contentWindow.document.querySelector('.qr-img');
-    if (img && !img.complete) {
-      img.addEventListener('load', triggerPrint, { once: true });
-      img.addEventListener('error', triggerPrint, { once: true });
+    if (!iframe || !iframe.isConnected || !iframe.contentWindow) return;
+    var frameDoc = iframe.contentWindow.document;
+    var img = frameDoc ? frameDoc.querySelector('.qr-img') : null;
+    if (img) {
+      var onImgDone = function() {
+        triggerPrint();
+      };
+      var onImgError = function() {
+        if (img.dataset.fallbackState === 'switching') {
+          img.dataset.fallbackState = 'tried';
+          return;
+        }
+        triggerPrint();
+      };
+      if (!img.complete) {
+        img.addEventListener('load', onImgDone, { once: true });
+        img.addEventListener('error', onImgError);
+      } else if (img.naturalWidth === 0 && img.dataset.fallbackSrc && !img.dataset.fallbackState) {
+        img.dataset.fallbackState = 'tried';
+        img.addEventListener('load', onImgDone, { once: true });
+        img.addEventListener('error', triggerPrint, { once: true });
+        img.src = img.dataset.fallbackSrc;
+      } else {
+        triggerPrint();
+      }
     } else {
       triggerPrint();
     }
@@ -7987,7 +8659,7 @@ function openResiPrintFrame_(htmlContent) {
   doc.write(htmlContent);
   doc.close();
 
-  setTimeout(triggerPrint, 2500);
+  resiPrintFallbackTimer_ = setTimeout(triggerPrint, 3500);
 }
 
 function renderAndPrintResiKTP_(groupItems) {
@@ -8002,11 +8674,12 @@ function renderAndPrintResiKTP_(groupItems) {
   for (var i = 0; i < 5; i++) {
     var g = listToPrint[i];
     if (g) {
-      if (!noHpGabung && g.noHp && g.noHp !== '-') noHpGabung = g.noHp;
+      var hpVal = g.noHp || g.noWhatsapp || '';
+      if (!noHpGabung && hpVal && hpVal !== '-') noHpGabung = hpVal;
       var jnsU = (g.jnsPengajuan || '').toString().toUpperCase().trim();
       if (jnsU.indexOf('PEMULA') > -1 || jnsU.indexOf('BARU') > -1) hasPemula = true;
       else if (jnsU.indexOf('HILANG') > -1) hasHilang = true;
-      else if (jnsU.indexOf('RUSAK') > -1 || jnsU.indexOf('GANTI') > -1 || jnsU.indexOf('PERUBAHAN') > -1) hasRusak = true;
+      else if (jnsU.indexOf('RUSAK') > -1 || jnsU.indexOf('GANTI') > -1) hasRusak = true;
       else if (jnsU && lainnyaLabels.indexOf(jnsU) === -1) lainnyaLabels.push(jnsU);
 
       rowsHtml += `
@@ -8139,8 +8812,7 @@ function printResiKTP(idData, fallbackItem) {
 
       var rowDateKey = normalizeResiDateKey_(row.tglPengajuan);
       var isSameDate = (rowDateKey === targetDateKey);
-      var statusU = (row.status || '').toString().toUpperCase();
-      var isAktif = statusU.indexOf('DIAMBIL') === -1;
+      var isAktif = normalizeStatusKey_(row.status) !== 'SUDAH DIAMBIL';
 
       if (isSameDate || isAktif) {
         addCandidate(row, isSameDate);
@@ -8154,6 +8826,7 @@ function printResiKTP(idData, fallbackItem) {
   }
 
   candidates.sort(function(a, b) {
+    if (a.isCurrent !== b.isCurrent) return a.isCurrent ? -1 : 1;
     if (a.sameDate !== b.sameDate) return a.sameDate ? -1 : 1;
     return String(a.data.idData || '').localeCompare(String(b.data.idData || ''));
   });
@@ -8330,6 +9003,7 @@ function getPublicUpdateTargetEl_(mode) {
 }
 
 function hidePublicUpdateHint_() {
+  publicSearchReqSeq++;
   ['publicUpdateInfo', 'publicUpdateInfoKematian'].forEach(function(id) {
     var el = document.getElementById(id);
     if (el) {
@@ -8389,6 +9063,8 @@ document.addEventListener('DOMContentLoaded', function() {
       var hasVal = !!(unifiedInp.value || '').trim();
       if (clearBtn) clearBtn.classList.toggle('d-none', !hasVal);
       if (!hasVal) {
+        if (typeof publicMainSearchSeq !== 'undefined') publicMainSearchSeq++;
+        safeToggleDisplay('publicSearchLoading', false);
         hidePublicUpdateHint_();
         safeToggleDisplay('publicResultContainerWrap', false);
         safeToggleDisplay('publicResultContainer', false);
@@ -8501,45 +9177,55 @@ function openModalLaporanKtpPdf() {
 }
 
 function fetchAndGenerateLaporanKtpPdf_(tglAwal, tglAkhir) {
-  var token = (typeof currentToken !== 'undefined' && currentToken) ? currentToken : '';
-  if (!token) {
+  var reqToken = (typeof currentToken !== 'undefined' && currentToken) ? currentToken : '';
+  if (!reqToken) {
     Swal.fire('Sesi Habis', 'Silakan login kembali terlebih dahulu.', 'error');
     return;
   }
 
-  Swal.fire({
-    title: 'Menyiapkan Laporan PDF...',
-    text: 'Mengambil & menyaring data berstatus SELESAI / SUDAH DIAMBIL',
-    allowOutsideClick: false,
-    didOpen: function() { Swal.showLoading(); }
-  });
+  showLoadingSwal_(
+    'Menyiapkan Laporan PDF...',
+    'Mengambil & menyaring data berstatus SELESAI / SUDAH DIAMBIL'
+  );
 
   google.script.run
     .withSuccessHandler(function(res) {
+      if (currentToken !== reqToken) return;
       Swal.close();
       if (!res || !res.success) {
-        if (handleAuthFailureIfExpired_(res)) return;
+        if (handleAuthFailureIfExpired_(res, reqToken)) return;
         Swal.fire('Gagal', (res && res.message) ? res.message : 'Gagal mengambil data laporan.', 'error');
         return;
       }
 
       var filteredRes = filterLaporanKtpPdfRows_(res);
+      filteredRes.tglAwalYmd = filteredRes.tglAwalYmd || tglAwal;
+      filteredRes.tglAkhirYmd = filteredRes.tglAkhirYmd || tglAkhir;
+
       if (!filteredRes.rows || filteredRes.rows.length === 0) {
-        Swal.fire('Data Kosong', 'Tidak ada pengajuan KTP berstatus SELESAI atau SUDAH DIAMBIL pada periode ' + filteredRes.tglAwal + ' s.d. ' + filteredRes.tglAkhir + '.', 'info');
+        Swal.fire('Data Kosong', 'Tidak ada pengajuan KTP berstatus SELESAI atau SUDAH DIAMBIL pada periode ' + (filteredRes.tglAwal || tglAwal) + ' s.d. ' + (filteredRes.tglAkhir || tglAkhir) + '.', 'info');
         return;
       }
 
-      if (window.jspdf && window.jspdf.jsPDF) {
+      var hasJsPdfAutoTable = !!(
+        window.jspdf &&
+        window.jspdf.jsPDF &&
+        window.jspdf.jsPDF.API &&
+        typeof window.jspdf.jsPDF.API.autoTable === 'function'
+      );
+
+      if (hasJsPdfAutoTable) {
         buildLaporanKtpJsPdf_(filteredRes);
       } else {
         printLaporanKtpFallback_(filteredRes);
       }
     })
     .withFailureHandler(function(err) {
+      if (currentToken !== reqToken) return;
       Swal.close();
       Swal.fire('Error', err ? err.toString() : 'Terjadi kesalahan koneksi server.', 'error');
     })
-    .getLaporanKtpPdfData(token, tglAwal, tglAkhir);
+    .getLaporanKtpPdfData(reqToken, tglAwal, tglAkhir);
 }
 
 function buildLaporanKtpJsPdf_(res) {
@@ -8550,7 +9236,8 @@ function buildLaporanKtpJsPdf_(res) {
   var petugas = (currentUser && currentUser.nama) ? currentUser.nama : '-';
   var nowStr = new Date().toLocaleString('id-ID', {
     day: '2-digit', month: '2-digit', year: 'numeric',
-    hour: '2-digit', minute: '2-digit'
+    hour: '2-digit', minute: '2-digit',
+    timeZone: 'Asia/Jakarta'
   }) + ' WIB';
 
   doc.setTextColor(27, 54, 93);
@@ -8576,24 +9263,27 @@ function buildLaporanKtpJsPdf_(res) {
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(8.5);
   doc.setTextColor(15, 23, 42);
-  doc.text('Periode Tanggal Pengajuan : ' + res.tglAwal + ' s.d. ' + res.tglAkhir + '   |   Status: SELESAI & SUDAH DIAMBIL', 10, 30.5);
+  doc.text('Periode Tanggal Pengajuan : ' + (res.tglAwal || '-') + ' s.d. ' + (res.tglAkhir || '-') + '   |   Status: SELESAI & SUDAH DIAMBIL', 10, 30.5);
 
   doc.setFont('helvetica', 'normal');
   doc.text('Total Data: ' + res.totalData + ' pengajuan  |  Dicetak: ' + nowStr, pageW - 10, 30.5, { align: 'right' });
 
   var bodyRows = res.rows.map(function(row, idx) {
+    var jmlBlangko = (row.jumlahBlangko !== undefined && row.jumlahBlangko !== null && row.jumlahBlangko !== '')
+      ? String(row.jumlahBlangko)
+      : '-';
     return [
       idx + 1,
-      row.idData,
-      row.nama,
-      row.noKk,
-      row.nik,
-      row.kelurahan,
-      row.jnsPengajuan,
-      row.tglPengajuan,
-      row.jumlahBlangko,
-      row.tglCetak,
-      row.catatan
+      row.idData || '-',
+      row.nama || '-',
+      row.noKk || '-',
+      row.nik || '-',
+      row.kelurahan || '-',
+      row.jnsPengajuan || '-',
+      row.tglPengajuan || '-',
+      jmlBlangko,
+      row.tglCetak || '-',
+      row.catatan || '-'
     ];
   });
 
@@ -8668,7 +9358,7 @@ function buildLaporanKtpJsPdf_(res) {
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(8.5);
   doc.setTextColor(15, 23, 42);
-  doc.text('Batam, ' + new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' }), signX, finalY, { align: 'center' });
+  doc.text('Batam, ' + new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta' }), signX, finalY, { align: 'center' });
   doc.text('Petugas Pelayanan,', signX, finalY + 5, { align: 'center' });
 
   doc.setFont('helvetica', 'bold');
@@ -8687,26 +9377,31 @@ function buildLaporanKtpJsPdf_(res) {
     doc.text('Halaman ' + p + ' dari ' + totalPages, pageW - 10, pageH - 6, { align: 'right' });
   }
 
-  var fileName = 'Laporan_Pengajuan_KTP_' + res.tglAwalYmd + '_sd_' + res.tglAkhirYmd + '.pdf';
+  var startYmd = String(res.tglAwalYmd || res.tglAwal || 'AWAL').replace(/[^\w-]/g, '_');
+  var endYmd = String(res.tglAkhirYmd || res.tglAkhir || 'AKHIR').replace(/[^\w-]/g, '_');
+  var fileName = 'Laporan_Pengajuan_KTP_' + startYmd + '_sd_' + endYmd + '.pdf';
   doc.save(fileName);
 }
 
 function printLaporanKtpFallback_(res) {
   var petugas = (currentUser && currentUser.nama) ? currentUser.nama : '-';
   var trHtml = res.rows.map(function(row, idx) {
+    var jmlBlangko = (row.jumlahBlangko !== undefined && row.jumlahBlangko !== null && row.jumlahBlangko !== '')
+      ? String(row.jumlahBlangko)
+      : '-';
     return `
       <tr>
         <td class="tc">${idx + 1}</td>
-        <td>${escapeHtml(row.idData)}</td>
-        <td>${escapeHtml(row.nama)}</td>
-        <td class="tc mono">${escapeHtml(row.noKk)}</td>
-        <td class="tc mono">${escapeHtml(row.nik)}</td>
-        <td>${escapeHtml(row.kelurahan)}</td>
-        <td>${escapeHtml(row.jnsPengajuan)}</td>
-        <td class="tc">${escapeHtml(row.tglPengajuan)}</td>
-        <td class="tc fw">${escapeHtml(String(row.jumlahBlangko))}</td>
-        <td class="tc">${escapeHtml(row.tglCetak)}</td>
-        <td>${escapeHtml(row.catatan)}</td>
+        <td>${escapeHtml(row.idData || '-')}</td>
+        <td>${escapeHtml(row.nama || '-')}</td>
+        <td class="tc mono">${escapeHtml(row.noKk || '-')}</td>
+        <td class="tc mono">${escapeHtml(row.nik || '-')}</td>
+        <td>${escapeHtml(row.kelurahan || '-')}</td>
+        <td>${escapeHtml(row.jnsPengajuan || '-')}</td>
+        <td class="tc">${escapeHtml(row.tglPengajuan || '-')}</td>
+        <td class="tc fw">${escapeHtml(jmlBlangko)}</td>
+        <td class="tc">${escapeHtml(row.tglCetak || '-')}</td>
+        <td>${escapeHtml(row.catatan || '-')}</td>
       </tr>
     `;
   }).join('');
@@ -8793,8 +9488,12 @@ function initAppSession() {
 
   if (savedToken && savedUser) {
     try {
+      var parsedUser = JSON.parse(savedUser);
+      if (!parsedUser || typeof parsedUser !== 'object') {
+        throw new Error('Invalid session user');
+      }
       currentToken = savedToken;
-      currentUser = JSON.parse(savedUser);
+      currentUser = parsedUser;
 
       var nameEl = document.getElementById('adminNavName');
       var roleEl = document.getElementById('adminRoleBadge');
@@ -8804,6 +9503,8 @@ function initAppSession() {
       showAdminView();
       return;
     } catch (e) {
+      currentToken = null;
+      currentUser = null;
       sessionStorage.removeItem('ktp_token');
       sessionStorage.removeItem('ktp_user');
     }
@@ -8900,44 +9601,49 @@ function findTabelPengajuanKtp_() {
 }
 
 function salinSemuaNikKtp() {
-  var table = findTabelPengajuanKtp_();
-  if (!table) {
-    Swal.fire('Info', 'Tabel Daftar Pengajuan KTP tidak ditemukan.', 'info');
-    return;
-  }
-
-  var ths = table.querySelectorAll('thead th');
-  var nikColIdx = -1;
-  for (var i = 0; i < ths.length; i++) {
-    var label = (ths[i].textContent || '').toUpperCase().replace(/[^A-Z]/g, '');
-    if (label === 'NIK') {
-      nikColIdx = i;
-      break;
-    }
-  }
-
-  if (nikColIdx === -1) {
-    Swal.fire('Info', 'Kolom NIK tidak ditemukan pada tabel.', 'info');
-    return;
-  }
-
-  var rows = [];
-  if (window.jQuery && jQuery.fn && jQuery.fn.DataTable && jQuery.fn.DataTable.isDataTable(table)) {
-    rows = jQuery(table).DataTable().rows({ search: 'applied' }).nodes().toArray();
-  } else {
-    rows = Array.prototype.slice.call(table.querySelectorAll('tbody tr'));
-  }
-
   var nikList = [];
-  rows.forEach(function(tr) {
-    if (tr.style && tr.style.display === 'none') return;
-    var cells = tr.querySelectorAll('td');
-    if (!cells || cells.length <= nikColIdx) return;
-    var raw = (cells[nikColIdx].textContent || '').replace(/\D/g, '');
-    if (raw.length >= 16) {
-      nikList.push(raw.substring(0, 16));
+
+  if (typeof filteredDataList !== 'undefined' && Array.isArray(filteredDataList)) {
+    filteredDataList.forEach(function(item) {
+      if (!item) return;
+      var raw = String(item.nik || '').replace(/\D/g, '');
+      if (raw.length >= 16) {
+        nikList.push(raw.substring(0, 16));
+      }
+    });
+  } else {
+    var table = findTabelPengajuanKtp_();
+    if (!table) {
+      Swal.fire('Info', 'Tabel Daftar Pengajuan KTP tidak ditemukan.', 'info');
+      return;
     }
-  });
+
+    var ths = table.querySelectorAll('thead th');
+    var nikColIdx = -1;
+    for (var i = 0; i < ths.length; i++) {
+      var label = (ths[i].textContent || '').toUpperCase().replace(/[^A-Z]/g, '');
+      if (label === 'NIK') {
+        nikColIdx = i;
+        break;
+      }
+    }
+
+    if (nikColIdx === -1) {
+      Swal.fire('Info', 'Kolom NIK tidak ditemukan pada tabel.', 'info');
+      return;
+    }
+
+    var rows = Array.prototype.slice.call(table.querySelectorAll('tbody tr'));
+    rows.forEach(function(tr) {
+      if (tr.style && tr.style.display === 'none') return;
+      var cells = tr.querySelectorAll('td');
+      if (!cells || cells.length <= nikColIdx) return;
+      var raw = (cells[nikColIdx].textContent || '').replace(/\D/g, '');
+      if (raw.length >= 16) {
+        nikList.push(raw.substring(0, 16));
+      }
+    });
+  }
 
   if (nikList.length === 0) {
     Swal.fire('Data Kosong', 'Tidak ada NIK yang tampil untuk disalin.', 'info');
@@ -8953,7 +9659,7 @@ function salinSemuaNikKtp() {
     function() {
       Swal.fire({
         title: 'Salin ' + nikList.length + ' NIK',
-        html: '<textarea id="manualCopyNikBox" class="form-control font-monospace small" rows="8" readonly>' + joinedText + '</textarea>',
+        html: '<textarea id="manualCopyNikBox" class="form-control font-monospace small" rows="8" readonly>' + escapeHtml(joinedText) + '</textarea>',
         confirmButtonText: 'Tutup',
         didOpen: function() {
           var box = document.getElementById('manualCopyNikBox');
@@ -8972,14 +9678,36 @@ document.addEventListener('click', function(e) {
   var rawText = (td.textContent || '').trim();
   if (!/^\d{16}$/.test(rawText)) return;
 
+  var labelPrefix = 'NIK';
+  var tbl = td.closest('table');
+  if (tbl && typeof td.cellIndex === 'number') {
+    var ths = tbl.querySelectorAll('thead th');
+    var headerText = (ths && ths[td.cellIndex]) ? (ths[td.cellIndex].textContent || '').toUpperCase() : '';
+    if (headerText.indexOf('KK') > -1 && headerText.indexOf('NIK') === -1) {
+      labelPrefix = 'No. KK';
+    } else if (!headerText) {
+      var prevTd = td.previousElementSibling;
+      var prevText = prevTd ? (prevTd.textContent || '').toUpperCase() : '';
+      if (prevText.indexOf('KK') > -1 && prevText.indexOf('NIK') === -1) {
+        labelPrefix = 'No. KK';
+      }
+    }
+  }
+
   copyTextToClipboardSafe_(rawText, function() {
-    var prevBg = td.style.backgroundColor;
+    if (td._copyFlashTimer) {
+      clearTimeout(td._copyFlashTimer);
+      td._copyFlashTimer = null;
+    } else {
+      td._copyOrigBg = td.style.backgroundColor || '';
+    }
     td.style.transition = 'background-color 0.2s ease';
     td.style.backgroundColor = '#d1e7dd';
-    setTimeout(function() {
-      td.style.backgroundColor = prevBg || '';
+    td._copyFlashTimer = setTimeout(function() {
+      td.style.backgroundColor = td._copyOrigBg || '';
+      td._copyFlashTimer = null;
     }, 600);
-    showCopyNikToast_('NIK ' + rawText + ' tersalin!');
+    showCopyNikToast_(labelPrefix + ' ' + rawText + ' tersalin!');
   });
 });
 
@@ -8990,6 +9718,15 @@ document.addEventListener('click', function(e) {
 function resetFormGantiPassword() {
   var form = document.getElementById('formGantiPasswordMandiri');
   if (form) form.reset();
+  ['gpOldPassword', 'gpNewPassword', 'gpConfirmPassword'].forEach(function(id) {
+    var inp = document.getElementById(id);
+    if (inp) inp.type = 'password';
+  });
+  if (form) {
+    form.querySelectorAll('button i.bi-eye-slash').forEach(function(icon) {
+      icon.className = 'bi bi-eye';
+    });
+  }
   var strEl = document.getElementById('gpStrengthLabel');
   var matchEl = document.getElementById('gpMatchFeedback');
   if (strEl) { strEl.innerText = ''; strEl.className = 'fw-semibold'; }
@@ -9077,26 +9814,30 @@ function submitGantiPassword(event) {
   google.script.run
     .withSuccessHandler(function(res) {
       if (btn) { btn.disabled = false; btn.innerHTML = originalHtml; }
+      if (token !== currentToken) return;
       if (res && res.success) {
         resetFormGantiPassword();
         Swal.fire({ icon: 'success', title: 'Berhasil', text: res.message });
       } else {
-        if (handleAuthFailureIfExpired_(res)) return;
+        if (handleAuthFailureIfExpired_(res, token)) return;
         Swal.fire({ icon: 'error', title: 'Gagal', text: (res && res.message) ? res.message : 'Gagal mengganti password.' });
       }
     })
     .withFailureHandler(function(err) {
       if (btn) { btn.disabled = false; btn.innerHTML = originalHtml; }
+      if (token !== currentToken) return;
       Swal.fire({ icon: 'error', title: 'Error', text: err ? err.toString() : 'Terjadi kesalahan server.' });
     })
     .changeOwnPassword(token, oldPass, newPass);
 }
 
-// Otomatis sembunyikan halaman Ganti Password saat menu sidebar lain diklik
+// Otomatis sembunyikan halaman Ganti Password saat menu sidebar lain diklik (kecuali tombol Logout)
 (function() {
   document.addEventListener('click', function(e) {
     var link = e.target && e.target.closest ? e.target.closest('#adminSidebarMenu .nav-link') : null;
     if (!link || link.id === 'navGantiPassword') return;
+    var onclickAttr = (link.getAttribute('onclick') || '').toLowerCase();
+    if (onclickAttr.indexOf('handlelogout') > -1 || link.classList.contains('text-danger')) return;
     var gpSec = document.getElementById('adminSectionGantiPassword');
     if (gpSec) gpSec.classList.add('d-none');
     var gpNav = document.getElementById('navGantiPassword');
@@ -9141,46 +9882,65 @@ function render2FAStatusUI_(isEnabled) {
 
 function load2FAStatusUI() {
   if (!currentToken) return;
+  var reqToken = currentToken;
   var badge = document.getElementById('badge2FAStatus');
+  var btnStart = document.getElementById('btnStartSetup2FA');
+  var btnDisable = document.getElementById('btnDisableOwn2FA');
+
   if (badge) {
     badge.className = 'badge bg-secondary rounded-pill px-3 py-2';
     badge.innerText = 'Memuat...';
   }
   cancelSetup2FA();
+  if (btnStart) btnStart.disabled = true;
+  if (btnDisable) btnDisable.disabled = true;
 
   google.script.run
     .withSuccessHandler(function(res) {
+      if (reqToken !== currentToken) return;
+      if (btnStart) btnStart.disabled = false;
+      if (btnDisable) btnDisable.disabled = false;
+
       if (res && res.success) {
         render2FAStatusUI_(res.enabled === true);
       } else {
-        if (handleAuthFailureIfExpired_(res)) return;
-        render2FAStatusUI_(false);
+        if (handleAuthFailureIfExpired_(res, reqToken)) return;
+        if (badge) {
+          badge.className = 'badge bg-warning text-dark rounded-pill px-3 py-2';
+          badge.innerText = 'Gagal Memuat';
+        }
+        if (btnStart) btnStart.classList.add('d-none');
+        if (btnDisable) btnDisable.classList.add('d-none');
       }
     })
     .withFailureHandler(function() {
-      render2FAStatusUI_(false);
+      if (reqToken !== currentToken) return;
+      if (btnStart) { btnStart.disabled = false; btnStart.classList.add('d-none'); }
+      if (btnDisable) { btnDisable.disabled = false; btnDisable.classList.add('d-none'); }
+      if (badge) {
+        badge.className = 'badge bg-warning text-dark rounded-pill px-3 py-2';
+        badge.innerText = 'Gagal Memuat';
+      }
     })
-    .get2FAStatus(currentToken);
+    .get2FAStatus(reqToken);
 }
 
 function startSetup2FA() {
   if (!currentToken) return;
+  var reqToken = currentToken;
   var btn = document.getElementById('btnStartSetup2FA');
   if (btn) btn.disabled = true;
 
-  Swal.fire({
-    title: 'Membuat QR Code 2FA...',
-    allowOutsideClick: false,
-    didOpen: function() { Swal.showLoading(); }
-  });
+  showLoadingSwal_('Membuat QR Code 2FA...');
 
   google.script.run
     .withSuccessHandler(function(res) {
       if (btn) btn.disabled = false;
+      if (reqToken !== currentToken) return;
       Swal.close();
 
       if (!res || !res.success) {
-        if (handleAuthFailureIfExpired_(res)) return;
+        if (handleAuthFailureIfExpired_(res, reqToken)) return;
         Swal.fire('Gagal', (res && res.message) || 'Gagal memulai setup 2FA.', 'error');
         return;
       }
@@ -9194,15 +9954,19 @@ function startSetup2FA() {
       if (otpEl) otpEl.value = '';
       if (qrEl) {
         qrEl.innerHTML = '';
-        if (typeof QRCode !== 'undefined') {
-          new QRCode(qrEl, {
-            text: res.otpAuthUrl,
-            width: 185,
-            height: 185,
-            colorDark: '#0f172a',
-            colorLight: '#ffffff',
-            correctLevel: QRCode.CorrectLevel.M
-          });
+        if (typeof QRCode !== 'undefined' && res.otpAuthUrl) {
+          try {
+            new QRCode(qrEl, {
+              text: res.otpAuthUrl,
+              width: 185,
+              height: 185,
+              colorDark: '#0f172a',
+              colorLight: '#ffffff',
+              correctLevel: QRCode.CorrectLevel.M
+            });
+          } catch (qrErr) {
+            qrEl.innerHTML = '<div class="small text-muted p-3">QR Code gagal dibuat otomatis. Gunakan kode kunci manual di bawah ini pada Google Authenticator.</div>';
+          }
         } else {
           qrEl.innerHTML = '<div class="small text-muted p-3">QR library tidak termuat. Gunakan kode kunci manual di bawah ini di Google Authenticator.</div>';
         }
@@ -9214,10 +9978,11 @@ function startSetup2FA() {
     })
     .withFailureHandler(function(err) {
       if (btn) btn.disabled = false;
+      if (reqToken !== currentToken) return;
       Swal.close();
       Swal.fire('Error Server', err.toString(), 'error');
     })
-    .initSetup2FA(currentToken);
+    .initSetup2FA(reqToken);
 }
 
 function cancelSetup2FA() {
@@ -9241,9 +10006,16 @@ function copySetup2FASecret() {
   var secretEl = document.getElementById('setup2FASecretKey');
   var val = secretEl ? secretEl.value.trim() : '';
   if (!val) return;
-  copyTextToClipboardSafe_(val, function() {
-    showCopyNikToast_('Kunci setup 2FA berhasil disalin!');
-  });
+  copyTextToClipboardSafe_(
+    val,
+    function() {
+      showCopyNikToast_('Kunci setup 2FA berhasil disalin!');
+    },
+    function() {
+      if (secretEl) { secretEl.focus(); secretEl.select(); }
+      Swal.fire('Salin Manual', 'Browser menolak salin otomatis. Silakan tekan Ctrl+C untuk menyalin kunci setup 2FA yang tersorot.', 'info');
+    }
+  );
 }
 
 function confirmSetup2FAUI() {
@@ -9257,18 +10029,16 @@ function confirmSetup2FAUI() {
     return;
   }
 
+  var reqToken = currentToken;
   var btn = document.getElementById('btnConfirm2FA');
   if (btn) btn.disabled = true;
 
-  Swal.fire({
-    title: 'Memverifikasi & Mengaktifkan 2FA...',
-    allowOutsideClick: false,
-    didOpen: function() { Swal.showLoading(); }
-  });
+  showLoadingSwal_('Memverifikasi & Mengaktifkan 2FA...');
 
   google.script.run
     .withSuccessHandler(function(res) {
       if (btn) btn.disabled = false;
+      if (reqToken !== currentToken) return;
       Swal.close();
 
       if (res && res.success) {
@@ -9276,16 +10046,17 @@ function confirmSetup2FAUI() {
         render2FAStatusUI_(true);
         Swal.fire('Berhasil', res.message, 'success');
       } else {
-        if (handleAuthFailureIfExpired_(res)) return;
+        if (handleAuthFailureIfExpired_(res, reqToken)) return;
         Swal.fire('Verifikasi Gagal', (res && res.message) || 'Kode OTP tidak cocok.', 'error');
       }
     })
     .withFailureHandler(function(err) {
       if (btn) btn.disabled = false;
+      if (reqToken !== currentToken) return;
       Swal.close();
       Swal.fire('Error Server', err.toString(), 'error');
     })
-    .confirmSetup2FA(currentToken, otp);
+    .confirmSetup2FA(reqToken, otp);
 }
 
 function promptDisableOwn2FA() {
@@ -9327,29 +10098,32 @@ function promptDisableOwn2FA() {
   }).then(function(res) {
     if (!res.isConfirmed || !res.value) return;
 
-    Swal.showLoading();
+    var reqToken = currentToken;
+    showLoadingSwal_('Menonaktifkan 2FA...');
     google.script.run
       .withSuccessHandler(function(resp) {
+        if (reqToken !== currentToken) return;
         Swal.close();
         if (resp && resp.success) {
           render2FAStatusUI_(false);
           Swal.fire('Berhasil', resp.message, 'success');
         } else {
-          if (handleAuthFailureIfExpired_(resp)) return;
+          if (handleAuthFailureIfExpired_(resp, reqToken)) return;
           Swal.fire('Gagal', (resp && resp.message) || 'Gagal menonaktifkan 2FA.', 'error');
         }
       })
       .withFailureHandler(function(err) {
+        if (reqToken !== currentToken) return;
         Swal.close();
         Swal.fire('Error Server', err.toString(), 'error');
       })
-      .disableOwn2FA(currentToken, res.value.pass, res.value.otp);
+      .disableOwn2FA(reqToken, res.value.pass, res.value.otp);
   });
 }
 
 function confirmReset2FAUser(idUser, username) {
   Swal.fire({
-    title: 'Reset 2FA (' + username + ')?',
+    title: 'Reset 2FA (' + escapeHtml(username) + ')?',
     text: 'Google Authenticator pada akun ini akan dinonaktifkan agar pengguna bisa login ulang dengan password saja.',
     icon: 'warning',
     showCancelButton: true,
@@ -9359,22 +10133,25 @@ function confirmReset2FAUser(idUser, username) {
   }).then(function(res) {
     if (!res.isConfirmed) return;
 
-    Swal.showLoading();
+    var reqToken = currentToken;
+    showLoadingSwal_('Mereset 2FA Pengguna...');
     google.script.run
       .withSuccessHandler(function(resp) {
+        if (reqToken !== currentToken) return;
         Swal.close();
         if (resp && resp.success) {
           Swal.fire('Berhasil', resp.message, 'success');
         } else {
-          if (handleAuthFailureIfExpired_(resp)) return;
+          if (handleAuthFailureIfExpired_(resp, reqToken)) return;
           Swal.fire('Gagal', (resp && resp.message) || 'Gagal mereset 2FA pengguna.', 'error');
         }
       })
       .withFailureHandler(function(err) {
+        if (reqToken !== currentToken) return;
         Swal.close();
         Swal.fire('Error Server', err.toString(), 'error');
       })
-      .reset2FAUser(currentToken, idUser);
+      .reset2FAUser(reqToken, idUser);
   });
 }
 
@@ -9613,12 +10390,14 @@ function syncPublicLaporanYearOptions(years, selectedYear) {
   }).join('');
 }
 
+var publicLaporanReqSeq = 0;
+
 function loadPublicLaporanSebaran(force) {
   var chartCanvas = document.getElementById('publicChartSebaranKelurahan');
   if (!chartCanvas) return;
 
   initPublicLaporanFilters();
-  if (!force && isPublicLaporanLoading) return;
+  var reqSeq = ++publicLaporanReqSeq;
   isPublicLaporanLoading = true;
 
   var bulan = (document.getElementById('pubLapFilterBulan') || {}).value || 'ALL';
@@ -9637,6 +10416,7 @@ function loadPublicLaporanSebaran(force) {
 
   google.script.run
     .withSuccessHandler(function(res) {
+      if (reqSeq !== publicLaporanReqSeq) return;
       isPublicLaporanLoading = false;
       if (loadingEl) loadingEl.classList.add('d-none');
 
@@ -9669,10 +10449,11 @@ function loadPublicLaporanSebaran(force) {
       }
 
       if (updatedEl) {
-        updatedEl.innerText = 'Diperbarui: ' + new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB';
+        updatedEl.innerText = 'Diperbarui: ' + new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' }) + ' WIB';
       }
     })
     .withFailureHandler(function(err) {
+      if (reqSeq !== publicLaporanReqSeq) return;
       isPublicLaporanLoading = false;
       if (loadingEl) loadingEl.classList.add('d-none');
       if (contentEl) contentEl.classList.add('d-none');

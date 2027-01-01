@@ -57,11 +57,13 @@ var APP_MODE = (function () {
 
           if (typeof navigator !== 'undefined' && navigator.onLine === false) {
             var offlineErr = new Error('Tidak ada koneksi internet. Periksa jaringan Anda lalu coba lagi.');
-            if (typeof failureHandler === 'function') {
-              failureHandler(offlineErr, userObject);
-            } else {
-              console.error('GAS API Offline [' + actionName + ']:', offlineErr);
-            }
+            Promise.resolve().then(function () {
+              if (typeof failureHandler === 'function') {
+                failureHandler(offlineErr, userObject);
+              } else {
+                console.error('GAS API Offline [' + actionName + ']:', offlineErr);
+              }
+            });
             return;
           }
 
@@ -108,9 +110,7 @@ var APP_MODE = (function () {
               if (data && data.__apiError) {
                 throw new Error(data.message || 'Terjadi kesalahan pada server GAS.');
               }
-              if (typeof successHandler === 'function') {
-                successHandler(data, userObject);
-              }
+              return { __ok: true, data: data };
             })
             .catch(function (err) {
               var finalErr = err;
@@ -119,17 +119,34 @@ var APP_MODE = (function () {
               } else if (err && (err.message === 'Failed to fetch' || err.message === 'Load failed' || err.name === 'TypeError')) {
                 finalErr = new Error('Gagal terhubung ke server. Periksa koneksi internet atau akses ke script.google.com.');
               }
-
-              if (typeof failureHandler === 'function') {
-                failureHandler(finalErr, userObject);
-              } else {
-                console.error('GAS API Error [' + actionName + ']:', finalErr);
-              }
+              return { __ok: false, err: finalErr };
             })
             .finally(function () {
               if (timeoutId) {
                 clearTimeout(timeoutId);
                 timeoutId = null;
+              }
+            })
+            .then(function (result) {
+              if (!result) return;
+              if (result.__ok) {
+                if (typeof successHandler === 'function') {
+                  try {
+                    successHandler(result.data, userObject);
+                  } catch (cbErr) {
+                    console.error('GAS API SuccessHandler Error [' + actionName + ']:', cbErr);
+                  }
+                }
+              } else {
+                if (typeof failureHandler === 'function') {
+                  try {
+                    failureHandler(result.err, userObject);
+                  } catch (cbErr) {
+                    console.error('GAS API FailureHandler Error [' + actionName + ']:', cbErr);
+                  }
+                } else {
+                  console.error('GAS API Error [' + actionName + ']:', result.err);
+                }
               }
             });
         };

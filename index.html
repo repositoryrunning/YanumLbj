@@ -2302,7 +2302,7 @@
   <!-- 2. VIEW: LOGIN ADMIN                       -->
   <!-- ========================================== -->
   <div id="viewLogin" class="d-none">
-    <div class="min-vh-100 d-flex align-items-center justify-content-center bg-light py-5 px-3">
+    <div class="min-vh-100 d-flex align-items-center justify-content-center py-5 px-3">
       <div class="card p-4 shadow-sm border-0" style="width: 100%; max-width: 420px; border-radius: 12px;">
         <div class="text-center mb-4">
           <div class="d-inline-flex align-items-center justify-content-center bg-primary bg-opacity-10 text-primary rounded-circle mb-2" style="width: 60px; height: 60px;">
@@ -3619,7 +3619,7 @@
                   </div>
 
                   <div class="d-flex justify-content-end gap-2">
-                    <button type="reset" class="btn btn-outline-secondary btn-sm px-3" onclick="document.getElementById('containerAnggotaPindah').classList.add('d-none')">
+                    <button type="button" class="btn btn-outline-secondary btn-sm px-3" onclick="resetFormPindah()">
                       <i class="bi bi-arrow-counterclockwise me-1"></i>Reset
                     </button>
                     <button type="submit" class="btn btn-primary btn-sm px-4">
@@ -5331,7 +5331,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" onerror="this.onerror=null;this.src='https://unpkg.com/qrcodejs@1.0.0/qrcode.min.js';"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='https://unpkg.com/qrcodejs@1.0.0/qrcode.min.js';document.body.appendChild(s);"></script>
 
   <script src="api.js?v=3.7"></script>
   <script src="app.js?v=3.7"></script>

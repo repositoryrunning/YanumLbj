@@ -621,9 +621,21 @@ button.yanum-info-item {
   bottom: 58px;
   right: 0;
   width: min(340px, calc(100vw - 28px));
+  max-height: calc(100dvh - 150px);
+  display: flex;
+  flex-direction: column;
   border-radius: 16px;
   overflow: hidden;
   background: #ffffff;
+}
+
+.yanum-chat-box > .card-header {
+  flex-shrink: 0;
+}
+
+.yanum-chat-box > .card-body {
+  overflow-y: auto;
+  min-height: 0;
 }
 
 .yanum-chat-fab {
@@ -770,6 +782,14 @@ button.yanum-info-item {
   #liveChatWidget.yanum-chat-widget {
     right: 16px !important;
     bottom: 16px !important;
+  }
+  .yanum-chat-box {
+    max-height: calc(100dvh - 86px);
+  }
+  #chatMessagesArea {
+    max-height: min(250px, 36dvh) !important;
+    height: auto !important;
+    min-height: 120px;
   }
   .yanum-pub-footer {
     padding-bottom: 78px !important;
